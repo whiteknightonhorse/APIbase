@@ -184,9 +184,6 @@
     "checkwx.metar_decoded": "healthy",
     "checkwx.station_info": "healthy",
     "checkwx.taf_decoded": "healthy",
-    "chem.formula": "healthy",
-    "chem.names": "healthy",
-    "chem.resolve": "healthy",
     "chembl.bioactivity": "healthy",
     "chembl.molecule_detail": "healthy",
     "chembl.molecule_search": "healthy",
@@ -1201,7 +1198,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 395,
+  "providers_count": 394,
   "rails": [
     "x402",
     "mpp",
@@ -1235,7 +1232,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1337,
+      "count": 1334,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1249,6 +1246,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1365,
+  "tools_count": 1362,
   "version": "2.2.0"
 }
