@@ -12,7 +12,7 @@ import {
   noteRequest,
   payerClassOf,
 } from '../../src/mcp/session-funnel';
-import { register } from '../../src/services/metrics.service';
+import { MCP_SURFACES, register } from '../../src/services/metrics.service';
 
 type Labels = Record<string, string>;
 
@@ -153,5 +153,41 @@ describe('session funnel', () => {
     expect(await ended('tools_list', 'none')).toBe(b + 3);
     endAllSessions();
     expect(await ended('tools_list', 'none')).toBe(b + 3);
+  });
+});
+
+describe('T-0970: counters start at zero', () => {
+  const series = async (name: string) => {
+    const metric = register.getSingleMetric(name) as unknown as {
+      get: () => Promise<{ values: { value: number; labels: Labels }[] }>;
+    };
+    return (await metric.get()).values.map((v) => ({ value: v.value, labels: { ...v.labels } }));
+  };
+
+  it('every label combination exists at import', async () => {
+    expect(await series('mcp_rpc_requests_total')).toHaveLength(12);
+    expect(await series('mcp_tool_call_outcomes_total')).toHaveLength(12);
+    expect(await series('mcp_sessions_ended_total')).toHaveLength(45);
+    expect(await series('mcp_sessions_by_view_total')).toHaveLength(3);
+    expect(MCP_SURFACES).toHaveLength(3);
+  });
+
+  it('one inc moves exactly one series by one', async () => {
+    const before = await series('mcp_sessions_ended_total');
+    const s = sid();
+    noteRequest(s, 'storefront', list);
+    endSession(s);
+    const after = await series('mcp_sessions_ended_total');
+    expect(after).toHaveLength(before.length);
+    const key = (v: { labels: Labels }) => JSON.stringify(Object.entries(v.labels).sort());
+    const prev = new Map(before.map((v) => [key(v), v.value]));
+    const moved = after.filter((v) => v.value !== prev.get(key(v)));
+    expect(moved).toHaveLength(1);
+    expect(moved[0].value).toBe((prev.get(key(moved[0])) ?? 0) + 1);
+    expect(moved[0].labels).toEqual({
+      surface: 'storefront',
+      reached: 'tools_list',
+      payer: 'none',
+    });
   });
 });

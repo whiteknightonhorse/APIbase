@@ -5,21 +5,24 @@
  * first paid call. Labels come from fixed sets: no session id, tool id or address.
  */
 import { isInternalWallet } from '../config/internal-wallets';
-import { mcpRpcRequestsTotal, mcpSessionsEndedTotal } from '../services/metrics.service';
+import {
+  mcpRpcRequestsTotal,
+  mcpSessionsEndedTotal,
+  MCP_METHODS,
+  MCP_OUTCOMES,
+  MCP_PAYER_CLASSES,
+  MCP_STEPS,
+  MCP_SURFACES,
+} from '../services/metrics.service';
 
-export type Surface = 'mcp' | 'storefront' | 'sse';
-export type Method = 'initialize' | 'tools_list' | 'tools_call' | 'other';
-export type Outcome = 'paid' | 'payment_required' | 'ok_unpaid' | 'error';
-export type PayerClass = 'internal' | 'external' | 'none';
-export type Step = 'initialize' | 'tools_list' | 'tools_call' | 'payment_required' | 'paid';
+// Types come from the label-set constants in metrics.service.ts (T-0970).
+export type Surface = (typeof MCP_SURFACES)[number];
+export type Method = (typeof MCP_METHODS)[number];
+export type Outcome = (typeof MCP_OUTCOMES)[number];
+export type PayerClass = (typeof MCP_PAYER_CLASSES)[number];
+export type Step = (typeof MCP_STEPS)[number];
 
-const STEPS: readonly Step[] = [
-  'initialize',
-  'tools_list',
-  'tools_call',
-  'payment_required',
-  'paid',
-];
+const STEPS: readonly Step[] = MCP_STEPS;
 const MAX_BATCH = 50;
 
 const METHOD_MAP: Readonly<Record<string, Method>> = {

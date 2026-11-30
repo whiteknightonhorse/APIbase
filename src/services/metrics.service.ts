@@ -206,6 +206,20 @@ export const mcpSessionsActive = new client.Gauge({
   registers: [register],
 });
 
+/** T-0970: fixed label value sets of the MCP funnel counters; session-funnel.ts derives its types from them. */
+export const MCP_SURFACES = ['mcp', 'storefront', 'sse'] as const;
+export const MCP_METHODS = ['initialize', 'tools_list', 'tools_call', 'other'] as const;
+export const MCP_OUTCOMES = ['paid', 'payment_required', 'ok_unpaid', 'error'] as const;
+export const MCP_PAYER_CLASSES = ['internal', 'external', 'none'] as const;
+export const MCP_STEPS = [
+  'initialize',
+  'tools_list',
+  'tools_call',
+  'payment_required',
+  'paid',
+] as const;
+export const MCP_VIEWS = ['lean', 'shop', 'all'] as const;
+
 /** T-0795: MCP JSON-RPC requests by transport surface and method (internal measurement). */
 export const mcpRpcRequestsTotal = new client.Counter({
   name: 'mcp_rpc_requests_total',
@@ -237,6 +251,19 @@ export const mcpSessionsByViewTotal = new client.Counter({
   labelNames: ['view'] as const,
   registers: [register],
 });
+
+// T-0970: start every label combination at 0 so Prometheus increase() counts the first event of a series.
+for (const surface of MCP_SURFACES) {
+  for (const method of MCP_METHODS) mcpRpcRequestsTotal.inc({ surface, method }, 0);
+  for (const reached of MCP_STEPS) {
+    for (const payer of MCP_PAYER_CLASSES)
+      mcpSessionsEndedTotal.inc({ surface, reached, payer }, 0);
+  }
+}
+for (const outcome of MCP_OUTCOMES) {
+  for (const payer of MCP_PAYER_CLASSES) mcpToolCallOutcomesTotal.inc({ outcome, payer }, 0);
+}
+for (const view of MCP_VIEWS) mcpSessionsByViewTotal.inc({ view }, 0);
 
 /** Daily shop-provek-registry-sync: registry downloads that failed (stored values kept). */
 export const provekRegistrySyncFailures = new client.Counter({
