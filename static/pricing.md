@@ -18,7 +18,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 
 Micro (1340 of the tools, under $0.01). Standard (25 of the tools, $0.01–$0.99). Premium (3 of the tools, $1 and above: domain registration and two AIpush reports).
 
-Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items.
+Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. Defaults and parameters: [/llms.txt](/llms.txt).
 
 ## Per-audio-minute tools
 

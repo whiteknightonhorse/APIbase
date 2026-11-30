@@ -15,7 +15,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 
 # 2. Lichess tools in catalog
 echo -n "2/5 Lichess tools in catalog... "
-COUNT=$(curl -s "$BASE/api/v1/tools?search=lichess" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('lichess.')]))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('lichess.')]))")
 [ "$COUNT" -eq 3 ] && echo "PASS ($COUNT tools)" || { echo "FAIL: expected 3, got $COUNT"; exit 1; }
 
 # 3. Tool detail endpoints

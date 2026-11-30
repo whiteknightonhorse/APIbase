@@ -107,7 +107,7 @@ pre{overflow-x:auto}
 </tbody>
 </table>
 </div>
-<p class="note">Current price and full input schema (<code>prompt</code>, <code>negative_prompt</code>, <code>aspect_ratio</code>, <code>style_preset</code>): <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=media</code>) or <code>GET /api/v1/discover?intent=generate+image</code>.</p>
+<p class="note">Current price and full input schema (<code>prompt</code>, <code>negative_prompt</code>, <code>aspect_ratio</code>, <code>style_preset</code>): <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=media</code>; add <code>view=full</code> for input schemas, or read <code>GET /api/v1/tools/&lt;id&gt;</code>) or <code>GET /api/v1/discover?intent=generate+image</code>.</p>
 
 <h2>How to call it</h2>
 <pre>curl -X POST https://apibase.pro/api/v1/tools/stability.generate/call \

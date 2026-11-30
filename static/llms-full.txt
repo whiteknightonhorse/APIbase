@@ -136,7 +136,7 @@ GET https://apibase.pro/api/v1/discover?intent=search+flights&max_price_usd=0.01
 Discovery ranks by relevance, then quality, then price, and returns each match's pricing,
 payment rails, availability, and quality signal in the same response. The full catalog is
 also fetchable directly at <https://apibase.pro/api/v1/tools> for agents that prefer to
-cache it and search client-side. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items.
+cache it and search client-side. Defaults and parameters: [/llms.txt](/llms.txt).
 
 ## 2. EVALUATE
 
@@ -212,7 +212,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 
 Micro (1340 of the tools, under $0.01). Standard (25 of the tools, $0.01–$0.99). Premium (3 of the tools, $1 and above: domain registration and two AIpush reports).
 
-Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items.
+Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. Defaults and parameters: [/llms.txt](/llms.txt).
 
 ## Per-audio-minute tools
 
@@ -296,7 +296,7 @@ Yes. Paying wallets are screened before each settlement; a match is refused and 
 
 ## Where do the tool and provider counts come from?
 
-They are generated from the live catalog and published in [/llms.txt](/llms.txt) and [/.well-known/site-facts.json](/.well-known/site-facts.json). The catalog at [/api/v1/tools](/api/v1/tools) lists every tool with its status. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items. This site does not repeat the numbers in prose.
+They are generated from the live catalog and published in [/llms.txt](/llms.txt) and [/.well-known/site-facts.json](/.well-known/site-facts.json). The catalog at [/api/v1/tools](/api/v1/tools) is the tool catalog. Defaults and parameters: [/llms.txt](/llms.txt). This site does not repeat the numbers in prose.
 
 ## Is my content moderated?
 
@@ -390,7 +390,7 @@ Per-client configuration is on [/frameworks](/frameworks).
 
 Call the `apibase.discover` MCP tool, or `GET /api/v1/discover?intent=...` over REST. Both are free and need no authentication. Arguments are `intent`, `category` and `max_price_usd`. Matches are ranked by relevance, then quality, then price, and each match carries its pricing, payment rails, availability and quality signal.
 
-With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through `tools/call` whether or not discovery returned it. The full catalog is at [/api/v1/tools](/api/v1/tools) for agents that prefer to cache it and search locally. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items. The step-by-step version is on [/why](/why).
+With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through `tools/call` whether or not discovery returned it. The full catalog is at [/api/v1/tools](/api/v1/tools) for agents that prefer to cache it and search locally. Defaults and parameters: [/llms.txt](/llms.txt). The step-by-step version is on [/why](/why).
 
 ## What happens on a call
 

@@ -112,7 +112,7 @@ pre{overflow-x:auto}
 </tbody>
 </table>
 </div>
-<p class="note">All six are no-auth on the upstream side (public registries) &mdash; the live, always-current entries are at <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=finance</code> or <code>?category=business</code>) or via <code>GET /api/v1/discover?intent=company+research</code>.</p>
+<p class="note">All six are no-auth on the upstream side (public registries) &mdash; the live, always-current entries are at <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=finance</code> or <code>?category=business</code>) or via <code>GET /api/v1/discover?intent=company+research</code>. Add <code>view=full</code> to <code>/api/v1/tools</code> for input schemas.</p>
 
 <h2>How to call it</h2>
 <pre>curl -X POST https://apibase.pro/api/v1/tools/edgar.company_search/call \

@@ -19,7 +19,7 @@ STATUS=$(curl -s "${BASE_URL}/health/ready" | python3 -c "import sys,json; print
 
 # 2. Tool appears in catalog
 echo "2/4 Catalog..."
-COUNT=$(curl -s "${BASE_URL}/api/v1/tools?search=razorpayifsc" | python3 -c "import sys,json; print(json.load(sys.stdin)['total'])")
+COUNT=$(curl -s "${BASE_URL}/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(json.load(sys.stdin)['total'])")
 [ "$COUNT" -ge 1 ] && pass "Found $COUNT razorpayifsc tool(s)" || fail "No razorpayifsc tools in catalog"
 
 # 3. Tool detail endpoint

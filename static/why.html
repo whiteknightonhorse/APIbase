@@ -104,7 +104,7 @@ pre{overflow-x:auto}
 <div class="step">
 <p>Call the <code>apibase.discover</code> MCP tool, or <code>GET /api/v1/discover?intent=...</code> over plain REST &mdash; both free ($0), no authentication required.</p>
 <pre>GET https://apibase.pro/api/v1/discover?intent=search+flights&max_price_usd=0.01</pre>
-<p>Discovery ranks by relevance, then quality, then price, and returns each match's pricing, payment rails, availability, and quality signal in the same response. The full catalog is also fetchable directly at <a href="/api/v1/tools">/api/v1/tools</a> if an agent prefers to cache it and search client-side. It answers a compact page of 100 rows by default; add <code>?view=full&amp;limit=2000</code> for the full items.</p>
+<p>Discovery ranks by relevance, then quality, then price, and returns each match's pricing, payment rails, availability, and quality signal in the same response. The full catalog is also fetchable directly at <a href="/api/v1/tools">/api/v1/tools</a> if an agent prefers to cache it and search client-side. Defaults and parameters: <a href="/llms.txt">/llms.txt</a>.</p>
 </div>
 
 <h2>2. EVALUATE</h2>

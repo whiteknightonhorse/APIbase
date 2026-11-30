@@ -110,7 +110,7 @@ pre{overflow-x:auto}
 
 <p>Call the <code>apibase.discover</code> MCP tool, or <code>GET /api/v1/discover?intent=...</code> over REST. Both are free and need no authentication. Arguments are <code>intent</code>, <code>category</code> and <code>max_price_usd</code>. Matches are ranked by relevance, then quality, then price, and each match carries its pricing, payment rails, availability and quality signal.</p>
 
-<p>With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through <code>tools/call</code> whether or not discovery returned it. The full catalog is at <a href="/api/v1/tools">/api/v1/tools</a> for agents that prefer to cache it and search locally. It answers a compact page of 100 rows by default; add <code>?view=full&amp;limit=2000</code> for the full items. The step-by-step version is on <a href="/why">/why</a>.</p>
+<p>With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through <code>tools/call</code> whether or not discovery returned it. The full catalog is at <a href="/api/v1/tools">/api/v1/tools</a> for agents that prefer to cache it and search locally. Defaults and parameters: <a href="/llms.txt">/llms.txt</a>. The step-by-step version is on <a href="/why">/why</a>.</p>
 
 <h2>What happens on a call</h2>
 

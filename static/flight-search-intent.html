@@ -111,7 +111,7 @@ pre{overflow-x:auto}
 </tbody>
 </table>
 </div>
-<p class="note">Prices and schemas above are a snapshot; the live, always-current entries are at <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=travel</code>) or via <code>GET /api/v1/discover?intent=search+flights</code>.</p>
+<p class="note">Prices and schemas above are a snapshot; the live, always-current entries are at <a href="/api/v1/tools">/api/v1/tools</a> (filter with <code>?category=travel</code>; add <code>view=full</code> for schemas, or read <code>GET /api/v1/tools/&lt;id&gt;</code>) or via <code>GET /api/v1/discover?intent=search+flights</code>.</p>
 
 <h2>Why two providers instead of one</h2>
 <p>Sabre is a GDS (global distribution system) with airline-direct fare data; Aviasales aggregates OTA pricing. They don't always agree on the cheapest fare for the same route &mdash; querying both from one endpoint costs a few cents in call fees instead of two separate signups, two separate credential sets, and two separate response shapes to normalize.</p>
