@@ -28,7 +28,7 @@ check "Health ready" "$(curl -sf "${BASE}/health/ready")" '"status":"ready"'
 
 # 2. Tools in catalog
 echo "2. Tools in catalog..."
-CATALOG=$(curl -sf "${BASE}/api/v1/tools")
+CATALOG=$(curl -sf "${BASE}/api/v1/tools?view=full&limit=2000")
 for TOOL in "${TOOLS[@]}"; do
   check "Tool ${TOOL} in catalog" "$CATALOG" "\"$TOOL\""
 done

@@ -14,7 +14,7 @@ echo "=== NOAA NWS Weather Smoke Test ==="
 if curl -sf "$BASE/health/ready" >/dev/null 2>&1; then pass "Health ready"; else fail "Health ready"; fi
 
 # 2. Tools in catalog
-NOAA_COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('noaa.')))")
+NOAA_COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('noaa.')))")
 if [ "$NOAA_COUNT" -eq 3 ]; then pass "3 NOAA tools in catalog ($NOAA_COUNT)"; else fail "3 NOAA tools in catalog ($NOAA_COUNT)"; fi
 
 # 3. Tool detail endpoints

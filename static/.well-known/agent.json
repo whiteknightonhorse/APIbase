@@ -2,7 +2,7 @@
   "name": "APIbase",
   "description": "Unified MCP gateway to 1368 API tools from 396 providers across 24 categories. Pay-per-call in USDC via x402 on Base (MCP and REST) or MPP on Tempo (REST).",
   "url": "https://apibase.pro",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "protocol": "MCP",
   "transport": "streamable-http",
   "mcp_endpoint": "https://apibase.pro/mcp",
@@ -43,5 +43,5 @@
   "contact": {
     "github": "https://github.com/whiteknightonhorse/APIbase"
   },
-  "updated_at": "2026-11-29"
+  "updated_at": "2026-11-30"
 }

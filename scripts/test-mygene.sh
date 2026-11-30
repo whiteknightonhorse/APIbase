@@ -14,7 +14,7 @@ if [ "$STATUS" = "ready" ]; then echo "PASS"; else echo "FAIL ($STATUS)"; FAIL=1
 
 # 2. MyGene tools in catalog
 echo -n "2/5 MyGene tools in catalog... "
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools = [t for t in d['data'] if t['id'].startswith('mygene.')]
 print(len(tools))

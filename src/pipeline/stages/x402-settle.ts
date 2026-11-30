@@ -233,7 +233,7 @@ export async function settleX402(ctx: PipelineContext): Promise<void> {
               arguments: {
                 type: 'object',
                 description:
-                  'Tool-specific arguments. See /api/v1/tools for per-tool JSON schemas.',
+                  'Tool-specific arguments. See /api/v1/tools?view=full&limit=2000 for per-tool JSON schemas.',
               },
             },
             discoverable: true,

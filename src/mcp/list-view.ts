@@ -17,7 +17,7 @@ export const LIST_VIEWS = ['lean', 'shop', 'all'] as const;
 export type ListView = (typeof LIST_VIEWS)[number];
 
 /** The view of a session whose URL has no `tools` parameter. */
-export const DEFAULT_LIST_VIEW: ListView = 'all';
+export const DEFAULT_LIST_VIEW: ListView = 'lean';
 
 /**
  * Tool ids of the lean view. An id that is not registered on the server (apibase.call until

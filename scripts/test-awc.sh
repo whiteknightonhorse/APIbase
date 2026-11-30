@@ -22,7 +22,7 @@ curl -sf "$API_BASE/health/ready" > /dev/null 2>&1
 check "Health check" $?
 
 # 2. AWC tools in catalog
-COUNT=$(curl -s "$API_BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('awc.')]))")
+COUNT=$(curl -s "$API_BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('awc.')]))")
 if [ "$COUNT" -eq 3 ]; then check "3 AWC tools in catalog" 0; else check "3 AWC tools in catalog (got $COUNT)" 1; fi
 
 # 3. METAR tool detail

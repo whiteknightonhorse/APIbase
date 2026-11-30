@@ -26,7 +26,7 @@ check "Health ready" \
 
 # 2. Tools appear in catalog
 check "4 thesportsdb tools in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if 'thesportsdb' in t['id']); print(n)\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if 'thesportsdb' in t['id']); print(n)\"" \
   "^4$"
 
 # 3. Tool detail endpoints return 200 with schema

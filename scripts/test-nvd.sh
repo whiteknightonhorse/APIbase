@@ -26,7 +26,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 check "Health check" "$([ "$STATUS" = "ok" ] || [ "$STATUS" = "ready" ] && echo OK || echo "Got: $STATUS")"
 
 # 2. NVD tools in catalog
-NVD_COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('nvd.')]))" 2>/dev/null)
+NVD_COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('nvd.')]))" 2>/dev/null)
 check "NVD tools in catalog (expect 3)" "$([ "$NVD_COUNT" = "3" ] && echo OK || echo "Got: $NVD_COUNT")"
 
 # 3. nvd.cve_detail schema

@@ -20,7 +20,7 @@ STATUS=$(curl -s "$API_URL/health/ready" | python3 -c "import sys,json; print(js
 
 # 2. Tool count in catalog
 echo -n "2/6 Tools in catalog (expect 4)..."
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 oc=[t for t in d['data'] if t['id'].startswith('opencontext.')]

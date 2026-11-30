@@ -15,7 +15,7 @@ HEALTH=$(curl -sf "$BASE/health/ready" | python3 -c "import sys,json; d=json.loa
 
 # 2. SNB tools in catalog
 echo "2/5 SNB tools in catalog..."
-COUNT=$(curl -sf "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 snb=[t for t in d['data'] if t['id'].startswith('swissnbm')]
 print(len(snb))

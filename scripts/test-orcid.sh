@@ -22,7 +22,7 @@ R=$(curl -s "$BASE/health/ready")
 check "health ready" "$R" '"status":"ready"'
 
 # 2. orcid tools in catalog (expect 3)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); it=[t for t in d['data'] if t['id'].startswith('orcid.')]; print(f'orcid_count={len(it)}')")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); it=[t for t in d['data'] if t['id'].startswith('orcid.')]; print(f'orcid_count={len(it)}')")
 check "orcid tools count=3" "$R" "orcid_count=3"
 
 # 3. Tool detail — search_researcher

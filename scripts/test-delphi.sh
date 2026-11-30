@@ -24,7 +24,7 @@ check "health ready" "$R" '"status":"ready"'
 
 # 2. Provider tools in catalog
 echo "2/6 Delphi tools in catalog..."
-R=$(curl -s "$BASE/api/v1/tools")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 DCOUNT=$(echo "$R" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('delphi.')]))" 2>/dev/null)
 check "4 delphi tools found" "$DCOUNT" "4"
 

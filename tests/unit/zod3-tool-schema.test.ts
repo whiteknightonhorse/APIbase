@@ -63,7 +63,7 @@ async function listTools(server: McpServer): Promise<Array<Record<string, unknow
 describe('T-0603 tools/list keeps its zod 3 JSON Schema', () => {
   let tools: Array<Record<string, unknown>>;
   beforeAll(async () => {
-    tools = await listTools(createMcpServer('', 'req', {} as never));
+    tools = await listTools(createMcpServer('', 'req', {} as never, undefined, undefined, 'all'));
   });
 
   it.each(Object.keys(baseline.tools_list))('%s is byte-identical to the zod 3 listing', (name) => {

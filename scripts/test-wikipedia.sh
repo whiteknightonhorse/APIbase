@@ -21,11 +21,11 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 check "health/ready" "$([ "$STATUS" = "ready" ] && echo ok || echo "$STATUS")"
 
 # 2. Tool count (>= 809)
-TOTAL=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(json.load(sys.stdin)['total'])")
+TOTAL=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(json.load(sys.stdin)['total'])")
 check "total tools >= 809" "$([ "$TOTAL" -ge 809 ] && echo ok || echo "got $TOTAL")"
 
 # 3. Wikipedia tools in catalog (5 expected)
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 n=len([t for t in d['data'] if t['id'].startswith('wikipedia.')])

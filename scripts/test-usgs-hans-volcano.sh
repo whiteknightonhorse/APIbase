@@ -21,7 +21,7 @@ echo "=== USGS HANS Volcano Smoke Test (UC-556) ==="
 check "Health ready" "curl -sf ${BASE}/health/ready | python3 -c \"import sys,json; d=json.load(sys.stdin); assert d['status']=='ready'\""
 
 # 2. Volcano tools in catalog
-check "6 volcano tools in catalog" "curl -sf '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); tools=[t for t in d['data'] if t['provider']=='usgs-hans-volcano']; assert len(tools)==6, f'Expected 6, got {len(tools)}'\""
+check "6 volcano tools in catalog" "curl -sf '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); tools=[t for t in d['data'] if t['provider']=='usgs-hans-volcano']; assert len(tools)==6, f'Expected 6, got {len(tools)}'\""
 
 # 3. Tool detail endpoints (200 + schema)
 for tool in volcano.monitored volcano.elevated volcano.cap_alerts volcano.us_catalog volcano.detail volcano.latest_notice; do
@@ -29,7 +29,7 @@ for tool in volcano.monitored volcano.elevated volcano.cap_alerts volcano.us_cat
 done
 
 # 4. Live API call — monitored volcanoes (no auth needed)
-check "Live: volcano.monitored pricing" "curl -sf '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); t=[t for t in d['data'] if t['id']=='volcano.monitored'][0]; assert t['pricing']['price_usd']==0.001\""
+check "Live: volcano.monitored pricing" "curl -sf '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); t=[t for t in d['data'] if t['id']=='volcano.monitored'][0]; assert t['pricing']['price_usd']==0.001\""
 
 # 5. Live upstream endpoint sanity (direct)
 check "Upstream: getMonitoredVolcanoes" "curl -sf 'https://volcanoes.usgs.gov/hans-public/api/volcano/getMonitoredVolcanoes' | python3 -c \"import sys,json; d=json.load(sys.stdin); assert len(d)>0\""

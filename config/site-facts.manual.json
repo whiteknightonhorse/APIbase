@@ -70,10 +70,10 @@
     "ruling": "T-0835 (APIBASE-R4-REQ-1113 ruling-1)"
   },
   "tool_list_params": {
-    "value": "GET /api/tools and GET /api/v1/tools accept view=compact|full, limit, cursor and category; with any of them the response carries total and truncated, and view=compact items hold id, name, category, price_usd and summary",
+    "value": "GET /api/tools and GET /api/v1/tools accept view=compact|full, limit, cursor and category; without view the page is compact (id, name, category, price_usd, summary) with 100 rows, and every response carries total, truncated and the cursor; view=full returns the full items and, without limit, keeps the page size of 2000",
     "source": "src/routes/tools.router.ts",
     "anchor": "?view=full|compact",
-    "ruling": "T-0836 (APIBASE-R4-REQ-1113 ruling-1)"
+    "ruling": "T-0836, T-0839 (APIBASE-R4-REQ-1113 ruling-1)"
   },
   "tool_list_rate_limit": {
     "value": "GET /api/tools and GET /api/v1/tools allow 120 requests per minute per address; the 121st in a minute returns 429 rate_limited",
@@ -82,10 +82,10 @@
     "ruling": "T-0836 (APIBASE-R4-REQ-1113 ruling-1)"
   },
   "mcp_list_view_lean": {
-    "value": "https://apibase.pro/mcp?tools=lean lists only the discovery tools (apibase.discover, apibase.categories, apibase.describe) and apibase.call; every tool stays callable by name; /mcp and /mcp?tools=all list everything",
+    "value": "https://apibase.pro/mcp lists only the discovery tools (apibase.discover, apibase.categories, apibase.describe) and apibase.call by default, as does /mcp?tools=lean; every tool stays callable by name; /mcp?tools=all lists everything",
     "source": "src/mcp/list-view.ts",
-    "anchor": "LIST_VIEWS = ['lean', 'shop', 'all']",
-    "ruling": "T-0837 (APIBASE-R4-REQ-1113 ruling-1)"
+    "anchor": "DEFAULT_LIST_VIEW: ListView = 'lean'",
+    "ruling": "T-0837, T-0839 (APIBASE-R4-REQ-1113 ruling-1)"
   },
   "mcp_list_view_shop": {
     "value": "https://apibase.pro/mcp?tools=shop lists the discovery tools plus every shop.* tool; it is the MCP URL of the seller agent guide",

@@ -30,7 +30,7 @@ check "Health ready" "$([ "$STATUS" = "ready" ] && echo true || echo false)"
 
 # 2. Tools in catalog
 echo "2. Tools in catalog"
-CATALOG=$(curl -s "$BASE/api/v1/tools")
+CATALOG=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 for tool in "${TOOLS[@]}"; do
   FOUND=$(echo "$CATALOG" | python3 -c "import sys,json; d=json.load(sys.stdin); print('true' if any(t['id']=='$tool' for t in d['data']) else 'false')" 2>/dev/null)
   check "Tool $tool in catalog" "$FOUND"

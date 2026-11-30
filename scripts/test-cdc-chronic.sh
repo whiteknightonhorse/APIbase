@@ -25,19 +25,19 @@ check "API healthy" \
 echo ""
 echo "2. Tools in catalog"
 check "cdc_chronic.indicators in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.indicators' in ids else 'missing')\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.indicators' in ids else 'missing')\"" \
   "found"
 
 check "cdc_chronic.topics in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.topics' in ids else 'missing')\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.topics' in ids else 'missing')\"" \
   "found"
 
 check "cdc_chronic.state_compare in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.state_compare' in ids else 'missing')\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.state_compare' in ids else 'missing')\"" \
   "found"
 
 check "cdc_chronic.trend in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.trend' in ids else 'missing')\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); ids=[t['id'] for t in d['data']]; print('found' if 'cdc_chronic.trend' in ids else 'missing')\"" \
   "found"
 
 echo ""

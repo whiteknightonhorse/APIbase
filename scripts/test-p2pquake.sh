@@ -20,7 +20,7 @@ echo "=== P2PQuake smoke tests ==="
 check "Health ready" "curl -sf ${BASE}/health/ready"
 
 # 2. Provider tools in catalog
-check "3 p2pquake tools in catalog" "curl -sf '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); tools=[t for t in d['data'] if t['provider']=='p2pquake']; assert len(tools)==3, f'{len(tools)} tools'\""
+check "3 p2pquake tools in catalog" "curl -sf '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); tools=[t for t in d['data'] if t['provider']=='p2pquake']; assert len(tools)==3, f'{len(tools)} tools'\""
 
 # 3. Tool detail endpoints (input_schema populated)
 check "recent_quakes detail" "curl -sf '${BASE}/api/v1/tools/p2pquake.recent_quakes' | python3 -c \"import sys,json; t=json.load(sys.stdin); assert t.get('input_schema',{}).get('properties')\""

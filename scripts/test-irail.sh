@@ -27,7 +27,7 @@ HTTP=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/health/ready")
 check "1/5 Health check" "$([ "$HTTP" = "200" ] && echo ok || echo "HTTP $HTTP")"
 
 # 2. iRail tools in catalog
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 n = len([t for t in d['data'] if t['id'].startswith('irail.')])

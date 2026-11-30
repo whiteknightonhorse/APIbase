@@ -328,7 +328,7 @@ describe('merchant storefront MCP server (INT-16)', () => {
   });
 
   it('/mcp: the tool count grows by exactly the shop.* tools, once', async () => {
-    const full = await listOf(createMcpServer('', 'req', {} as never));
+    const full = await listOf(createMcpServer('', 'req', {} as never, undefined, undefined, 'all'));
     const shopNames = full.filter((n) => n.startsWith('shop.'));
     const expected = [...MERCHANT_TOOL_NAMES, ...CATALOG_TOOL_NAMES, ...ORDER_TOOL_NAMES];
     expect(shopNames.sort()).toEqual([...expected].sort());

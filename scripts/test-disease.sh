@@ -18,7 +18,7 @@ STATUS=$(curl -s "$API/health/ready" | python3 -c "import sys,json; print(json.l
 [ "$STATUS" = "ready" ] && ok "Health: $STATUS" || fail "Health: $STATUS"
 
 # 2. Tools in catalog
-FOUND=$(curl -s "$API/api/v1/tools" | python3 -c "
+FOUND=$(curl -s "$API/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools=[t['id'] for t in d['data'] if t['id'].startswith('disease')]
 print(len(tools))

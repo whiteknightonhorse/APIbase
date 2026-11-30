@@ -40,7 +40,7 @@ Yes. Paying wallets are screened before each settlement; a match is refused and 
 
 ## Where do the tool and provider counts come from?
 
-They are generated from the live catalog and published in [/llms.txt](/llms.txt) and [/.well-known/site-facts.json](/.well-known/site-facts.json). The catalog at [/api/v1/tools](/api/v1/tools) lists every tool with its status. This site does not repeat the numbers in prose.
+They are generated from the live catalog and published in [/llms.txt](/llms.txt) and [/.well-known/site-facts.json](/.well-known/site-facts.json). The catalog at [/api/v1/tools](/api/v1/tools) lists every tool with its status. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items. This site does not repeat the numbers in prose.
 
 ## Is my content moderated?
 

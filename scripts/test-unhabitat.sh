@@ -20,7 +20,7 @@ echo "=== UN-Habitat (UC-548) Smoke Tests ==="
 check "Health" "$(curl -s $API_URL/health/ready)" '"status":"ready"'
 
 # 2. Tools in catalog
-CATALOG=$(curl -s "$API_URL/api/v1/tools")
+CATALOG=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000")
 check "transport_access in catalog" "$CATALOG" "unhabitat.transport_access"
 check "land_consumption in catalog" "$CATALOG" "unhabitat.land_consumption"
 check "open_spaces in catalog" "$CATALOG" "unhabitat.open_spaces"

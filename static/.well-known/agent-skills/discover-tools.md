@@ -57,7 +57,7 @@ costs hundreds of thousands of tokens, which is wasteful. Use the `apibase.disco
 If the agent really needs every tool (e.g., for offline indexing), use:
 
 ```
-GET https://apibase.pro/api/v1/tools
+GET https://apibase.pro/api/v1/tools?view=full&limit=2000
 ```
 
 Returns all 1368 tools with full JSON Schemas. Use sparingly — the response is

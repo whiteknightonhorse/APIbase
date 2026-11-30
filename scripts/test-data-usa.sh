@@ -21,7 +21,7 @@ R=$(curl -s "$BASE/health/ready")
 check "health ready" "$R" '"status":"ready"'
 
 # 2. data-usa tools in catalog (expect 3)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); du=[t for t in d['data'] if t['id'].startswith('data-usa.')]; print(f'datausa_count={len(du)}')")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); du=[t for t in d['data'] if t['id'].startswith('data-usa.')]; print(f'datausa_count={len(du)}')")
 check "data-usa tools count=3" "$R" "datausa_count=3"
 
 # 3. Tool detail — query (has schema)

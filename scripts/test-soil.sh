@@ -10,7 +10,7 @@ curl -s "$API/health/ready" | grep -q '"status":"ready"' && echo "  PASS" || { e
 
 echo ""
 echo "=== 2. soil.properties in catalog ==="
-n=$(curl -s "$API/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('soil.')))")
+n=$(curl -s "$API/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('soil.')))")
 [ "$n" = "1" ] && echo "  PASS — 1 soil tool" || { echo "  FAIL — got $n"; exit 1; }
 
 echo ""

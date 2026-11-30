@@ -24,7 +24,7 @@ echo "=== Health ==="
 curl -sf "$BASE/health/ready" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='ready'" && echo "PASS: health" && PASS=$((PASS+1)) || { echo "FAIL: health"; FAIL=$((FAIL+1)); }
 
 # 2. Tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['provider']=='postcode-japan']))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['provider']=='postcode-japan']))")
 if [ "$COUNT" -eq 3 ]; then
   echo "PASS: catalog has 3 postcode-japan tools"
   PASS=$((PASS+1))

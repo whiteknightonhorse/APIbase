@@ -12,8 +12,12 @@
 
 jest.mock('../../src/services/tool-registry.service', () => ({
   getPublicCatalog: jest.fn(),
+  getPublicCatalogPage: jest.fn(),
   getToolsPaginated: jest.fn(),
   getToolById: jest.fn(),
+  DEFAULT_TOOLS_LIMIT: 2000,
+  DEFAULT_COMPACT_LIMIT: 100,
+  MAX_TOOLS_LIMIT: 2000,
 }));
 
 // ZZ-03-05: tools.router.ts now imports discover() from discovery.service.ts, which pulls in
@@ -24,11 +28,11 @@ jest.mock('../../src/services/discovery.service', () => ({
 }));
 
 import { toolsRouter } from '../../src/routes/tools.router';
-import { getPublicCatalog, getToolsPaginated } from '../../src/services/tool-registry.service';
+import { getPublicCatalogPage, getToolsPaginated } from '../../src/services/tool-registry.service';
 import { AppError, ErrorCode } from '../../src/types/errors';
 import type { Request, Response, NextFunction } from 'express';
 
-const mockGetPublicCatalog = getPublicCatalog as jest.Mock;
+const mockGetPublicCatalog = getPublicCatalogPage as jest.Mock;
 const mockGetToolsPaginated = getToolsPaginated as jest.Mock;
 
 function getHandler(path: string): (req: Request, res: Response, next: NextFunction) => unknown {
@@ -70,6 +74,8 @@ describe('GET /api/tools — fail-closed on empty catalog', () => {
       updated_at: new Date().toISOString(),
       total: 0,
       tools: [],
+      truncated: false,
+      pagination: { cursor: null, has_more: false, limit: 100 },
     });
 
     const res = mockRes();
@@ -83,13 +89,15 @@ describe('GET /api/tools — fail-closed on empty catalog', () => {
     expect(err.httpStatus).toBe(503);
   });
 
-  it('returns 200 with the full catalog when populated', async () => {
+  it('returns 200 with the page when populated', async () => {
     mockGetPublicCatalog.mockResolvedValue({
       platform: 'APIbase',
       version: '1.0',
       updated_at: new Date().toISOString(),
       total: 1112,
       tools: [{ id: 'abr.abn_lookup' }],
+      truncated: true,
+      pagination: { cursor: 'YWJyLmFibl9sb29rdXA=', has_more: true, limit: 100 },
     });
 
     const res = mockRes();
@@ -129,7 +137,7 @@ describe('GET /api/v1/tools — fail-closed on empty catalog', () => {
 
     const res = mockRes();
     const next = jest.fn();
-    await getHandler('/api/v1/tools')(mockReq({ limit: '1' }), res, next);
+    await getHandler('/api/v1/tools')(mockReq({ limit: '1', view: 'full' }), res, next);
 
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);

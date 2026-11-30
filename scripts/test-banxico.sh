@@ -21,7 +21,7 @@ STATUS=$(curl -sf "$BASE/health/ready" | python3 -c "import sys,json; print('ok'
 check "Health ready" "$STATUS"
 
 # 2. Banxico tools in catalog
-COUNT=$(curl -sf "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('banxico')]))" 2>/dev/null || echo "0")
+COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('banxico')]))" 2>/dev/null || echo "0")
 [ "$COUNT" -ge 5 ] && check "5 banxico tools in catalog" "ok" || check "5 banxico tools in catalog" "got $COUNT"
 
 # 3. Tool detail — schema populated

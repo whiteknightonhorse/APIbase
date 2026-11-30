@@ -21,7 +21,7 @@ GET https://apibase.pro/api/v1/discover?intent=search+flights&max_price_usd=0.01
 Discovery ranks by relevance, then quality, then price, and returns each match's pricing,
 payment rails, availability, and quality signal in the same response. The full catalog is
 also fetchable directly at <https://apibase.pro/api/v1/tools> for agents that prefer to
-cache it and search client-side.
+cache it and search client-side. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items.
 
 ## 2. EVALUATE
 

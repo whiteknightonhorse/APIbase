@@ -10,7 +10,7 @@ echo "=== OSV.dev Smoke Test ==="
 
 if curl -sf "$BASE/health/ready" >/dev/null 2>&1; then pass "Health ready"; else fail "Health ready"; fi
 
-OSV_COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('osv.')))")
+OSV_COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('osv.')))")
 if [ "$OSV_COUNT" -eq 3 ]; then pass "3 OSV tools ($OSV_COUNT)"; else fail "3 OSV tools ($OSV_COUNT)"; fi
 
 for TOOL in osv.query osv.get osv.batch_query; do

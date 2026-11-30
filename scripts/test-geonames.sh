@@ -22,7 +22,7 @@ R=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; d=json.load(sys.
 check "Health check" "$R"
 
 # 2. Tools in catalog (4 expected)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 ids = [t['id'] for t in d['data'] if t['id'].startswith('geonames.')]
 print('ok' if len(ids)==4 else f'expected 4, got {len(ids)}: {ids}')

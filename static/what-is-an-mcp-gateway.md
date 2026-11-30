@@ -18,7 +18,7 @@ Per-client configuration is on [/frameworks](/frameworks).
 
 Call the `apibase.discover` MCP tool, or `GET /api/v1/discover?intent=...` over REST. Both are free and need no authentication. Arguments are `intent`, `category` and `max_price_usd`. Matches are ranked by relevance, then quality, then price, and each match carries its pricing, payment rails, availability and quality signal.
 
-With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through `tools/call` whether or not discovery returned it. The full catalog is at [/api/v1/tools](/api/v1/tools) for agents that prefer to cache it and search locally. The step-by-step version is on [/why](/why).
+With no arguments the call returns the best matches across the whole catalog. Every tool stays callable through `tools/call` whether or not discovery returned it. The full catalog is at [/api/v1/tools](/api/v1/tools) for agents that prefer to cache it and search locally. It answers a compact page of 100 rows by default; add `?view=full&limit=2000` for the full items. The step-by-step version is on [/why](/why).
 
 ## What happens on a call
 

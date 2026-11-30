@@ -27,7 +27,7 @@ check "health" "$(curl -s "$BASE/health/ready")" '"status":"ready"'
 # 2. Tools in catalog
 echo ""
 echo "2. Tools in catalog"
-CATALOG=$(curl -s "$BASE/api/v1/tools")
+CATALOG=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "municipalities in catalog" "$CATALOG" '"id":"samuni.municipalities"'
 check "audit_opinions in catalog" "$CATALOG" '"id":"samuni.audit_opinions"'
 check "income_expenditure in catalog" "$CATALOG" '"id":"samuni.income_expenditure"'

@@ -345,9 +345,9 @@ echo "=== SECTION 7: Tool Catalog Integrity ==="
 # ─────────────────────────────────────────────────
 
 # 7.1 Tool count
-TOOL_COUNT=$(curl -sf "$BASE/api/v1/tools" 2>/dev/null | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('data',json.load(open('/dev/stdin')) if False else [])))" 2>/dev/null || echo "0")
+TOOL_COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" 2>/dev/null | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('data',json.load(open('/dev/stdin')) if False else [])))" 2>/dev/null || echo "0")
 # Retry with correct structure
-TOOL_COUNT=$(curl -sf "$BASE/api/v1/tools" 2>/dev/null | python3 -c "
+TOOL_COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" 2>/dev/null | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 tools = d.get('tools', d.get('data', []))

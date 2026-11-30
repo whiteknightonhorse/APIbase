@@ -25,7 +25,7 @@ echo "=== OpenSenseMap Smoke Tests ==="
 check "Health" "$(curl -s $BASE/health/ready)" "ready"
 
 # 2. Tool count includes opensensemap (4 tools)
-TOOLS=$(curl -s "$BASE/api/v1/tools")
+TOOLS=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "Tool catalog has opensensemap tools" "$TOOLS" "opensensemap.box_search"
 
 OSMCOUNT=$(echo "$TOOLS" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('opensensemap.')))")

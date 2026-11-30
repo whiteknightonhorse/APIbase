@@ -12,7 +12,7 @@ STATUS=$(curl -s "${BASE_URL}/health/ready" | python3 -c "import sys,json; print
 
 # 2. HackerNews tools in catalog (5 expected)
 echo -n "2/4 Catalog (5 hackernews tools)... "
-COUNT=$(curl -s "${BASE_URL}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE_URL}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 print(len([t for t in d['data'] if t['id'].startswith('hackernews.')]))")
 [ "$COUNT" = "5" ] && echo "PASS ($COUNT tools)" || { echo "FAIL: expected 5, got $COUNT"; exit 1; }

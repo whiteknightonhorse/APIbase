@@ -12,7 +12,7 @@ STATUS=$(curl -s "${BASE}/health/ready" | python3 -c "import sys,json; print(jso
 [ "$STATUS" = "ready" ] && echo "1/4 Health: PASS" || { echo "1/4 Health: FAIL ($STATUS)"; exit 1; }
 
 # 2. DPLA tools in catalog
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 print(sum(1 for t in d['data'] if t['id'].startswith('dpla.')))
 ")

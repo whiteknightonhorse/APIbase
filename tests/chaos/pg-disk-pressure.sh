@@ -94,7 +94,7 @@ echo ""
 echo "Step 4: Read operations should still work"
 READ_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
   -H "Accept: application/json" \
-  "$API_URL/api/v1/tools" 2>/dev/null || echo "000")
+  "$API_URL/api/v1/tools?view=full&limit=2000" 2>/dev/null || echo "000")
 
 if [ "$READ_CODE" = "200" ]; then
   pass "tool catalog (read) still returns 200"

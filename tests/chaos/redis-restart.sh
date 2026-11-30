@@ -85,7 +85,7 @@ echo ""
 echo "Step 4: Tool API should be rejected"
 TOOLS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
   -H "Accept: application/json" \
-  "$API_URL/api/v1/tools" 2>/dev/null || echo "000")
+  "$API_URL/api/v1/tools?view=full&limit=2000" 2>/dev/null || echo "000")
 # Tool catalog may return 200 (PG-only) or 500/503 depending on implementation
 # The key assertion: any authenticated tool EXECUTION would fail
 # Catalog is PG-based, so it might still work — that's acceptable

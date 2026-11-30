@@ -16,7 +16,7 @@ HTTP=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/health/ready")
 [ "$HTTP" = "200" ] && pass "Health check" || fail "Health check: HTTP $HTTP"
 
 # 2. Provider tools in catalog
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys, json
 d = json.load(sys.stdin)
 print(sum(1 for t in d['data'] if t.get('provider') == 'biomodels'))

@@ -22,7 +22,7 @@ check "Health ready" "$(curl -s $BASE/health/ready)" '"status":"ready"'
 
 # 2. Tool catalog
 echo "2. Tool catalog..."
-TOOLS=$(curl -s "$BASE/api/v1/tools")
+TOOLS=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "frankfurter.latest in catalog" "$TOOLS" "frankfurter.latest"
 check "frankfurter.historical in catalog" "$TOOLS" "frankfurter.historical"
 check "frankfurter.series in catalog" "$TOOLS" "frankfurter.series"

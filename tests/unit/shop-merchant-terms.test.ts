@@ -475,7 +475,7 @@ describe('TA6 tools/list', () => {
       await Promise.all([s.connect(a), c.connect(b)]);
       return (await c.listTools()).tools;
     };
-    const full = await list(createMcpServer('k', 'r', {} as never));
+    const full = await list(createMcpServer('k', 'r', {} as never, undefined, undefined, 'all'));
     const base = new McpServer({ name: 'b', version: '0' });
     registerTools(base, 'k', 'r', {} as never);
     withZod3ToolSchemas(base); // T-0603: /mcp renders tool schemas the zod 3 way

@@ -244,8 +244,8 @@ function applyDiscoveryOrder(llms: string, categories: number): string {
     '2. apibase.discover with category, max_price_usd and limit (GET /api/v1/discover): ranked matches with price, rails, availability and quality',
     // T-0838: apibase.call is the same request as the direct call (src/mcp/apibase-call.ts).
     '3. The one tool: call it by its name, or through apibase.call when your client only calls listed tools; its full definition is apibase.describe (GET /api/v1/tools/<id>)',
-    // T-0837: the opt-in small list; the default list is unchanged until T-0839.
-    'Connect to https://apibase.pro/mcp?tools=lean to list only the discovery tools; every tool stays callable by name; ?tools=all lists everything.',
+    // T-0839: the small list is the default; ?tools=all is the explicit full list.
+    'Connect to https://apibase.pro/mcp: its tools/list holds the discovery tools only (https://apibase.pro/mcp?tools=lean is the same list); every tool stays callable by name; https://apibase.pro/mcp?tools=all lists everything.',
   ].join('\n');
   const lines = llms.split('\n');
   const end = lines.findIndex((l) => l.startsWith('All tools remain callable'));
@@ -257,20 +257,20 @@ function applyDiscoveryOrder(llms: string, categories: number): string {
 }
 
 /**
- * T-0836: llms.txt documents the bounded tool list on its own line right after the
- * "- Full catalog:" line. That line itself is left as it was (counts: scripts/sync-counts.sh).
+ * T-0836/T-0839: llms.txt documents the default tool list on its own line right after the
+ * "- Full catalog:" line (that line is the explicit view=full form; its count is kept by
+ * scripts/sync-counts.sh). An older "- Bounded tool list:" line is replaced in place.
  */
 function applyToolListParams(llms: string): string {
-  const marker = '- Bounded tool list:';
-  if (llms.includes(marker)) return llms;
+  const marker = '- Default tool list:';
   const line =
     marker +
-    ' GET https://apibase.pro/api/v1/tools?view=compact&limit=&cursor=&category= ' +
-    '(compact items: id, name, category, price_usd, summary; the response carries total and truncated; also on GET /api/tools)';
-  return llms
+    ' GET https://apibase.pro/api/v1/tools or GET https://apibase.pro/api/tools with no parameter answers the compact page: 100 rows of id, name, category, price_usd, summary, with total, truncated and the cursor; ' +
+    'parameters: view=compact|full, limit, cursor, category; view=full returns the full items (limit up to 2000)';
+  const lines = llms
     .split('\n')
-    .flatMap((l) => (l.startsWith('- Full catalog:') ? [l, line] : [l]))
-    .join('\n');
+    .filter((l) => !l.startsWith(marker) && !l.startsWith('- Bounded tool list:'));
+  return lines.flatMap((l) => (l.startsWith('- Full catalog:') ? [l, line] : [l])).join('\n');
 }
 
 function today(): string {
@@ -752,7 +752,7 @@ costs hundreds of thousands of tokens, which is wasteful. Use the \`apibase.disc
 If the agent really needs every tool (e.g., for offline indexing), use:
 
 \`\`\`
-GET https://apibase.pro/api/v1/tools
+GET https://apibase.pro/api/v1/tools?view=full&limit=2000
 \`\`\`
 
 Returns all ${TOOLS} tools with full JSON Schemas. Use sparingly — the response is

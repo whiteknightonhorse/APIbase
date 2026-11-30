@@ -91,7 +91,7 @@ export default function () {
   sleep(0.1);
 
   // 3. Public catalog (cached, should be fast)
-  const catalogRes = http.get(`${BASE_URL}/api/tools`, {
+  const catalogRes = http.get(`${BASE_URL}/api/tools?view=full&limit=2000`, {
     headers: JSON_HEADERS,
     tags: { name: 'GET /api/tools' },
   });

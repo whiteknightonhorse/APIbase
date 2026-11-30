@@ -18,7 +18,7 @@ echo "=== ClinicalTrials.gov v2 smoke tests ==="
 R=$(curl -s "$BASE/health/ready")
 check "Health ready" "$R" '"ready"'
 
-R=$(curl -s "$BASE/api/v1/tools")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "clinicaltrials.search in catalog" "$R" '"clinicaltrials.search"'
 check "clinicaltrials.study in catalog" "$R" '"clinicaltrials.study"'
 check "clinicaltrials.recruiting in catalog" "$R" '"clinicaltrials.recruiting"'

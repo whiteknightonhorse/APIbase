@@ -23,7 +23,7 @@ check "Health check" \
 
 # 2. Tools in catalog (all 4)
 check "4 SDWIS tools in catalog" \
-  "curl -s '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=len([t for t in d['data'] if t['id'].startswith('sdwis.')]); print(n)\"" \
+  "curl -s '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=len([t for t in d['data'] if t['id'].startswith('sdwis.')]); print(n)\"" \
   "4"
 
 # 3. Tool details — schemas populated

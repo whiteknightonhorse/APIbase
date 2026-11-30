@@ -21,7 +21,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print('ok' 
 check "Health check" "$STATUS"
 
 # 2. GFW tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('gfw.')]))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('gfw.')]))")
 check "GFW tools in catalog (expect 4)" "$([ "$COUNT" = "4" ] && echo ok || echo "got $COUNT")"
 
 # 3. Tool details have schema

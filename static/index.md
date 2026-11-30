@@ -10,7 +10,7 @@ for tools through one entry point — no provider-by-provider signup, no API-key
 juggling, no per-provider billing.
 
 - **MCP endpoint:** `POST https://apibase.pro/mcp` (Streamable HTTP)
-- **Tool catalog:** `GET https://apibase.pro/api/v1/tools` (all 1368 tools with JSON schemas)
+- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1368 tools with JSON schemas)
 - **OpenAPI 3.1 spec:** `GET https://apibase.pro/.well-known/openapi.json`
 - **Health:** `GET https://apibase.pro/health/ready`
 

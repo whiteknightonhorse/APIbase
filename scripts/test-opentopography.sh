@@ -15,7 +15,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 [ "$STATUS" = "ready" ] && ok "Health check" || fail "Health check: $STATUS"
 
 # 2. All 4 tools appear in catalog
-TOOLS=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+TOOLS=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 ids=[t['id'] for t in d['data'] if t['id'].startswith('opentopo.')]

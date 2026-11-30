@@ -25,7 +25,7 @@ STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${BASE}/health/ready")
 check "Health check" "$([ "$STATUS" = "200" ] && echo ok || echo "HTTP $STATUS")"
 
 # 2. OpenDota tools in catalog
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 opendota=[t for t in d['data'] if t['id'].startswith('opendota.')]
 print(len(opendota))

@@ -157,7 +157,7 @@ describe('summarize', () => {
 
 describe('GET /api/tools with parameters', () => {
   it('honours limit and returns total and truncated with the cursor', async () => {
-    const { body, status } = await call('/api/tools', { limit: '5' });
+    const { body, status } = await call('/api/tools', { limit: '5', view: 'full' });
     expect(status).toBe(200);
     expect(body.tools).toHaveLength(5);
     expect(body.total).toBe(mockRows.length);
@@ -256,42 +256,72 @@ describe('GET /api/v1/tools with parameters', () => {
   });
 });
 
-describe('golden: a request without the four parameters is unchanged', () => {
-  it('/api/v1/tools answers byte for byte what getToolsPaginated returns', async () => {
+describe('T-0839 defaults: no view means the compact page of 100 rows', () => {
+  const FIVE = ['category', 'id', 'name', 'price_usd', 'summary'];
+
+  it('/api/tools without parameters: compact, 100 rows, total, truncated and the cursor, under 50 KB', async () => {
+    const { body, status } = await call('/api/tools', {});
+    expect(status).toBe(200);
+    expect(body.tools).toHaveLength(100);
+    expect(body.total).toBe(mockRows.length);
+    expect(body.truncated).toBe(true);
+    expect(body.pagination.cursor).toEqual(expect.any(String));
+    for (const t of body.tools) expect(Object.keys(t).sort()).toEqual(FIVE);
+    expect(Buffer.byteLength(JSON.stringify(body))).toBeLessThan(50_000);
+  });
+
+  it('/api/v1/tools without parameters: compact, 100 rows, total, truncated and the cursor, under 50 KB', async () => {
     const { body, status } = await call('/api/v1/tools', {});
+    expect(status).toBe(200);
+    expect(body.data).toHaveLength(100);
+    expect(body.total).toBe(mockRows.length);
+    expect(body.truncated).toBe(true);
+    expect(body.pagination).toEqual({ cursor: expect.any(String), has_more: true, limit: 100 });
+    for (const t of body.data) expect(Object.keys(t).sort()).toEqual(FIVE);
+    expect(Buffer.byteLength(JSON.stringify(body))).toBeLessThan(50_000);
+  });
+
+  it('a filter alone (max_price, category, limit) still answers the compact view', async () => {
+    const a = await call('/api/v1/tools', { max_price: '1' });
+    expect(Object.keys(a.body.data[0]).sort()).toEqual(FIVE);
+    expect(a.body).toHaveProperty('truncated');
+    const b = await call('/api/tools', { category: mockRows[0].category });
+    expect(Object.keys(b.body.tools[0]).sort()).toEqual(FIVE);
+    const c = await call('/api/v1/tools', { limit: '3' });
+    expect(c.body.data).toHaveLength(3);
+    expect(Object.keys(c.body.data[0]).sort()).toEqual(FIVE);
+  });
+
+  it('view=compact with an explicit limit keeps that limit', async () => {
+    const { body } = await call('/api/tools', { view: 'compact', limit: '7' });
+    expect(body.tools).toHaveLength(7);
+  });
+});
+
+describe('golden: the explicit full forms return the pre-T-0839 items', () => {
+  it('/api/v1/tools?view=full keeps DEFAULT_TOOLS_LIMIT and the old items byte for byte', async () => {
+    const { body, status } = await call('/api/v1/tools', { view: 'full' });
     expect(status).toBe(200);
     const expected = await getToolsPaginated(null, DEFAULT_TOOLS_LIMIT, {
       maxPrice: undefined,
       tier: undefined,
       category: undefined,
     });
-    expect(JSON.stringify(body)).toBe(JSON.stringify(expected));
-    expect(Object.keys(body)).toEqual(Object.keys(expected));
-    expect(body).not.toHaveProperty('truncated');
+    expect(JSON.stringify(body.data)).toBe(JSON.stringify(expected.data));
+    expect(body.total).toBe(expected.total);
+    expect(body.pagination.limit).toBe(DEFAULT_TOOLS_LIMIT);
+    expect(body.truncated).toBe(expected.pagination.has_more);
     expect(body.data[0]).toHaveProperty('input_schema');
   });
 
-  it('/api/v1/tools with max_price only has no truncated', async () => {
-    const { body } = await call('/api/v1/tools', { max_price: '1' });
-    expect(body).not.toHaveProperty('truncated');
-  });
-
-  it('/api/tools answers byte for byte what getPublicCatalog returns', async () => {
-    const { body, status } = await call('/api/tools', {});
+  it('/api/tools?view=full keeps the old catalog entries byte for byte', async () => {
+    const { body, status } = await call('/api/tools', { view: 'full' });
     expect(status).toBe(200);
     const expected = await getPublicCatalog();
-    // updated_at is the time of the call; every other byte must match
-    const fixed = (o: object) => JSON.stringify({ ...o, updated_at: 'T' });
-    expect(fixed(body)).toBe(fixed(expected));
-    expect(Object.keys(body).sort()).toEqual([
-      'manifest_sha256',
-      'platform',
-      'tools',
-      'total',
-      'updated_at',
-      'version',
-    ]);
-    // full entries, not compact ones
+    expect(JSON.stringify(body.tools)).toBe(JSON.stringify(expected.tools));
+    expect(body.total).toBe(expected.total);
+    expect(body.platform).toBe(expected.platform);
+    expect(body.manifest_sha256).toBe(expected.manifest_sha256);
     expect(body.tools[0]).toHaveProperty('input_schema');
   });
 });

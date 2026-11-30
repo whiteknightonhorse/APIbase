@@ -8,7 +8,7 @@ echo "=== NHTSA Safety Smoke Tests ==="
 
 curl -sf "$BASE/health/ready" > /dev/null; check $? "Health check"
 
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('safety.')]))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('safety.')]))")
 if [ "$COUNT" -eq 4 ]; then check 0 "4 safety tools in catalog (got $COUNT)"; else check 1 "4 safety tools in catalog (got $COUNT)"; fi
 
 for TOOL in safety.recalls safety.complaints safety.ratings safety.investigations; do

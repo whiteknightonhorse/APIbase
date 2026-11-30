@@ -23,7 +23,7 @@ R=$(curl -s --max-time 10 "$BASE/health/ready")
 check "health" "$R" "ready"
 
 # 2. Africa tools in catalog
-R=$(curl -s --max-time 15 "$BASE/api/v1/tools" | python3 -c "
+R=$(curl -s --max-time 15 "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 africa=[t for t in d['data'] if t['id'].startswith('africa.')]
 print(f'africa_tools={len(africa)}')

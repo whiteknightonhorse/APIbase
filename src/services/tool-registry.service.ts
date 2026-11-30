@@ -302,8 +302,10 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
 // Paginated list (§12.39 — default DEFAULT_TOOLS_LIMIT, cursor available, max MAX_TOOLS_LIMIT)
 // ---------------------------------------------------------------------------
 
-/** Page size of GET /api/v1/tools (and of the parameterised /api/tools) when `limit` is absent. */
+/** Page size of GET /api/v1/tools and GET /api/tools with view=full when `limit` is absent. */
 export const DEFAULT_TOOLS_LIMIT = 2000;
+/** T-0839: page size of a list request that sends no `limit` and no `view=full`. */
+export const DEFAULT_COMPACT_LIMIT = 100;
 export const MAX_TOOLS_LIMIT = 2000;
 
 export async function getToolsPaginated(

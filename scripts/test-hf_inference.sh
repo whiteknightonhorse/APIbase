@@ -21,7 +21,7 @@ STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${BASE}/health/ready")
 [ "$STATUS" = "200" ] && check "Health check" "ok" || check "Health check" "HTTP $STATUS"
 
 # 2. Tools in catalog
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('hf_inference.')))")
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('hf_inference.')))")
 [ "$COUNT" = "5" ] && check "5 hf_inference tools in catalog" "ok" || check "5 hf_inference tools in catalog" "got $COUNT"
 
 # 3. Tool detail endpoints

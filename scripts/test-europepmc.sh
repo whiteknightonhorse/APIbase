@@ -19,7 +19,7 @@ echo "=== Europe PMC Smoke Tests (UC-490) ==="
 check "Health check" "$(curl -s $BASE/health/ready)" "ready"
 
 # 2. Tool catalog shows 4 europepmc tools
-TOOLS=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+TOOLS=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 ep=[t['id'] for t in d['data'] if t['id'].startswith('europepmc.')]
 print(len(ep))

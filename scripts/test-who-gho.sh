@@ -25,7 +25,7 @@ check "Health ready" \
 
 # 2. Provider tools in catalog
 check "WHO-GHO tools in catalog (4)" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if t.get('provider')=='who-gho'); print(f'who-gho_tools:{n}')\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if t.get('provider')=='who-gho'); print(f'who-gho_tools:{n}')\"" \
   "who-gho_tools:4"
 
 # 3. Tool detail - indicator_search

@@ -15,7 +15,7 @@ if [ "$STATUS" = "ready" ]; then echo "PASS"; else echo "FAIL: $STATUS"; exit 1;
 
 # 2. Provider tools in catalog
 echo -n "2/5 Provider tools in catalog... "
-COUNT=$(curl -s "${API_BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${API_BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools=[t for t in d['data'] if t['id'].startswith('${TOOL_PREFIX}.')]
 print(len(tools))

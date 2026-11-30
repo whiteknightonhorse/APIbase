@@ -11,7 +11,7 @@ echo "=== npm Registry Smoke Test ==="
 
 if curl -sf "$BASE/health/ready" >/dev/null 2>&1; then pass "Health ready"; else fail "Health ready"; fi
 
-NPM_COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('npm.')))")
+NPM_COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(sum(1 for t in json.load(sys.stdin)['data'] if t['id'].startswith('npm.')))")
 if [ "$NPM_COUNT" -eq 4 ]; then pass "4 npm tools in catalog ($NPM_COUNT)"; else fail "4 npm tools ($NPM_COUNT)"; fi
 
 for TOOL in npm.package_info npm.downloads npm.search npm.versions; do

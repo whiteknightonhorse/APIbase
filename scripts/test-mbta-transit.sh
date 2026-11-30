@@ -15,7 +15,7 @@ STATUS=$(curl -sf "$BASE/health/ready" | python3 -c "import sys,json; print(json
 
 # 2. Tools in catalog
 echo -n "2/5 MBTA tools in catalog... "
-COUNT=$(curl -sf "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 mbta=[t for t in d['data'] if t['id'].startswith('mbta-transit')]
 print(len(mbta))

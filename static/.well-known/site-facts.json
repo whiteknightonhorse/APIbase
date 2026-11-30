@@ -1149,14 +1149,14 @@
     "categories_call": "GET /api/v1/categories and MCP tool apibase.categories (free): category, tool count and price min/median/max, same object on both",
     "idempotency_on_redis_failure": "fail-open",
     "legal_index_hash_reproducible": "every sha256 in /legal/index.json is reproducible from the bytes at its source_url; scheduled versions at /legal/index.next.json",
-    "mcp_list_view_lean": "https://apibase.pro/mcp?tools=lean lists only the discovery tools (apibase.discover, apibase.categories, apibase.describe) and apibase.call; every tool stays callable by name; /mcp and /mcp?tools=all list everything",
+    "mcp_list_view_lean": "https://apibase.pro/mcp lists only the discovery tools (apibase.discover, apibase.categories, apibase.describe) and apibase.call by default, as does /mcp?tools=lean; every tool stays callable by name; /mcp?tools=all lists everything",
     "mcp_list_view_shop": "https://apibase.pro/mcp?tools=shop lists the discovery tools plus every shop.* tool; it is the MCP URL of the seller agent guide",
     "merchant_domain_proof": "A merchant proves its domain with https://<host>/.well-known/apibase-merchant.txt served 200 without a redirect and containing a line equal to the slug, or with the DNS TXT record apibase-merchant=<slug>; checked at registration and daily at 04:30 UTC",
     "refund_on_provider_failure": {
       "mpp": "refund owed, sent automatically in a weekly batch",
       "x402": "not settled"
     },
-    "tool_list_params": "GET /api/tools and GET /api/v1/tools accept view=compact|full, limit, cursor and category; with any of them the response carries total and truncated, and view=compact items hold id, name, category, price_usd and summary",
+    "tool_list_params": "GET /api/tools and GET /api/v1/tools accept view=compact|full, limit, cursor and category; without view the page is compact (id, name, category, price_usd, summary) with 100 rows, and every response carries total, truncated and the cursor; view=full returns the full items and, without limit, keeps the page size of 2000",
     "tool_list_rate_limit": "GET /api/tools and GET /api/v1/tools allow 120 requests per minute per address; the 121st in a minute returns 429 rate_limited",
     "x402_header_400_messages": "An X-Payment value that does not decode to a JSON object is a 400 bad_request with message Invalid x402 payment header, also when a payment is present in _meta; a JSON object that fails the payment payload schema is a 400 bad_request with message Invalid x402 payment payload"
   },
@@ -1250,5 +1250,5 @@
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
   "tools_count": 1368,
-  "version": "2.2.0"
+  "version": "2.3.0"
 }

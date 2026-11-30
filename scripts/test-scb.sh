@@ -30,7 +30,7 @@ check "$( [ "$STATUS" = "ready" ] && echo true || echo false )" "Health: ${STATU
 
 # 2. SCB tools in catalog
 echo "2/5 SCB tools in catalog..."
-SCB_COUNT=$(curl -s "${BASE_URL}/api/v1/tools" | python3 -c "
+SCB_COUNT=$(curl -s "${BASE_URL}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 scb=[t for t in d['data'] if t['id'].startswith('scb.')]
 print(len(scb))

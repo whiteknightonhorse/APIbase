@@ -23,7 +23,7 @@ fi
 
 # 2. NREL tools in catalog
 echo "2/5 NREL tools in catalog..."
-NREL_COUNT=$(curl -s "${BASE_URL}/api/v1/tools" | python3 -c "
+NREL_COUNT=$(curl -s "${BASE_URL}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 nrel = [t for t in d['data'] if t['id'].startswith('nrel.')]
 print(len(nrel))

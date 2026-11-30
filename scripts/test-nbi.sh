@@ -20,7 +20,7 @@ STATUS=$(curl -s "$API_URL/health/ready" | python3 -c "import sys,json; print(js
 
 # 2. Tools in catalog
 echo "2/5 NBI tools in catalog..."
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 nbi=[t for t in d['data'] if t['id'].startswith('nbi.')]
 print(len(nbi))

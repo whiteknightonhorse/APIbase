@@ -23,7 +23,7 @@ check "Health ready" "$(curl -s $BASE/health/ready)" '"status":"ready"'
 
 # 2. opentdb tools in catalog
 check "opentdb tools in catalog (4)" \
-  "$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); cnt=len([t for t in d['data'] if t['id'].startswith('opentdb.')]); print(f'opentdb_count={cnt}')")" \
+  "$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); cnt=len([t for t in d['data'] if t['id'].startswith('opentdb.')]); print(f'opentdb_count={cnt}')")" \
   "opentdb_count=4"
 
 # 3. Tool detail — questions has schema

@@ -1,7 +1,7 @@
 {
   "serverInfo": {
     "name": "APIbase — The API Hub for AI Agents",
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   "description": "One MCP + REST endpoint to APIbase's live tool catalog (counts: https://apibase.pro/llms.txt).",
   "url": "https://apibase.pro/mcp",
@@ -82,7 +82,7 @@
     {
       "name": "tool-catalog",
       "description": "Full tool catalog with schemas, pricing, and provider info",
-      "uri": "https://apibase.pro/api/v1/tools"
+      "uri": "https://apibase.pro/api/v1/tools?view=full&limit=2000"
     },
     {
       "name": "openapi",

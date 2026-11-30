@@ -19,7 +19,7 @@ CODE=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/health/ready")
 
 # 2. Tools in catalog
 echo -n "2. PokeAPI tools in catalog..."
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('pokeapi.')))")
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('pokeapi.')))")
 [ "$COUNT" = "4" ] && ok "4 tools found" || fail "expected 4, got $COUNT"
 
 # 3. Tool detail - pokemon

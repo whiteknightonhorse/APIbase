@@ -1,10 +1,10 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  getPublicCatalog,
   getToolsPaginated,
   getPublicCatalogPage,
   DEFAULT_TOOLS_LIMIT,
+  DEFAULT_COMPACT_LIMIT,
   MAX_TOOLS_LIMIT,
 } from '../services/tool-registry.service';
 import { discover, categorySummary } from '../services/discovery.service';
@@ -18,9 +18,11 @@ import { singleToolBody } from '../services/tool-describe';
  * Tool catalog routes (§6.15, §12.39, §12.114).
  *
  * GET /api/tools             — public catalog, no auth, Cache-Control: public, max-age=3600;
- *                              ?limit, ?cursor, ?category, ?view=full|compact (T-0836) page it
- * GET /api/v1/tools          — tool catalog (default DEFAULT_TOOLS_LIMIT rows, cursor pagination,
- *                              ?view=full|compact)
+ *                              ?limit, ?cursor, ?category, ?view=full|compact page it. T-0839:
+ *                              without `view` the page is compact with DEFAULT_COMPACT_LIMIT rows;
+ *                              view=full without `limit` keeps DEFAULT_TOOLS_LIMIT
+ * GET /api/v1/tools          — tool catalog, same defaults as above, cursor pagination,
+ *                              ?view=full|compact
  * GET /api/v1/tools/:toolId  — single tool details, Cache-Control: public, max-age=300 (ZZ-03-03:
  *                              lowered from 3600 — this entry carries live quality.* data)
  * GET /api/v1/discover       — ranked discovery contract (ZZ-03-05), no auth,
@@ -45,29 +47,27 @@ const VALID_CATEGORIES = new Set(TOOL_DEFINITIONS.map((def) => def.category));
 
 /**
  * T-0836: the four list parameters shared by both routes. Values are read as `unknown` and
- * checked with typeof first (a repeated query key arrives as an array). `present` is true when
- * any of limit, cursor, category or view was sent: only then does the response carry `truncated`.
+ * checked with typeof first (a repeated query key arrives as an array). T-0839: `view` defaults to
+ * compact; `limit` defaults to DEFAULT_COMPACT_LIMIT for compact and to DEFAULT_TOOLS_LIMIT for
+ * full. Every response carries total, truncated and the cursor.
  */
 function parseListParams(query: Request['query']): {
-  present: boolean;
-  limit: number | undefined;
+  limit: number;
   cursor: string | null;
   category: string | undefined;
   view: 'full' | 'compact';
 } {
   const q: Record<string, unknown> = query;
-  const present = ['limit', 'cursor', 'category', 'view'].some((k) => q[k] !== undefined);
-
-  let limit: number | undefined;
+  let explicitLimit: number | undefined;
   if (q.limit !== undefined) {
     const parsed = typeof q.limit === 'string' ? parseInt(q.limit, 10) : NaN;
     if (isNaN(parsed) || parsed < 1 || parsed > MAX_TOOLS_LIMIT) {
       throw new AppError(ErrorCode.BAD_REQUEST, `limit must be between 1 and ${MAX_TOOLS_LIMIT}`);
     }
-    limit = parsed;
+    explicitLimit = parsed;
   }
 
-  let view: 'full' | 'compact' = 'full';
+  let view: 'full' | 'compact' = 'compact';
   if (q.view !== undefined) {
     if (q.view !== 'full' && q.view !== 'compact') {
       throw new AppError(ErrorCode.BAD_REQUEST, 'view must be one of: full, compact');
@@ -90,7 +90,8 @@ function parseListParams(query: Request['query']): {
     throw new AppError(ErrorCode.BAD_REQUEST, 'cursor must be a single string');
   }
   const cursor = typeof q.cursor === 'string' ? q.cursor : null;
-  return { present, limit, cursor, category, view };
+  const limit = explicitLimit ?? (view === 'compact' ? DEFAULT_COMPACT_LIMIT : DEFAULT_TOOLS_LIMIT);
+  return { limit, cursor, category, view };
 }
 
 // T-0836: both list routes reach the DB (getToolsPaginated, getPublicCatalogPage), so each lists
@@ -113,29 +114,17 @@ toolsRouter.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const params = parseListParams(req.query);
-      if (params.present) {
-        const page = await getPublicCatalogPage(
-          params.cursor,
-          params.limit ?? DEFAULT_TOOLS_LIMIT,
-          { category: params.category },
-          params.view === 'compact' ? (entries) => entries.map(toCompact) : undefined,
-        );
-        if (page.tools.length === 0 && !params.cursor && !params.category) {
-          throw new AppError(ErrorCode.SERVICE_UNAVAILABLE, 'No tools available');
-        }
-        res.setHeader('Cache-Control', 'public, max-age=3600');
-        res.status(200).json(page);
-        return;
-      }
-
-      const catalog = await getPublicCatalog();
-
-      if (catalog.total === 0) {
+      const page = await getPublicCatalogPage(
+        params.cursor,
+        params.limit,
+        { category: params.category },
+        params.view === 'compact' ? (entries) => entries.map(toCompact) : undefined,
+      );
+      if (page.tools.length === 0 && !params.cursor && !params.category) {
         throw new AppError(ErrorCode.SERVICE_UNAVAILABLE, 'No tools available');
       }
-
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.status(200).json(catalog);
+      res.status(200).json(page);
     } catch (err) {
       next(err);
     }
@@ -148,9 +137,10 @@ toolsRouter.get(
 //   ?tier=micro|standard|premium — bucketed price tier (tier wins over max_price)
 //   ?category=<name>    — a category present in TOOL_DEFINITIONS (ZZ-03-01); one with no active tool
 //                         is valid and returns zero rows
-//   ?limit=N            — page size (1..MAX_TOOLS_LIMIT, default DEFAULT_TOOLS_LIMIT)
+//   ?limit=N            — page size (1..MAX_TOOLS_LIMIT; default DEFAULT_COMPACT_LIMIT for the
+//                         compact view, DEFAULT_TOOLS_LIMIT for view=full)
 //   ?cursor=<b64>       — pagination cursor from previous response
-//   ?view=full|compact  — compact items: id, name, category, price_usd, summary (T-0836)
+//   ?view=full|compact  — default compact: id, name, category, price_usd, summary (T-0836/T-0839)
 toolsRouter.get(
   '/api/v1/tools',
   toolListLimiter,
@@ -158,7 +148,7 @@ toolsRouter.get(
     try {
       const params = parseListParams(req.query);
       const { cursor, category } = params;
-      const rawLimit = params.limit ?? DEFAULT_TOOLS_LIMIT;
+      const rawLimit = params.limit;
 
       let maxPrice: number | undefined;
       if (typeof req.query.max_price === 'string') {
@@ -187,10 +177,6 @@ toolsRouter.get(
       }
 
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      if (!params.present) {
-        res.status(200).json(result);
-        return;
-      }
       res.status(200).json({
         ...result,
         data: params.view === 'compact' ? result.data.map(toCompact) : result.data,

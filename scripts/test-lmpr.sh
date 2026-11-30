@@ -14,7 +14,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 [ "$STATUS" = "ready" ] && ok "Health ready" || fail "Health: $STATUS"
 
 # 2. Tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 t=[x for x in d['data'] if x['id'].startswith('lmpr.')]
 print(len(t))

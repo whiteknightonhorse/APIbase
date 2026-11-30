@@ -25,7 +25,7 @@ echo "=== Open Topo Data smoke tests ==="
 check "health" "$(curl -s "$BASE/health/ready")" "ready"
 
 # 2. Tools in catalog
-check "tools in catalog" "$(curl -s "$BASE/api/v1/tools" | python3 -c "
+check "tools in catalog" "$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 ids=[t['id'] for t in d['data'] if t['id'].startswith('opentopodata')]
 print(f'{len(ids)} opentopodata tools: {ids}')

@@ -25,7 +25,7 @@ check "Health ready" \
 
 # 2. Tool catalog includes VAM tools
 check "VAM tools in catalog" \
-  "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); vam=[t for t in d['data'] if t['id'].startswith('vam.')]; print(len(vam))\"" \
+  "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); vam=[t for t in d['data'] if t['id'].startswith('vam.')]; print(len(vam))\"" \
   "4"
 
 # 3. vam.search tool detail

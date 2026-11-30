@@ -14,7 +14,7 @@ Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTT
 - [Merchants selling to AI agents](https://apibase.pro/integrator): the merchant storefront product
 
 ## Machine-readable
-- [Tool catalog](https://apibase.pro/api/v1/tools): JSON, every tool with price and input schema
+- [Tool catalog](https://apibase.pro/api/v1/tools?view=full&limit=2000): JSON, every tool with price and input schema
 - [OpenAPI spec](https://apibase.pro/.well-known/openapi.json)
 - [MCP server card](https://apibase.pro/.well-known/mcp/server-card.json)
 - [Payment details](https://apibase.pro/.well-known/x402-payment.json): x402 and MPP
@@ -27,8 +27,8 @@ Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTT
   intent/category/max_price_usd — free ($0), ranked by relevance then quality then price,
   returns pricing/payment rails/availability/quality per match (ZZ-03-05)
 - Discover tools (REST, no auth): GET https://apibase.pro/api/v1/discover?intent=&category=&max_price_usd=&limit=
-- Full catalog: GET https://apibase.pro/api/v1/tools (1368 healthy tools; degraded ones are listed with status; JSON schemas)
-- Bounded tool list: GET https://apibase.pro/api/v1/tools?view=compact&limit=&cursor=&category= (compact items: id, name, category, price_usd, summary; the response carries total and truncated; also on GET /api/tools)
+- Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 (1368 healthy tools; degraded ones are listed with status; JSON schemas)
+- Default tool list: GET https://apibase.pro/api/v1/tools or GET https://apibase.pro/api/tools with no parameter answers the compact page: 100 rows of id, name, category, price_usd, summary, with total, truncated and the cursor; parameters: view=compact|full, limit, cursor, category; view=full returns the full items (limit up to 2000)
 - OpenAPI spec: GET https://apibase.pro/.well-known/openapi.json
 
 ## Progressive Disclosure
@@ -42,7 +42,7 @@ Discovery order (the first two steps are free):
 1. apibase.categories (GET /api/v1/categories): the 24 categories with tool counts and price range
 2. apibase.discover with category, max_price_usd and limit (GET /api/v1/discover): ranked matches with price, rails, availability and quality
 3. The one tool: call it by its name, or through apibase.call when your client only calls listed tools; its full definition is apibase.describe (GET /api/v1/tools/<id>)
-Connect to https://apibase.pro/mcp?tools=lean to list only the discovery tools; every tool stays callable by name; ?tools=all lists everything.
+Connect to https://apibase.pro/mcp: its tools/list holds the discovery tools only (https://apibase.pro/mcp?tools=lean is the same list); every tool stays callable by name; https://apibase.pro/mcp?tools=all lists everything.
 All tools remain callable via tools/call regardless of discovery. The discover_tools prompt
 still works (kept for backward compatibility). It now renders apibase.discover's own JSON.
 /.well-known/site-facts.json: machine-readable facts the pages are checked against.

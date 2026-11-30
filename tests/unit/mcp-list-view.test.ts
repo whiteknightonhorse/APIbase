@@ -120,8 +120,25 @@ async function counter(view: string): Promise<number> {
 }
 
 describe('tools/list views (T-0837)', () => {
-  it('the default view is all', () => {
-    expect(DEFAULT_LIST_VIEW).toBe('all');
+  it('the default view is lean (T-0839)', () => {
+    expect(DEFAULT_LIST_VIEW).toBe('lean');
+  });
+
+  it('/mcp without the parameter is the lean list byte for byte, under 20 KB with initialize (T-0839)', async () => {
+    const plain = await session('/mcp');
+    const lean = await session('/mcp?tools=lean');
+    expect(plain.listText).toBe(lean.listText);
+    expect(new Set(names(plain.result))).toEqual(new Set(names(lean.result)));
+    expect(plain.result.tools.length).toBe(LEAN_TOOL_IDS.length);
+    expect(plain.result.nextCursor).toBeUndefined();
+    expect(plain.bytes).toBeLessThan(20 * 1024);
+  });
+
+  it('the initialize instructions say the list holds the discovery tools and ?tools=all lists everything (T-0839)', async () => {
+    const init = await rpc('/mcp', INIT);
+    const instructions = (init.json as { result: { instructions: string } }).result.instructions;
+    expect(instructions).toContain('tools/list holds the discovery tools');
+    expect(instructions).toContain('/mcp?tools=all lists everything');
   });
 
   it('lean lists exactly the exported set that is registered, under 20 KB with initialize', async () => {
@@ -146,7 +163,7 @@ describe('tools/list views (T-0837)', () => {
   });
 
   it('shop lists the lean set plus every registered shop.* tool', async () => {
-    const all = await session('/mcp');
+    const all = await session('/mcp?tools=all');
     const shop = await session('/mcp?tools=shop');
     const lean = await session('/mcp?tools=lean');
     const shopNames = names(all.result).filter((n) => n.startsWith('shop.'));
@@ -155,13 +172,12 @@ describe('tools/list views (T-0837)', () => {
     expect(shop.result.nextCursor).toBeUndefined();
   });
 
-  it('all is byte-identical to the list without the parameter, and the handler is not wrapped', async () => {
-    const plain = await session('/mcp');
+  it('all lists every tool, and the handler is not wrapped', async () => {
     const all = await session('/mcp?tools=all');
-    expect(all.listText).toBe(plain.listText);
-    expect(plain.result.tools.length).toBeGreaterThan(1000);
+    expect(all.result.tools.length).toBeGreaterThan(1000);
+    expect(all.result.nextCursor).toBeUndefined();
 
-    const srv = createMcpServer('', 'req', {} as never);
+    const srv = createMcpServer('', 'req', {} as never, undefined, undefined, 'all');
     const handlers = (srv.server as unknown as { _requestHandlers: Map<string, unknown> })
       ._requestHandlers;
     const before = handlers.get('tools/list');
@@ -211,8 +227,8 @@ describe('tools/list views (T-0837)', () => {
     const lean = await session('/mcp?tools=lean');
     expect(names(lean.result)).not.toContain(target.mcpName);
     const viaLean = await rpc('/mcp?tools=lean', call, lean.sid);
-    const all = await session('/mcp');
-    const viaAll = await rpc('/mcp', call, all.sid);
+    const all = await session('/mcp?tools=all');
+    const viaAll = await rpc('/mcp?tools=all', call, all.sid);
 
     expect(mockRun).toHaveBeenCalledTimes(2);
     const [c1, c2] = mockRun.mock.calls.map((c) => c[0] as { toolId: string; params: unknown });
@@ -267,9 +283,11 @@ describe('tools/list views (T-0837)', () => {
     const lean0 = await counter('lean');
     const all0 = await counter('all');
     await session('/mcp?tools=lean');
-    await session('/mcp');
+    await session('/mcp?tools=all');
     expect(await counter('lean')).toBe(lean0 + 1);
     expect(await counter('all')).toBe(all0 + 1);
+    await session('/mcp');
+    expect(await counter('lean')).toBe(lean0 + 2);
   });
 
   it('the T-0796 counters keep their label sets', () => {
@@ -335,8 +353,13 @@ describe('SSE honours the view (T-0837)', () => {
     expect(names(r)).toContain('apibase.discovery.describe');
   });
 
-  it('/sse without the parameter lists everything', async () => {
+  it('/sse without the parameter lists the lean set (T-0839)', async () => {
     const r = await sseList('/sse');
+    expect(names(r).every((n) => LEAN_TOOL_NAMES.has(n))).toBe(true);
+  });
+
+  it('/sse?tools=all lists everything', async () => {
+    const r = await sseList('/sse?tools=all');
     expect(r.tools.length).toBeGreaterThan(1000);
   });
 

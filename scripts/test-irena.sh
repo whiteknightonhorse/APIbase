@@ -11,7 +11,7 @@ curl -sf "${BASE}/health/ready" > /dev/null && echo "PASS" || { echo "FAIL"; exi
 
 # 2. IRENA tools in catalog
 echo -n "2/4 IRENA tools in catalog... "
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 irena=[t for t in d['data'] if t['id'].startswith('irena.')]
 print(len(irena))

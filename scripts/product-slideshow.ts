@@ -17,7 +17,7 @@ import * as path from 'path';
 const OUTPUT_DIR = '/tmp/slideshow';
 const RENDER_DIR = '/tmp/slideshow-render';
 const VIEWPORT = { width: 1440, height: 900 };
-const CATALOG_URL = 'https://apibase.pro/api/v1/tools';
+const CATALOG_URL = 'https://apibase.pro/api/v1/tools?view=full&limit=2000';
 
 // T-0173 (task A): slide_categories/slide_connect/slide_analytics.html carry tool/provider
 // counts. Hardcoding a number in a committed template goes stale the moment onboarding moves

@@ -11,6 +11,7 @@ jest.mock('../../src/services/tool-registry.service', () => ({
   getToolById: jest.fn(),
   getPublicCatalogPage: jest.fn(),
   DEFAULT_TOOLS_LIMIT: 2000,
+  DEFAULT_COMPACT_LIMIT: 100,
   MAX_TOOLS_LIMIT: 2000,
 }));
 
@@ -87,7 +88,7 @@ describe('GET /api/v1/tools?category= — validated against TOOL_DEFINITIONS, no
 
     for (const cat of realCategories) {
       mockGetToolsPaginated.mockResolvedValueOnce({
-        data: [{ id: `${cat}.example` }],
+        data: [{ id: `${cat}.example`, description: 'x', pricing: { price_usd: 0 } }],
         total: 1,
         pagination: { cursor: null, has_more: false, limit: 2000 },
       });
@@ -98,9 +99,10 @@ describe('GET /api/v1/tools?category= — validated against TOOL_DEFINITIONS, no
 
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(200);
+      // T-0839: no `view` and no `limit` -> the compact page of DEFAULT_COMPACT_LIMIT rows
       expect(mockGetToolsPaginated).toHaveBeenLastCalledWith(
         null,
-        2000,
+        100,
         expect.objectContaining({ category: cat }),
       );
     }

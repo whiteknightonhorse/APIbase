@@ -21,7 +21,7 @@ check "health" "$(curl -s $BASE/health/ready)" '"status":"ready"'
 
 # 2. Tools in catalog
 echo "2/5 OpenStates tools in catalog..."
-CATALOG=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+CATALOG=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 os_tools=[t['id'] for t in d['data'] if t['id'].startswith('openstates.')]
 print(','.join(os_tools))

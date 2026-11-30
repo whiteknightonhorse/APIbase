@@ -21,7 +21,7 @@ STATUS=$(curl -sf "$BASE/health/ready" | python3 -c "import sys,json; print(json
 check "Health check" "$([ "$STATUS" = "ready" ] && echo ok || echo "status=$STATUS")"
 
 # 2. Tools in catalog (expect 4)
-COUNT=$(curl -sf "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 smhi=[t for t in d['data'] if t['id'].startswith('smhi.')]
 print(len(smhi))

@@ -21,7 +21,7 @@ R=$(curl -s "$BASE/health/ready")
 check "health ready" "$R" '"status":"ready"'
 
 # 2. WoRMS tools in catalog (expect 4)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); worms=[t for t in d['data'] if t['id'].startswith('worms.')]; print(f'worms_count={len(worms)}')")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); worms=[t for t in d['data'] if t['id'].startswith('worms.')]; print(f'worms_count={len(worms)}')")
 check "worms tools count=4" "$R" "worms_count=4"
 
 # 3. Tool detail — species search (has schema)

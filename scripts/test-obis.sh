@@ -15,7 +15,7 @@ HTTP=$(curl -s -o /dev/null -w "%{http_code}" "${BASE}/health/ready")
 [ "$HTTP" = "200" ] && ok "Health check" || fail "Health check ($HTTP)"
 
 # 2. OBIS tools appear in catalog
-COUNT=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 c=[t for t in d['data'] if t['id'].startswith('obis.')]
 print(len(c))

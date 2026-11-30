@@ -23,7 +23,7 @@ echo "$RES" | grep -q '"status":"ready"' && check "health/ready" PASS || check "
 
 # 2. Catalog has 4 telnyx tools
 echo "2/6 Catalog"
-N=$(curl -s "$BASE_URL/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('telnyx.')))")
+N=$(curl -s "$BASE_URL/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('telnyx.')))")
 [ "$N" = "4" ] && check "4 telnyx tools in catalog" PASS || check "expected 4 telnyx tools, got $N" FAIL
 
 # 3. Each tool has a real schema + non-trivial description

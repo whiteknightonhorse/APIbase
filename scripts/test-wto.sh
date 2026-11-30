@@ -21,7 +21,7 @@ STATUS=$(curl -s "$API_URL/health/ready" | python3 -c "import sys,json; print(js
 check "Health ready" "$( [ "$STATUS" = "ready" ] && echo ok || echo "$STATUS" )"
 
 # 2. WTO tools in catalog
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 wto=[t for t in d['data'] if t['id'].startswith('wto.')]
 print(len(wto))

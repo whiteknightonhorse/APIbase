@@ -14,7 +14,7 @@ curl -sf "$BASE/health/ready" > /dev/null
 check $? "Health check"
 
 # 2. Tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('pdb.')]))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; print(len([t for t in json.load(sys.stdin)['data'] if t['id'].startswith('pdb.')]))")
 if [ "$COUNT" -eq 4 ]; then check 0 "4 PDB tools in catalog (got $COUNT)"; else check 1 "4 PDB tools in catalog (got $COUNT)"; fi
 
 # 3. Tool details

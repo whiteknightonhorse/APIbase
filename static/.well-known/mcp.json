@@ -12,7 +12,7 @@
   ],
   "transport": "streamable-http",
   "url": "https://apibase.pro/mcp?tools=all",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "tools_endpoint": "https://apibase.pro/api/v1/tools",
   "tools_manifest_url": "https://apibase.pro/api/v1/tools/manifest",
   "tools_count": 1368,
@@ -107,5 +107,5 @@
   "server_card": "https://apibase.pro/.well-known/mcp/server-card.json",
   "source": "https://github.com/whiteknightonhorse/APIbase",
   "status": "active",
-  "updated_at": "2026-11-29"
+  "updated_at": "2026-11-30"
 }

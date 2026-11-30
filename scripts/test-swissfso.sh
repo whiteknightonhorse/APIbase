@@ -22,7 +22,7 @@ status=$(curl -s -o /dev/null -w "%{http_code}" "${BASE}/health/ready")
 check "Health check" "$([[ $status == 200 ]] && echo ok || echo "HTTP $status")"
 
 # 2. swissfso tools in catalog
-count=$(curl -s "${BASE}/api/v1/tools" | python3 -c "
+count=$(curl -s "${BASE}/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools=[t for t in d['data'] if t['id'].startswith('swissfso.')]
 print(len(tools))

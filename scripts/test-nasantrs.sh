@@ -21,7 +21,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print('OK' 
 check "Health ready" "$STATUS"
 
 # 2. Tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 ntrs=[t for t in d['data'] if t['id'].startswith('nasantrs.')]

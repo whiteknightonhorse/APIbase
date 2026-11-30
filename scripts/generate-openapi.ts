@@ -136,9 +136,25 @@ async function generate(): Promise<void> {
   paths['/api/tools'] = {
     get: {
       operationId: 'listTools',
-      summary: 'List all available tools',
+      summary: 'List available tools (bounded page)',
       description:
-        'Returns the full catalog of tools available on the platform with pricing and metadata.',
+        'Returns a page of the tool catalog. Without parameters the page is compact (id, name, category, price_usd, summary), 100 rows, with total, truncated and the pagination cursor; view=full returns the full items, limit up to 2000.',
+      parameters: [
+        {
+          name: 'view',
+          in: 'query',
+          required: false,
+          schema: { type: 'string', enum: ['compact', 'full'], default: 'compact' },
+        },
+        {
+          name: 'limit',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, maximum: 2000 },
+        },
+        { name: 'cursor', in: 'query', required: false, schema: { type: 'string' } },
+        { name: 'category', in: 'query', required: false, schema: { type: 'string' } },
+      ],
       'x-payment-required': false,
       security: SECURITY_ANON,
       responses: {
@@ -374,7 +390,7 @@ async function generate(): Promise<void> {
         AUTH_IS_PAYMENT_SENTENCE +
         ' APIbase aggregates, normalizes, and provides APIs from hundreds of businesses in a unified format optimized for AI agent consumption. Search flights, trade prediction markets, check weather, and more — all via a single REST API or MCP endpoint. Supports dual-rail payments: x402 (USDC on Base) and MPP (USDC.e on Tempo).',
       'x-guidance':
-        'Use POST /api/v1/tools/{tool_id}/call to invoke any tool. Send Authorization: Bearer <api_key> header. Tool catalog at GET /api/v1/tools. MCP endpoint at /mcp. Payment: 402 responses include both x402 body and WWW-Authenticate: Payment header (MPP). Agent auto-registers on first request.',
+        'Use POST /api/v1/tools/{tool_id}/call to invoke any tool. Send Authorization: Bearer <api_key> header. Tool catalog at GET /api/v1/tools (compact page by default; ?view=full&limit=2000 for full items). MCP endpoint at /mcp. Payment: 402 responses include both x402 body and WWW-Authenticate: Payment header (MPP). Agent auto-registers on first request.',
       contact: {
         name: 'APIbase',
         url: 'https://apibase.pro',

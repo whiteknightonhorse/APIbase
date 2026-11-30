@@ -258,7 +258,7 @@ await app.run();</pre>
 <!-- REST / curl -->
 <h2 id="rest">REST / curl (any language) <span class="badge">Universal</span></h2>
 <pre># Browse all tools
-curl -s https://apibase.pro/api/v1/tools | jq '.data | length'
+curl -s -G https://apibase.pro/api/v1/tools -d view=full -d limit=2000 | jq '.data | length'
 
 # Call a free tool (no payment needed)
 curl -X POST https://apibase.pro/api/v1/tools/account.usage/call \
@@ -278,7 +278,7 @@ curl -X POST https://apibase.pro/api/v1/tools/crypto.trending/call \
 {"method": "prompts/get", "params": {"name": "discover_tools", "arguments": {"task": "search flights from NYC to London"}}}
 
 # REST: browse categories
-curl -s https://apibase.pro/api/v1/tools | jq '.data[] | select(.category == "travel")'</pre>
+curl -s -G https://apibase.pro/api/v1/tools -d view=full -d limit=2000 | jq '.data[] | select(.category == "travel")'</pre>
 
 <h2 id="multi-server">Multi-server setup (recommended)</h2>
 <p>Most agents need 3 types of tools: <strong>browser</strong> (Playwright), <strong>docs</strong> (Context7), and <strong>real-world data</strong> (APIbase). Configure all three together:</p>

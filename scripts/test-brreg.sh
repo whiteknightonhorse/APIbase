@@ -21,7 +21,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print('OK' 
 check "Health check" "$STATUS"
 
 # 2. Brreg tools in catalog (expect 4)
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 n = sum(1 for t in d['data'] if t['id'].startswith('brreg.'))
 print('OK' if n==4 else f'EXPECTED 4, GOT {n}')

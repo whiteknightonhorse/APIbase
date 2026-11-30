@@ -28,7 +28,7 @@ check "health ready" "$(curl -s "$API_URL/health/ready")" '"status":"ready"'
 
 # 2. Tool catalog
 echo "2. Tool catalog presence"
-CATALOG=$(curl -s "$API_URL/api/v1/tools")
+CATALOG=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000")
 check "icd11.search in catalog" "$CATALOG" '"id":"icd11.search"'
 check "icd11.lookup in catalog" "$CATALOG" '"id":"icd11.lookup"'
 check "icd11.autocomplete in catalog" "$CATALOG" '"id":"icd11.autocomplete"'

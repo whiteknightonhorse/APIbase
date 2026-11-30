@@ -30,7 +30,7 @@ echo "$health" | grep -q "ready" && pass || fail "$health"
 
 # 2. Polymarket tool count (expect >= 11)
 echo -n "2/8 Polymarket tools in catalog... "
-pm_count=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+pm_count=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
 pm = [t for t in data.get('data', []) if t.get('id','').startswith('polymarket.')]
@@ -45,7 +45,7 @@ fi
 
 # 3. All 5 Phase 2 tools present
 echo -n "3/8 Phase 2 tools present... "
-result=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+result=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
 ids = {t['id'] for t in data.get('data', [])}
@@ -57,7 +57,7 @@ print('OK' if not missing else 'MISSING:'+','.join(missing))
 
 # 4. Pricing correct
 echo -n "4/8 Phase 2 pricing... "
-result=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+result=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
 tools = {t['id']: t for t in data.get('data', [])}

@@ -21,7 +21,7 @@ R=$(curl -s "$BASE/health/ready")
 check "health ready" "$R" '"status":"ready"'
 
 # 2. openbrewery tools in catalog (expect 3)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); ob=[t for t in d['data'] if t['id'].startswith('openbrewery.')]; print(f'openbrewery_count={len(ob)}')")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); ob=[t for t in d['data'] if t['id'].startswith('openbrewery.')]; print(f'openbrewery_count={len(ob)}')")
 check "openbrewery tools count=3" "$R" "openbrewery_count=3"
 
 # 3. Tool detail — list (has schema)

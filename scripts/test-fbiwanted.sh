@@ -23,7 +23,7 @@ R=$(curl -s "$BASE/health/ready")
 check "health ready" "$R" '"status":"ready"'
 
 # 2. fbiwanted tools in catalog (expect 3)
-R=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); fw=[t for t in d['data'] if t['id'].startswith('fbiwanted.')]; print(f'fbiwanted_count={len(fw)}')")
+R=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); fw=[t for t in d['data'] if t['id'].startswith('fbiwanted.')]; print(f'fbiwanted_count={len(fw)}')")
 check "fbiwanted tools count=3" "$R" "fbiwanted_count=3"
 
 # 3. Tool detail — search

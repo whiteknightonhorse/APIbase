@@ -14,7 +14,7 @@ if [ "$STATUS" = "ready" ]; then echo "PASS"; PASS=$((PASS+1)); else echo "FAIL 
 
 # 2. Tools in catalog
 echo -n "2/5 Tools in catalog (expect 4)... "
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools = [t for t in d['data'] if t['id'].startswith('${PROVIDER}.')]
 print(len(tools))

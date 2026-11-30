@@ -27,7 +27,7 @@ check "health" "$HEALTH"
 
 # 2. Tools in catalog
 echo "2/5 Tools in catalog..."
-CATALOG=$(curl -sf "$API/api/v1/tools" | python3 -c "
+CATALOG=$(curl -sf "$API/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 eust=[t for t in d['data'] if t['provider']=='eurostat2']
 print('ok' if len(eust)==5 else f'got {len(eust)}')

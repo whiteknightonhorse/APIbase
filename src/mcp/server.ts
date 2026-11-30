@@ -201,8 +201,10 @@ const SERVER_OPTIONS = {
     'Find a tool in three steps: apibase.categories (free, lists the categories), then ' +
     'apibase.discover with category, max_price_usd and limit (free, returns pricing, payment rails, ' +
     'live availability and quality per match), then call the one tool by name with tools/call ' +
-    '(its full definition is at GET /api/v1/tools/<id>). Use tools/list only once you already ' +
-    'know which tool_id you need. All tools are pay-per-call via x402 micropayments (USDC). ' +
+    '(its full definition is at GET /api/v1/tools/<id>). By default tools/list holds the discovery tools ' +
+    '(apibase.categories, apibase.discover, apibase.describe, apibase.call); /mcp?tools=all lists ' +
+    'everything. Every tool is callable by name or through apibase.call. ' +
+    'All tools are pay-per-call via x402 micropayments (USDC). ' +
     'Use prompts/list for workflow templates.',
 } as const;
 

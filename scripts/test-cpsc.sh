@@ -17,7 +17,7 @@ HEALTH=$(curl -sf "$BASE/health/ready" | python3 -c "import sys,json; print(json
 
 # 2. CPSC tools appear in catalog
 echo "2/5 Tool catalog..."
-COUNT=$(curl -sf "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -sf "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 cpsc=[t for t in d['data'] if t['provider']=='cpsc']
 print(len(cpsc))

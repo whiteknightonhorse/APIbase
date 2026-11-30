@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-BASE="https://apibase.pro/api/v1/tools"
+BASE="https://apibase.pro/api/v1/tools?view=full&limit=2000"
 KEY="${TEST_API_KEY:-${SMOKE_TEST_KEY:-}}"
 
 if [[ -z "$KEY" ]]; then

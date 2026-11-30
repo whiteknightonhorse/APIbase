@@ -42,7 +42,7 @@ fi
 # 2. Tool catalog — GET /api/v1/tools → 200 + data.length > 0
 # ---------------------------------------------------------------------------
 echo -n "2/10 Tool catalog..."
-CATALOG_RAW=$(curl -s -w "\n%{http_code}" -H "Accept: application/json" "$API_URL/api/v1/tools" 2>/dev/null || echo -e "\n000")
+CATALOG_RAW=$(curl -s -w "\n%{http_code}" -H "Accept: application/json" "$API_URL/api/v1/tools?view=full&limit=2000" 2>/dev/null || echo -e "\n000")
 CATALOG_HTTP=$(echo "$CATALOG_RAW" | tail -1)
 CATALOG_BODY=$(echo "$CATALOG_RAW" | sed '$d')
 if [ "$CATALOG_HTTP" != "200" ]; then
@@ -185,7 +185,7 @@ fi
 echo -n "7/10 Content negotiation..."
 CN_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
   -H "Accept: text/xml" \
-  "$API_URL/api/v1/tools" 2>/dev/null || echo "000")
+  "$API_URL/api/v1/tools?view=full&limit=2000" 2>/dev/null || echo "000")
 if [ "$CN_CODE" = "406" ]; then
   pass
 else
@@ -238,7 +238,7 @@ echo -n "9/10 Rate limit headers..."
 # Check via response headers or nginx limit_req status
 RL_CHECK=$(curl -s -D - -o /dev/null \
   -H "Accept: application/json" \
-  "$API_URL/api/v1/tools" 2>/dev/null | grep -ci "x-request-id\|x-ratelimit\|limit" || echo "0")
+  "$API_URL/api/v1/tools?view=full&limit=2000" 2>/dev/null | grep -ci "x-request-id\|x-ratelimit\|limit" || echo "0")
 if [ "$RL_CHECK" -gt 0 ] 2>/dev/null; then
   pass
   echo "       (Nginx rate limiting active, X-Request-ID present)"

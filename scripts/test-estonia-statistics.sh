@@ -22,7 +22,7 @@ curl -s "$BASE_URL/health/ready" | grep -q '"status":"ready"' && check "health/r
 
 # 2. 3 estonia-statistics tools in catalog
 echo "2/6 Catalog"
-N=$(curl -s "$BASE_URL/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('estonia-statistics.')))")
+N=$(curl -s "$BASE_URL/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('estonia-statistics.')))")
 [ "$N" = "3" ] && check "3 estonia-statistics tools in catalog" PASS || check "expected 3 estonia-statistics tools, got $N" FAIL
 
 # 3. Tool detail schema + non-trivial description (all 3 tools)

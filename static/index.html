@@ -442,7 +442,7 @@ details p{color:#b7beb8;margin:0.3rem 0 1rem}
 </div>
 <div class="footer-row">
 <a href="/guides/">Guides</a>
-<span>BUILD: <a href="https://github.com/whiteknightonhorse/APIbase/releases/tag/v2.2.0">v2.2.0</a>  |  TOOLS: 1368</span>
+<span>BUILD: <a href="https://github.com/whiteknightonhorse/APIbase/releases/tag/v2.3.0">v2.3.0</a>  |  TOOLS: 1368</span>
 </div>
 </div>
 
@@ -460,7 +460,7 @@ details p{color:#b7beb8;margin:0.3rem 0 1rem}
   var cache = null, none = { type: 'object', properties: {}, additionalProperties: false };
   function load() {
     if (cache) return Promise.resolve(cache);
-    return fetch('/api/v1/tools', { headers: { Accept: 'application/json' } }).then(function(r){ return r.json(); })
+    return fetch('/api/v1/tools?view=full&limit=2000', { headers: { Accept: 'application/json' } }).then(function(r){ return r.json(); })
       .then(function(j){ cache = Array.isArray(j) ? j : (j.data || j.tools || []); return cache; });
   }
   mc.provideContext({ tools: [

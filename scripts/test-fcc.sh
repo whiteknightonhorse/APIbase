@@ -3,7 +3,7 @@
 set -euo pipefail
 
 BASE="https://apibase.pro"
-TOOL_API="${BASE}/api/v1/tools"
+TOOL_API="${BASE}/api/v1/tools?view=full&limit=2000"
 OK=0; FAIL=0
 
 pass() { echo "PASS: $1"; OK=$((OK+1)); }

@@ -31,7 +31,7 @@ check "Health check" \
 
 # 2. Provider tools in catalog
 check "4 rxnorm tools in catalog" \
-  "curl -s '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if t['id'].startswith('rxnorm.')); print(n)\"" \
+  "curl -s '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); n=sum(1 for t in d['data'] if t['id'].startswith('rxnorm.')); print(n)\"" \
   "^4$"
 
 # 3. Tool detail endpoints

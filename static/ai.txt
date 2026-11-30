@@ -17,7 +17,7 @@ Any AI agent can discover, call, and pay for tools through one entry point.
 1. Connect: POST https://apibase.pro/mcp (Streamable HTTP, MCP protocol)
 2. Discover: Call the apibase.discover tool (or GET /api/v1/discover) → browse 1368 tools by intent or category (the discover_tools prompt is kept for backward compatibility)
 3. Call tools: tools/call with any tool name → pipeline handles auth, payment, caching
-4. Full catalog: GET https://apibase.pro/api/v1/tools → all 1368 tools with JSON schemas
+4. Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 → all 1368 tools with JSON schemas
 
 ## Progressive Disclosure (recommended for 1368 tools)
 Instead of loading all tool schemas into context, use apibase.discover (GET /api/v1/discover):

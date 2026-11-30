@@ -20,7 +20,7 @@ STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/health/ready")
 
 # 2. Provider in tool catalog
 echo -n "2/6 Provider in tool catalog..."
-COUNT=$(curl -s "$API_URL/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$API_URL/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 tools = [t for t in d['data'] if t['id'].startswith('drought.')]
 print(len(tools))

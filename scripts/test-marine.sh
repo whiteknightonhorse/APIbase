@@ -26,7 +26,7 @@ HEALTH=$(curl -s "$BASE/health/ready")
 check "health" "$HEALTH" "ready"
 
 # 2. Marine tools in catalog
-TOOLS=$(curl -s "$BASE/api/v1/tools")
+TOOLS=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "marine.forecast in catalog" "$TOOLS" "marine.forecast"
 check "marine.wave_conditions in catalog" "$TOOLS" "marine.wave_conditions"
 check "marine.swell_forecast in catalog" "$TOOLS" "marine.swell_forecast"

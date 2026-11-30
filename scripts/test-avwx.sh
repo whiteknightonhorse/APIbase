@@ -25,7 +25,7 @@ check "Health ready" "curl -sf ${BASE}/health/ready"
 
 # 2. Tools in catalog (3 AVWX tools)
 check "AVWX tools in catalog (3)" \
-  "curl -s '${BASE}/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); avwx=[t for t in d['data'] if t['id'].startswith('avwx.')]; exit(0 if len(avwx)==3 else 1)\""
+  "curl -s '${BASE}/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); avwx=[t for t in d['data'] if t['id'].startswith('avwx.')]; exit(0 if len(avwx)==3 else 1)\""
 
 # 3. Tool detail endpoints return 200
 check "avwx.notams detail" "curl -sf '${BASE}/api/v1/tools/avwx.notams'"

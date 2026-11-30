@@ -20,7 +20,7 @@ echo "=== ABR (UC-543) Smoke Tests ==="
 RES=$(curl -s "$BASE/health/ready")
 check "Health ready" "$RES" '"status":"ready"'
 
-RES=$(curl -s "$BASE/api/v1/tools")
+RES=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 check "abr.abn_lookup in catalog" "$RES" '"id":"abr.abn_lookup"'
 check "abr.acn_lookup in catalog" "$RES" '"id":"abr.acn_lookup"'
 check "abr.name_search in catalog" "$RES" '"id":"abr.name_search"'

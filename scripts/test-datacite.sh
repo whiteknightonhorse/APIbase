@@ -14,7 +14,7 @@ OUT=$(curl -s "$BASE/health/ready")
 echo "$OUT" | grep -q "ready" && ok "Health" || bad "Health" "$OUT"
 
 # 2. 4 tools in catalog
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('datacite.')]))")
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id'].startswith('datacite.')]))")
 [ "$COUNT" = "4" ] && ok "4 datacite tools in catalog" || bad "expected 4 tools, got $COUNT" ""
 
 # 3. doi.search has input_schema properties

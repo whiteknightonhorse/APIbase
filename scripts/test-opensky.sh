@@ -21,7 +21,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 check "Health ready" "$([ "$STATUS" = "ready" ] && echo ok || echo "$STATUS")"
 
 # 2. OpenSky tools in catalog (expect 4)
-COUNT=$(curl -s "$BASE/api/v1/tools" | python3 -c "
+COUNT=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000" | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 print(len([t for t in d['data'] if t['id'].startswith('opensky.')]))
 " 2>/dev/null)

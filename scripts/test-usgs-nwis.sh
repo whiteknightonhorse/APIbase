@@ -21,7 +21,7 @@ STATUS=$(curl -s "$BASE/health/ready" | python3 -c "import sys,json; print(json.
 
 # 2. Tools in catalog
 echo "2/5 Tools in catalog..."
-CATALOG=$(curl -s "$BASE/api/v1/tools")
+CATALOG=$(curl -s "$BASE/api/v1/tools?view=full&limit=2000")
 for TOOL in $TOOLS; do
   COUNT=$(echo "$CATALOG" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len([t for t in d['data'] if t['id']=='$TOOL']))")
   [ "$COUNT" = "1" ] && ok "Tool in catalog: $TOOL" || fail "Tool missing: $TOOL"

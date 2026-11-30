@@ -11,7 +11,7 @@ curl -s "$API/health/ready" | grep -q '"status":"ready"' && echo "  PASS — /he
 
 echo ""
 echo "=== 2. Tools in catalog ==="
-COUNT=$(curl -s "$API/api/v1/tools" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('smithsonian.')))")
+COUNT=$(curl -s "$API/api/v1/tools?view=full&limit=2000" | python3 -c "import sys,json; d=json.load(sys.stdin); print(sum(1 for t in d['data'] if t['id'].startswith('smithsonian.')))")
 [ "$COUNT" = "2" ] && echo "  PASS — 2 smithsonian tools visible" || { echo "  FAIL — expected 2, got $COUNT"; exit 1; }
 
 echo ""

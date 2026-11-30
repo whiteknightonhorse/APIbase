@@ -47,7 +47,7 @@ async function main() {
     {
       name: 'tool-catalog',
       description: 'Full tool catalog with schemas, pricing, and provider info',
-      uri: 'https://apibase.pro/api/v1/tools',
+      uri: 'https://apibase.pro/api/v1/tools?view=full&limit=2000',
     },
     {
       name: 'openapi',

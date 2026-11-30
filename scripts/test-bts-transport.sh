@@ -27,7 +27,7 @@ check "health ready" "curl -s $BASE/health/ready | python3 -c \"import sys,json;
 
 echo ""
 echo "2. Catalog presence (4 BTS tools)"
-check "bts tools in catalog" "curl -s '$BASE/api/v1/tools' | python3 -c \"import sys,json; d=json.load(sys.stdin); bts=[t['id'] for t in d['data'] if t['id'].startswith('bts.')]; print(len(bts))\"" "4"
+check "bts tools in catalog" "curl -s '$BASE/api/v1/tools?view=full&limit=2000' | python3 -c \"import sys,json; d=json.load(sys.stdin); bts=[t['id'] for t in d['data'] if t['id'].startswith('bts.')]; print(len(bts))\"" "4"
 
 echo ""
 echo "3. Tool detail endpoints"
