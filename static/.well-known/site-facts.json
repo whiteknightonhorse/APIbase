@@ -66,6 +66,9 @@
     "airnow.forecast_zip": "healthy",
     "airquality.city": "healthy",
     "airquality.nearest": "healthy",
+    "apibase.call": "healthy",
+    "apibase.categories": "healthy",
+    "apibase.describe": "healthy",
     "apibase.discover": "healthy",
     "arbeitnow.jobs": "healthy",
     "archiveorg.metadata": "healthy",
@@ -1079,7 +1082,7 @@
     "fallback": "PayAI",
     "primary": "self-hosted"
   },
-  "free_tools_count": 8,
+  "free_tools_count": 11,
   "genlayer": {
     "chain_id": 4221,
     "contract_address": "0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E",
@@ -1228,7 +1231,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1333,
+      "count": 1336,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1242,6 +1245,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1361,
+  "tools_count": 1364,
   "version": "2.3.0"
 }

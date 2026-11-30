@@ -39,6 +39,9 @@ airnow.forecast_latlng	airnow	0.002
 airnow.forecast_zip	airnow	0.002
 airquality.city	iqair	0.002
 airquality.nearest	iqair	0.002
+apibase.call	apibase	0
+apibase.categories	apibase	0
+apibase.describe	apibase	0
 apibase.discover	apibase	0
 arbeitnow.jobs	arbeitnow	0.001
 archiveorg.metadata	archiveorg	0.002

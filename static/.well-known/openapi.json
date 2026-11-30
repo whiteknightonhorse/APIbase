@@ -46481,6 +46481,289 @@
         ]
       }
     },
+    "/api/v1/tools/apibase.categories/call": {
+      "post": {
+        "operationId": "apibase_categories",
+        "summary": "List Tool Categories",
+        "description": "List every tool category with its tool count and price range (min, median, max in USD), sorted by name. Call this first, then apibase.discover with a category. Free, no charge (APIbase)",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.000000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": false,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "apibase.categories"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "_placeholder": {
+                    "type": "string",
+                    "description": "No parameters required: returns every category with its tool count and price range."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/v1/tools/apibase.describe/call": {
+      "post": {
+        "operationId": "apibase_describe",
+        "summary": "Describe Tool",
+        "description": "Get the full definition of one tool by tool_id (a tool id or MCP name from apibase.discover): description, input schema, price, quality and definition_sha256, the same body as GET /api/v1/tools/<id>. Then call the tool by name. Free, no charge (APIbase)",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.000000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": false,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "apibase.describe"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tool_id": {
+                    "type": "string",
+                    "description": "Tool id or MCP name, as returned by apibase.discover (e.g. \"apibase.discover\" or \"apibase.discovery.search\")",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "tool_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/v1/tools/apibase.call/call": {
+      "post": {
+        "operationId": "apibase_call",
+        "summary": "Call Tool",
+        "description": "Call one tool found with apibase.discover: tool_id is its tool id or MCP name, arguments is the object its input schema (apibase.describe) asks for. The price is the price of that tool, paid, challenged and settled exactly as a direct call of it; the wrapper itself is free (APIbase)",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.000000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "0",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": false,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "apibase.call"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tool_id": {
+                    "type": "string",
+                    "description": "Tool id or MCP name of the tool to call, as returned by apibase.discover (e.g. \"apibase.discover\" or \"apibase.discovery.search\")",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "arguments": {
+                    "description": "JSON object with the arguments of that tool, as its input schema defines them (apibase.describe returns the schema). Use {} for a tool without arguments."
+                  }
+                },
+                "required": [
+                  "tool_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
     "/api/v1/tools/theirstack.jobs/call": {
       "post": {
         "operationId": "theirstack_jobs",
