@@ -58,6 +58,41 @@ describe('newToolStatus', () => {
   });
 });
 
+describe('newToolStatus free platform tools (T-0978)', () => {
+  const free = (provider: string, tool_id = `${provider}.x`): YamlTool => ({
+    tool_id,
+    name: tool_id,
+    provider,
+    price_usd: '0',
+    cache_ttl: 60,
+  });
+  it('free platform provider at price 0 is healthy', () => {
+    expect(newToolStatus(free('apibase'), new Set())).toBe('healthy');
+    expect(newToolStatus(free('platform'), new Set())).toBe('healthy');
+    expect(newToolStatus(free('account'), new Set())).toBe('healthy');
+  });
+  it('price-0 tool of another provider is unavailable', () => {
+    expect(newToolStatus(free('zzz'), new Set(['zzz']))).toBe('unavailable');
+  });
+  it('a tool with no YAML row is unavailable', () => {
+    const cats = new Map([['apibase.nocfg', 'platform']]);
+    expect(planSeedRows([], cats, ['apibase.nocfg'])[0].status).toBe('unavailable');
+  });
+  it('planSeedRows for the three apibase ids is healthy', () => {
+    const ids = ['apibase.categories', 'apibase.describe', 'apibase.call'];
+    const cats = new Map(TOOL_DEFINITIONS.map((d) => [d.toolId, d.category] as [string, string]));
+    const rows = planSeedRows(loadYamlTools(), cats, ids);
+    // eslint-disable-next-line no-console
+    for (const r of rows) console.log(`${r.tool_id}\tprice_usd=${r.price_usd}\tstatus=${r.status}`);
+    expect(rows.map((r) => r.status)).toEqual(['healthy', 'healthy', 'healthy']);
+  });
+  it('reviveFields never revives an unavailable price-0 free platform row', () => {
+    const t = free('apibase', 'apibase.call');
+    const row = { tool_id: 'apibase.call', status: 'unavailable', price_usd: '0' };
+    expect(reviveFields(row, t, new Set())).toEqual({});
+  });
+});
+
 const TWELVE_OR_SO = [
   'censusmapper.data',
   'censusmapper.list_datasets',

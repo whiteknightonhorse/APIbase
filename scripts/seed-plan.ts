@@ -83,19 +83,27 @@ export function providersWithCostModel(tools: readonly YamlTool[]): Set<string> 
   return new Set(tools.filter((t) => t.upstream_cost_usd !== undefined).map((t) => t.provider));
 }
 
+/** Providers whose tools run inside APIbase with no upstream and are free by design (price 0). */
+export const FREE_PLATFORM_PROVIDERS: ReadonlySet<string> = new Set([
+  'apibase',
+  'platform',
+  'account',
+]);
+
 /**
- * Status for a newly seeded tool. `healthy` only when a positive price is configured AND the
- * provider has upstream cost info (or is explicitly free = "0"); otherwise `unavailable`, so a
- * paid tool is never sold at $0 or without a margin basis (tool-status.stage.ts margin floor).
+ * Status for a newly seeded tool: `healthy` when a positive price is configured AND the provider
+ * has upstream cost info, or when the price is exactly 0 and the provider is a free platform
+ * provider; every other case is `unavailable`, so a paid tool is never sold at $0 or without a
+ * margin basis (tool-status.stage.ts margin floor).
  */
 export function newToolStatus(
   tool: YamlTool,
   costModel: ReadonlySet<string>,
 ): 'healthy' | 'unavailable' {
   const price = Number(tool.price_usd);
-  return Number.isFinite(price) && price > 0 && costModel.has(tool.provider)
-    ? 'healthy'
-    : 'unavailable';
+  if (!Number.isFinite(price)) return 'unavailable';
+  if (price > 0 && costModel.has(tool.provider)) return 'healthy';
+  return price === 0 && FREE_PLATFORM_PROVIDERS.has(tool.provider) ? 'healthy' : 'unavailable';
 }
 
 export interface ExistingToolRow {
@@ -120,6 +128,8 @@ export function reviveFields(
     existing &&
     existing.status === 'unavailable' &&
     Number(String(existing.price_usd)) === 0 &&
+    // A free platform tool at price 0 is never a placeholder: a human may have withdrawn it.
+    Number(tool.price_usd) > 0 &&
     newToolStatus(tool, costModel) === 'healthy'
   ) {
     return {
