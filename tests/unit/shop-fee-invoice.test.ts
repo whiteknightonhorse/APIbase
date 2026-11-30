@@ -42,7 +42,32 @@ const E = process['env'];
 const FEE_WALLET = '0x00000000000000000000000000000000000fee00';
 const OTHER_WALLET = '0x00000000000000000000000000000000000dead0';
 const D = 86_400_000;
-const NOW = Date.UTC(2026, 9, 1, 3, 10); // 1 October 2026: invoices September
+
+/**
+ * Fixture dates derived from the run date. The service sets `due_at = now + 30 days`, while the quote
+ * path reads the real clock and turns Base off 30 days past `due_at`; a fixed fixture date therefore
+ * goes red for good 60 days later. Everything here is relative to the UTC month of `realMs`:
+ * `now` is the 1st of that month 03:10 UTC (the invoice run), `ledgerAt` mid previous month (a closed
+ * month), `thisMonthAt` just after the month began, `period` / `olderPeriod` the two months before.
+ */
+function fixtureClock(realMs: number) {
+  const r = new Date(realMs);
+  const y = r.getUTCFullYear();
+  const mo = r.getUTCMonth();
+  const ym = (offset: number) => {
+    const d = new Date(Date.UTC(y, mo - offset, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  return {
+    now: Date.UTC(y, mo, 1, 3, 10),
+    ledgerAt: new Date(Date.UTC(y, mo - 1, 15, 12, 0, 0)).toISOString(),
+    thisMonthAt: new Date(Date.UTC(y, mo, 1, 0, 0, 1)).toISOString(),
+    period: ym(1),
+    olderPeriod: ym(2),
+  };
+}
+const CLOCK = fixtureClock(Date.now());
+const NOW = CLOCK.now; // the 1st of the current UTC month: invoices the previous month
 const RUN = Date.now() * 1000; // the DB outlives a run: transaction hashes must not repeat
 const hash = (n: number) => `0x${(RUN + n).toString(16).padStart(64, '0')}`;
 
@@ -117,17 +142,18 @@ dbDescribe('fee invoices (INT-25)', () => {
     return { m, sku };
   }
 
-  /** One ledger row on an order of `m`, created mid-September. */
+  /** One ledger row on an order of `m`, created mid previous month (CLOCK.ledgerAt). */
   async function ledger(m: string, fee: number, mode: 'receivable' | 'in_tx', status = 'owed') {
     const o = await mkOrder(prisma, m, await mkQuote(prisma, m, { status: 'paid' }), 'PAID');
     await x(
       `INSERT INTO shop_fee_ledger (merchant_id, order_id, fee_usd, mode, status, created_at)
-       VALUES ($1::uuid, $2::uuid, $3::numeric, $4, $5, '2026-09-15T12:00:00Z')`,
+       VALUES ($1::uuid, $2::uuid, $3::numeric, $4, $5, $6::timestamptz)`,
       m,
       o,
       fee,
       mode,
       status,
+      CLOCK.ledgerAt,
     );
   }
 
@@ -155,6 +181,25 @@ dbDescribe('fee invoices (INT-25)', () => {
     return (await invoicesOf(m))[0];
   }
 
+  it('FI0 the fixture clock never makes a fresh invoice overdue', () => {
+    // January: the previous month is December of the previous year
+    expect(fixtureClock(Date.UTC(2027, 0, 31, 23, 59)).period).toBe('2026-12');
+    expect(fixtureClock(Date.UTC(2027, 0, 31, 23, 59)).olderPeriod).toBe('2026-11');
+    const end = Date.UTC(2028, 11, 31);
+    for (let day = Date.UTC(2026, 10, 1); day <= end; day += D) {
+      for (const t of [day, day + D - 1]) {
+        const c = fixtureClock(t);
+        const rt = new Date(t);
+        const monthStart = Date.UTC(rt.getUTCFullYear(), rt.getUTCMonth(), 1);
+        // a fresh invoice (due_at = now + 30 days) is not yet Base-off (30 days past due_at) at t
+        expect(t - (c.now + 30 * D)).toBeLessThan(30 * D);
+        expect(new Date(c.ledgerAt).getTime()).toBeLessThan(monthStart);
+        expect(new Date(c.thisMonthAt).getTime()).toBeGreaterThanOrEqual(monthStart);
+        expect(c.period).not.toBe(c.olderPeriod);
+      }
+    }
+  });
+
   it('FI1 three Base orders of $89 (fee $1.34) -> one $4.02 invoice, ledger invoiced, mail queued', async () => {
     const { m } = await merchant();
     await ledger(m, 1.34, 'receivable');
@@ -164,7 +209,7 @@ dbDescribe('fee invoices (INT-25)', () => {
     expect(r.invoices_issued).toBeGreaterThanOrEqual(1);
     const inv = await invoicesOf(m);
     expect(inv).toHaveLength(1);
-    expect(inv[0]).toMatchObject({ period: '2026-09', status: 'open' });
+    expect(inv[0]).toMatchObject({ period: CLOCK.period, status: 'open' });
     expect(Number(inv[0].amount)).toBeCloseTo(4.02, 6);
     const due = await q(
       `SELECT due_at FROM shop_fee_invoices WHERE invoice_id = $1::uuid`,
@@ -208,9 +253,10 @@ dbDescribe('fee invoices (INT-25)', () => {
     const o = await mkOrder(prisma, m2, await mkQuote(prisma, m2, { status: 'paid' }), 'PAID');
     await x(
       `INSERT INTO shop_fee_ledger (merchant_id, order_id, fee_usd, mode, status, created_at)
-       VALUES ($1::uuid, $2::uuid, 1.5, 'receivable', 'owed', '2026-10-01T00:00:01Z')`,
+       VALUES ($1::uuid, $2::uuid, 1.5, 'receivable', 'owed', $3::timestamptz)`,
       m2,
       o,
+      CLOCK.thisMonthAt,
     );
     await runShopFeeInvoice(deps, NOW);
     expect(await invoicesOf(m2)).toEqual([]);
@@ -369,8 +415,9 @@ dbDescribe('fee invoices (INT-25)', () => {
     const { m, sku } = await merchant();
     const a = await invoiced(m, [1, 1]);
     await x(
-      `UPDATE shop_fee_invoices SET period = '2026-08' WHERE invoice_id = $1::uuid`,
+      `UPDATE shop_fee_invoices SET period = $2 WHERE invoice_id = $1::uuid`,
       a.invoice_id,
+      CLOCK.olderPeriod,
     );
     await ledger(m, 3, 'receivable');
     await runShopFeeInvoice(deps, NOW);
@@ -422,7 +469,7 @@ dbDescribe('fee invoices (INT-25)', () => {
 
   it('owner page and shop.merchant.stats show the receivable and the open invoices; the route verifies', async () => {
     const { m } = await merchant();
-    await ledger(m, 2.5, 'receivable'); // owed, not yet invoiced... (September -> invoiced below)
+    await ledger(m, 2.5, 'receivable'); // owed, not yet invoiced... (previous month -> invoiced below)
     const inv = await invoiced(m, [1.5]);
     await ledger(m, 0.75, 'receivable'); // owed again after the run
     await x(
