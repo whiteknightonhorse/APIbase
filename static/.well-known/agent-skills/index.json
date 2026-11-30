@@ -10,16 +10,16 @@
     {
       "name": "discover-tools",
       "type": "skill",
-      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1364-tool catalog without loading every schema into the agent context.",
+      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1362-tool catalog without loading every schema into the agent context.",
       "url": "https://apibase.pro/.well-known/agent-skills/discover-tools.md",
-      "sha256": "c4d1f87f724ec556991c52c74c62112703db5da5f3638e4e98b1a8ba48acecbc"
+      "sha256": "82b9688b458b0c8162afd2295e61cf0baf557d11da465f83be000f52668d699f"
     },
     {
       "name": "x402-payment",
       "type": "skill",
       "description": "How to pay for APIbase tools using x402 (USDC on Base) or MPP (USDC.e on Tempo). Covers the 402 challenge, payment construction, and the Payment-Required retry.",
       "url": "https://apibase.pro/.well-known/agent-skills/x402-payment.md",
-      "sha256": "734f253696a0f785dcdb80e42cf7e2dd8c67ab70566a88456a2b3f8994d79f95"
+      "sha256": "f7eed1839b5b14105fcc9cccaf7f6d389ab7061d45b76d8848864490770d6c25"
     },
     {
       "name": "auto-register",
