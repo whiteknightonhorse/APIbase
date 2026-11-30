@@ -114,6 +114,26 @@ describe('sync-counts-cron.sh page-parity gate', () => {
     expect(git(t.work, 'log', 'origin/ci-staging..HEAD', '--oneline')).toBe('');
   });
 
+  it('aborts and commits nothing when the number lint is red (T-0987)', () => {
+    const t = setup(false, '  echo y > docs/architecture.md\n');
+    dir = t.dir;
+    const stub = join(t.dir, 'home-stub.sh');
+    writeFileSync(
+      stub,
+      '#!/usr/bin/env bash\n[ "$1" = lint-all ] && { echo "static/ai.txt: untokenized number"; exit 1; }\nexit 0\n',
+    );
+    const before = git(t.work, 'rev-parse', 'HEAD');
+    const r = run('bash', ['scripts/sync-counts-cron.sh'], t.work, {
+      ...t.env,
+      SYNC_COUNTS_CRON_HOME_CMD: `bash ${stub}`,
+    });
+    expect(r.status).toBe(1);
+    const log = readFileSync(join(t.dir, 'logs/sync-counts-cron.log'), 'utf8');
+    expect(log).toContain('ABORT -- home-facts.py lint-all exited 1');
+    expect(git(t.work, 'rev-parse', 'HEAD')).toBe(before);
+    expect(git(t.work, 'status', '--porcelain')).toBe('');
+  });
+
   it('accepts a self-heal write to docs/architecture.md (T-0664)', () => {
     const t = setup(false, '  echo y > docs/architecture.md\n');
     dir = t.dir;

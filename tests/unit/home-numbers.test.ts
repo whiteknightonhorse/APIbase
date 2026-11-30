@@ -1,6 +1,14 @@
 /** T-INT-27: homepage numbers have one source (sync-counts baseline) and the status line is live. */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -33,8 +41,15 @@ describe('H1 no fake terminal status', () => {
   });
 });
 
+const H2_FILES = ['static/index.html', 'static/ai.txt', 'static/index.md'];
+
 describe('H2 numbers only from sync-counts tokens', () => {
-  for (const f of ['static/index.html', 'static/ai.txt', 'static/index.md']) {
+  it('the file list equals LINT_FILES of home-facts.py (the counts job lints the same files)', () => {
+    const m = /^LINT_FILES = (\[.*\])$/m.exec(read('scripts/home-facts.py'));
+    expect(m).not.toBeNull();
+    expect(JSON.parse(m![1])).toEqual(H2_FILES);
+  });
+  for (const f of H2_FILES) {
     it(`${f}: every number of 2+ digits is a baseline token or allow-listed`, () => {
       const r = lint(f);
       expect([f, r.stdout]).toEqual([f, '']);
@@ -69,6 +84,76 @@ describe('H2 numbers only from sync-counts tokens', () => {
       expect([file, to, r.status]).toEqual([file, to, 1]);
       expect(r.stdout).toContain(msg);
     }
+  });
+});
+
+describe('H6 word-anchored tokens', () => {
+  const SF = 'static/.well-known/site-facts.json';
+  const AI = 'static/ai.txt';
+  function sandbox(): string {
+    const dir = mkdtempSync(join(tmpdir(), 'homeanch-'));
+    mkdirSync(join(dir, 'static/.well-known'), { recursive: true });
+    for (const f of ['static/.well-known/mcp.json', SF, AI]) cpSync(join(ROOT, f), join(dir, f));
+    return dir;
+  }
+  const hf = (dir: string, ...args: string[]) =>
+    spawnSync('python3', [join(ROOT, 'scripts/home-facts.py'), ...args], {
+      cwd: dir,
+      encoding: 'utf8',
+    });
+  const setFree = (dir: string, n: number) => {
+    const p = join(dir, SF);
+    const d = JSON.parse(readFileSync(p, 'utf8'));
+    d.free_tools_count = n;
+    writeFileSync(p, JSON.stringify(d));
+  };
+  const freeNow = (): number => JSON.parse(read(SF)).free_tools_count;
+
+  for (const n of [9, 10, 11, 100]) {
+    it(`free_tools_count ${n}: render writes it and lint accepts it`, () => {
+      const dir = sandbox();
+      setFree(dir, n);
+      expect(hf(dir, 'render').status).toBe(0);
+      expect(readFileSync(join(dir, AI), 'utf8')).toContain(`${n} platform tools are free`);
+      const r = hf(dir, 'lint', AI);
+      expect([r.stdout, r.status]).toEqual(['', 0]);
+    });
+  }
+
+  it('a stale value next to the anchor words is reported against the baseline', () => {
+    const dir = sandbox();
+    const n = freeNow();
+    const p = join(dir, AI);
+    const src = readFileSync(p, 'utf8');
+    expect(src).toContain(`${n} platform tools are free`);
+    writeFileSync(
+      p,
+      src.replace(`${n} platform tools are free`, `${n + 1} platform tools are free`),
+    );
+    const r = hf(dir, 'lint', AI);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('baseline');
+    expect(r.stdout).toContain('free-tools');
+  });
+
+  it('the same number without the anchor words is untokenized', () => {
+    const dir = sandbox();
+    if (freeNow() < 10) {
+      setFree(dir, 37);
+      expect(hf(dir, 'render').status).toBe(0);
+    }
+    const p = join(dir, AI);
+    const src = readFileSync(p, 'utf8');
+    expect(src).toContain('platform tools are free');
+    writeFileSync(p, src.replace('platform tools are free', 'platform widgets are free'));
+    const r = hf(dir, 'lint', AI);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('untokenized');
+  });
+
+  it('lint-all is clean on the repository tree', () => {
+    const r = hf(ROOT, 'lint-all');
+    expect([r.stdout, r.status]).toEqual(['', 0]);
   });
 });
 

@@ -12,6 +12,7 @@ phrases are rewritten by sync-counts.sh's own sed pass; this script owns the res
   check-range  STALE_PRICE_RANGE: exit 1 if any static/ file carries another global price range
   lint F  print every number of 2+ digits in F that is neither a token carrying the baseline
           value nor on the allow-list (years, HTTP codes, ids); exit 1 if any
+  lint-all     lint every file of LINT_FILES (the homepage, ai.txt, index.md); exit 1 if any finding
 """
 import json
 import os
@@ -345,6 +346,17 @@ def lint(path):
             spans.append((m.start(), m.end()))
             if fn(f, m) != m.group(0):
                 bad.append("%s: %r != baseline %r" % (path, m.group(0), fn(f, m)))
+    # A value rendered through MD_ANCHORS is accepted by the same table that renders it.
+    vals = token_values()
+    for tok, rx in md_anchor_rows(path):
+        if tok not in vals:
+            continue  # no baseline value: the number stays untokenized
+        want = re.sub(r"</?strong>", "", vals[tok])
+        for m in rx.finditer(s):
+            spans.append((m.start(1), m.end(1)))
+            got = re.sub(r"</?strong>", "", m.group(1))
+            if got != want:
+                bad.append("%s: %r != baseline %r (%s)" % (path, got, want, tok))
     for rx in ALLOW_CTX:
         for m in re.finditer(rx, s):
             spans.append((m.start(), m.end()))
@@ -355,6 +367,14 @@ def lint(path):
         if any(a <= m.start() and m.end() <= b for a, b in spans):
             continue
         bad.append("%s: untokenized number %r near %r" % (path, m.group(0), s[max(0, m.start() - 25):m.end() + 15].replace("\n", " ")))
+    return bad
+
+
+LINT_FILES = ["static/index.html", "static/ai.txt", "static/index.md"]
+
+
+def lint_main(paths):
+    bad = [line for p in paths for line in lint(p)]
     if bad:
         print("\n".join(bad))
         sys.exit(1)
@@ -371,7 +391,9 @@ if __name__ == "__main__":
     elif cmd == "check-range":
         check_range()
     elif cmd == "lint" and len(sys.argv) > 2:
-        lint(sys.argv[2])
+        lint_main([sys.argv[2]])
+    elif cmd == "lint-all":
+        lint_main(LINT_FILES)
     else:
         print(__doc__)
         sys.exit(2)

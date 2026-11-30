@@ -457,7 +457,7 @@ fi
 # site-facts.json is current, then verify; red = ABORT, the EXIT trap reverts the generated files.
 # SYNC_COUNTS_CRON_HOME_CMD is overridable only so the test can run in a bare temp tree.
 HOME_CMD="${SYNC_COUNTS_CRON_HOME_CMD:-python3 scripts/home-facts.py}"
-for sub in render check check-bar check-range; do
+for sub in render check check-bar check-range lint-all; do
   HF_OUT="$($HOME_CMD $sub 2>&1)" && HF_RC=0 || HF_RC=$?
   if [ "$HF_RC" != 0 ]; then
     clog "ABORT -- home-facts.py $sub exited $HF_RC after gen-site-facts, nothing committed: $(printf '%s\n' "$HF_OUT" | tail -n 3 | tr '\n' ';')"
