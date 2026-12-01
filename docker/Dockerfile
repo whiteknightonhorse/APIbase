@@ -58,6 +58,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 # T-0986: operator scripts compiled by npm run build (scripts/shop/moderation-human.sh runs them)
 COPY --from=builder /app/dist-tools ./dist-tools
+# tools build keeps src/ under dist-tools/, so the compiled moderation code resolves ../../../config to dist-tools/config
+COPY config/integrator/prohibited-categories.json ./dist-tools/config/integrator/prohibited-categories.json
 
 # Copy Prisma schema + generated client for runtime
 COPY --from=deps /app/prisma ./prisma
