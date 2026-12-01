@@ -1,16 +1,16 @@
 {
   "platform": "APIbase",
   "version": "2.3.0",
-  "updated_at": "2026-11-30T00:00:00Z",
-  "tools_count": 1367,
-  "providers_count": 395,
+  "updated_at": "2026-12-01T00:00:00Z",
+  "tools_count": 1370,
+  "providers_count": 396,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1367 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1370 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -87,8 +87,8 @@
     },
     {
       "name": "space",
-      "tools": 49,
-      "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc",
+      "tools": 52,
+      "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
       "examples": "Call apibase.discover with category=\"space\" for the current tool list and descriptions."
     },
     {

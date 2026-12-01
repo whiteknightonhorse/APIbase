@@ -1021,6 +1021,9 @@
     "usdamars.list_corrected": "healthy",
     "usdamars.list_reports": "healthy",
     "usdamars.search_reports": "healthy",
+    "usno.moon_phases": "healthy",
+    "usno.seasons": "healthy",
+    "usno.sun_moon": "healthy",
     "usrealestate.for_sale": "healthy",
     "usrealestate.location_suggest": "healthy",
     "usrealestate.property_detail": "healthy",
@@ -1200,7 +1203,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 395,
+  "providers_count": 396,
   "rails": [
     "x402",
     "mpp",
@@ -1234,7 +1237,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1339,
+      "count": 1342,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1248,6 +1251,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1367,
+  "tools_count": 1370,
   "version": "2.3.0"
 }
