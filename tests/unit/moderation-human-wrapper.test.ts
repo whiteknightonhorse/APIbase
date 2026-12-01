@@ -15,7 +15,7 @@ const SECRET_URL = 'postgresql://svc:s3cr3t-pw@db.internal:5432/apibase';
 const FAKE_DOCKER = `#!/bin/sh
 { echo "CALL"; for a in "$@"; do echo "ARG:$a"; done; } >> "$FAKE_LOG"
 case "$1" in
-  ps) [ -n "$FAKE_CID" ] && echo "$FAKE_CID"; exit 0 ;;
+  ps) [ -n "$FAKE_CID" ] && printf '%b\\n' "$FAKE_CID"; exit 0 ;;
   exec)
     for a in "$@"; do
       if [ "$a" = "test" ]; then [ "$FAKE_SCRIPT" = "yes" ] && exit 0; exit 1; fi
@@ -97,6 +97,26 @@ describe('moderation-human.sh', () => {
     expect(r.stderr.trim().split('\n')).toHaveLength(1);
     expect(r.stderr).toContain('compiled script');
     expect(r.stderr).toContain('absent');
+    expect(calls()).not.toContain('ARG:node');
+  });
+
+  it('filters on the compose project label (default apibase) and honours an override', () => {
+    run(['--merchant', 'm-1'], { FAKE_CID: 'abc123', FAKE_SCRIPT: 'yes' });
+    expect(calls()).toContain('ARG:label=com.docker.compose.project=apibase\n');
+    rmSync(log);
+    run(['--merchant', 'm-1'], {
+      FAKE_CID: 'abc123',
+      FAKE_SCRIPT: 'yes',
+      MODERATION_COMPOSE_PROJECT: 'apibase-sandbox',
+    });
+    expect(calls()).toContain('ARG:label=com.docker.compose.project=apibase-sandbox\n');
+  });
+
+  it('refuses with rc 2 when more than one api container matches', () => {
+    const r = run(['--apply'], { FAKE_CID: 'abc123\\ndef456', FAKE_SCRIPT: 'yes' });
+    expect(r.status).toBe(2);
+    expect(r.stderr.trim().split('\n')).toHaveLength(1);
+    expect(r.stderr).toContain('more than one');
     expect(calls()).not.toContain('ARG:node');
   });
 });

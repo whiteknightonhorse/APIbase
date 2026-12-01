@@ -11,11 +11,20 @@
 set -u
 SCRIPT_JS="dist-tools/scripts/shop/moderation-human.js"
 
-cid="$(docker ps -q --filter 'label=com.docker.compose.service=api' --filter 'status=running' | head -n 1)"
-if [ -z "$cid" ]; then
-  echo "moderation-human: api container is not running" >&2
+# The compose project defaults to the production stack; sandbox/orchestra/fleet stacks also run an
+# `api` service on this host, so the project label is part of the filter and ambiguity is refused.
+PROJECT="${MODERATION_COMPOSE_PROJECT:-apibase}"
+cids="$(docker ps -q --filter 'label=com.docker.compose.service=api' \
+  --filter "label=com.docker.compose.project=$PROJECT" --filter 'status=running')"
+if [ -z "$cids" ]; then
+  echo "moderation-human: api container is not running (compose project $PROJECT)" >&2
   exit 2
 fi
+if [ "$(printf '%s\n' "$cids" | wc -l)" -gt 1 ]; then
+  echo "moderation-human: more than one api container matches compose project $PROJECT" >&2
+  exit 2
+fi
+cid="$cids"
 if ! docker exec "$cid" test -f "$SCRIPT_JS"; then
   echo "moderation-human: compiled script $SCRIPT_JS is absent in the api container (image predates T-0986)" >&2
   exit 2
