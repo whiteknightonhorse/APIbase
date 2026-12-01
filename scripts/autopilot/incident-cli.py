@@ -146,6 +146,14 @@ Commands:
       before transitioning to RESOLVED, same order as retire. Operator/
       dispatcher tool: fleet executors are not pointed at it.
 
+  incident-cli.py hold --provider P --actor A --reason "..."
+  incident-cli.py release --provider P --actor A
+      T-0998 (APIBASE-KEYS-1201 ruling-1): hold takes every tool of provider P off sale
+      (tools.status='unavailable', status_source='manual' -- the manual LAW sync_tool_status
+      never overwrites); release hands them back to the engine (status_source='autopilot').
+      release never sells by itself: sync_tool_status promotes the rows on its next tick from
+      the measured provider_status (price-floor guard included). Not `retired`; not provider_status.
+
   incident-cli.py --selftest
       Pure-logic checks (enum validation, dedup_key shape, SQL-literal
       escaping, and — T-0152a — the `retire` guard exercised in-process
@@ -550,6 +558,129 @@ def cmd_reopen(a):
     ap.note_incident(a.id, a.actor, "reopen", a.result)
     ap.transition_state(a.id, "OPEN", extra_set=", fleet_task_id = NULL")
     print(f"{a.id} -> OPEN, fleet_task_id cleared — AP-6 will file a fresh fleet task next tick")
+    return 0
+
+
+HOLD_PREFIX = "operator hold "
+HOLD_REASON_MAX = 160
+
+
+def hold_statement(provider, reason, date):
+    """T-0998 (pure, no I/O): the one UPDATE that puts a provider's tools on operator hold.
+    Same WHERE shape as incident-engine.py retired_tools_statements(): rows already
+    unavailable with a manual/NULL source are left alone (audit trail, idempotent)."""
+    text = f"{HOLD_PREFIX}{date}: {reason}"
+    return (
+        "UPDATE tools SET status='unavailable', status_source='manual', "
+        f"status_changed_at=now(), status_reason={ap.sql_literal(text)} "
+        f"WHERE provider={ap.sql_literal(provider)} "
+        "AND (status <> 'unavailable' OR status_source IN ('autopilot','seed')) "
+        "RETURNING tool_id"
+    )
+
+
+def release_statements(provider, actor, date):
+    """T-0998 (pure, no I/O): [held-rows UPDATE, provider_status UPDATE], in this order.
+    Only rows whose reason is an unreleased operator hold are touched (a `retired` row, or
+    any other manual row, stays as it is). Status stays 'unavailable'; sync_tool_status
+    promotes it from provider_status."""
+    text = f"{HOLD_PREFIX}released {date} by {actor}"
+    prov = ap.sql_literal(provider)
+    return [
+        "UPDATE tools SET status_source='autopilot', status_changed_at=now(), "
+        f"status_reason={ap.sql_literal(text)} "
+        f"WHERE provider={prov} AND status_source='manual' "
+        f"AND status_reason LIKE {ap.sql_literal(HOLD_PREFIX + '%')} "
+        f"AND status_reason NOT LIKE {ap.sql_literal(HOLD_PREFIX + 'released %')} "
+        "RETURNING tool_id",
+        "UPDATE provider_status SET deterministic_paused_until=NULL, next_probe_at=now(), "
+        f"updated_at=now() WHERE provider={prov}",
+    ]
+
+
+def _ascii_text_error(name, value, max_len=None):
+    if not isinstance(value, str) or not value.strip():
+        return f"--{name} is empty"
+    if max_len and len(value) > max_len:
+        return f"--{name} is longer than {max_len} characters"
+    if not (value.isascii() and value.isprintable()):
+        return f"--{name} must be printable ASCII"
+    return None
+
+
+def _hold_common(a):
+    """Shared refusals for hold/release; returns an error text or None."""
+    for name in ("provider", "actor"):
+        err = _ascii_text_error(name, getattr(a, name, None))
+        if err:
+            return err
+    out, rc = ap.psql(f"SELECT count(*) FROM tools WHERE provider = {ap.sql_literal(a.provider)}")
+    if rc != 0:
+        return f"tools query failed: {out}"
+    if not out or int(out) == 0:
+        return f"provider {a.provider!r} has no tools rows"
+    if ap._provider_limits().get(a.provider, {}).get("retired"):
+        return (f"provider {a.provider!r} is marked `retired` in provider-limits.json; "
+                f"hold/release is not for retired providers")
+    return None
+
+
+def _hold_note(provider, actor, action, text):
+    """Best-effort journal into the provider's newest non-RESOLVED incident; never re-raises."""
+    try:
+        inc, rc = ap.psql(f"SELECT incident_id FROM incidents WHERE provider = {ap.sql_literal(provider)} "
+                          f"AND state != 'RESOLVED' ORDER BY created_at DESC LIMIT 1")
+        if rc == 0 and inc:
+            ap.note_incident(inc, actor, action, text)
+    except Exception as e:
+        ap.notice(f"operator-hold: note_incident failed for {provider}: {e}")
+
+
+def cmd_hold(a):
+    """T-0998: see module docstring. Every refusal returns 1 with zero writes; a repeat run
+    changes 0 rows and returns 0."""
+    err = _ascii_text_error("reason", a.reason, HOLD_REASON_MAX) or _hold_common(a)
+    if err:
+        return _refuse(err)
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    out, rc = ap.psql(hold_statement(a.provider, a.reason, date))
+    if rc != 0:
+        print(f"DB write failed: {out}", file=sys.stderr)
+        return 1
+    ids = [x for x in out.splitlines() if x]
+    for tid in ids:
+        print(tid)
+    if not ids:
+        print(f"{a.provider}: already held, 0 rows changed")
+        return 0
+    ap.notice(f"operator-hold: {a.provider} -> unavailable ({len(ids)} tool(s)) by {a.actor}: {a.reason}")
+    _hold_note(a.provider, a.actor, "operator-hold", f"{len(ids)} tool(s) -> unavailable (manual): {a.reason}")
+    return 0
+
+
+def cmd_release(a):
+    """T-0998: see module docstring."""
+    err = _hold_common(a)
+    if err:
+        return _refuse(err)
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    held_sql, probe_sql = release_statements(a.provider, a.actor, date)
+    out, rc = ap.psql(held_sql)
+    if rc != 0:
+        print(f"DB write failed: {out}", file=sys.stderr)
+        return 1
+    ids = [x for x in out.splitlines() if x]
+    if not ids:
+        print(f"{a.provider}: nothing held", file=sys.stderr)
+        return 1
+    for tid in ids:
+        print(tid)
+    out2, rc2 = ap.psql(probe_sql)
+    if rc2 != 0:
+        print(f"WARNING: provider_status reset failed: {out2}", file=sys.stderr)
+    ap.notice(f"operator-hold: {a.provider} released ({len(ids)} tool(s)) by {a.actor}")
+    _hold_note(a.provider, a.actor, "operator-release",
+               f"{len(ids)} tool(s) handed back to the engine (status_source=autopilot)")
     return 0
 
 
@@ -1030,12 +1161,123 @@ def selftest():
     assert "close " + "INC-" not in _ask
     assert ap.human_ask({"incident_id": _u1}, "HUMAN_ONLY")[0] == _ask
 
+    # T-0998: hold/release statements are pure; the DB behaviour is in --selftest-db.
+    _h = hold_statement("p'x", "why", "2026-12-01")
+    assert "status_source='manual'" in _h and "'operator hold 2026-12-01: why'" in _h and "p''x" in _h
+    assert _h.endswith("RETURNING tool_id") and "IN ('autopilot','seed')" in _h
+    _r1, _r2 = release_statements("p", "op", "2026-12-01")
+    assert "LIKE 'operator hold %'" in _r1 and "NOT LIKE 'operator hold released %'" in _r1
+    assert "'operator hold released 2026-12-01 by op'" in _r1 and "status_source='autopilot'" in _r1
+    assert "deterministic_paused_until=NULL" in _r2 and "next_probe_at=now()" in _r2
+
     print("incident-cli --selftest: OK")
+
+
+def selftest_db():
+    """T-0998: hold/release against a throwaway postgres (same pattern as
+    drill-incident-lifecycle.py). Touches no real table."""
+    import subprocess
+    import tempfile
+    import time
+    name = "autopilot-t0998-hold-pg"
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    def sh(cmd, **kw):
+        return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+    def q(sql):
+        r = sh(["docker", "exec", "-i", name, "psql", "-U", "apibase", "-d", "apibase", "-tAqF", ap.SEP, "-c", sql])
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip("\n")
+
+    sh(["docker", "rm", "-f", name])
+    r = sh(["docker", "run", "-d", "--name", name, "-e", "POSTGRES_PASSWORD=x", "-e", "POSTGRES_USER=apibase",
+            "-e", "POSTGRES_DB=apibase", "postgres:16.2-alpine"])
+    if r.returncode != 0:
+        print(f"cannot start postgres: {r.stderr}", file=sys.stderr)
+        return 2
+    limits_path = None
+    saved = (ap.PG_CONTAINER, ap.NOTICES_LOG, ap.PROVIDER_LIMITS_PATH, ap._provider_limits_cache)
+    try:
+        for _ in range(60):
+            time.sleep(1)
+            c = sh(["docker", "exec", name, "psql", "-h", "127.0.0.1", "-U", "apibase", "-d", "apibase", "-tAc", "SELECT 1"])
+            if c.returncode == 0 and c.stdout.strip() == "1":
+                break
+        else:
+            print("postgres never became ready", file=sys.stderr)
+            return 2
+        for mig in ("0009_autopilot_schema", "0010_provider_status_pause_anchor"):
+            with open(os.path.join(root, "prisma", "migrations", mig, "migration.sql")) as f:
+                m = sh(["docker", "exec", "-i", name, "psql", "-U", "apibase", "-d", "apibase"], input=f.read())
+            assert m.returncode == 0, m.stderr
+        q("CREATE TABLE tools (tool_id text primary key, provider text, status text not null default 'healthy', "
+          "status_source text, status_changed_at timestamptz, status_reason text)")
+        retired_reason = "retired 2026-09-21: T-0152b selftest fixture"
+        q("INSERT INTO tools VALUES ('a.one','prov','healthy','autopilot',NULL,NULL),"
+          "('a.two','prov','healthy',NULL,NULL,NULL),"
+          f"('a.old','prov','unavailable','manual','2026-09-21 00:00:00+00','{retired_reason}'),"
+          "('r.one','retprov','healthy','autopilot',NULL,NULL)")
+        q("INSERT INTO provider_status (provider,state,state_since,next_probe_at,probe_interval_s,"
+          "deterministic_paused_until) VALUES ('prov','DOWN',now(),now() + interval '1 day',600,"
+          "now() + interval '1 day')")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as lf:
+            json.dump({"retprov": {"retired": {"since": "2026-09-21", "task": "T-0152b", "reason": "x"}}}, lf)
+            limits_path = lf.name
+        ap.PG_CONTAINER = name
+        ap.NOTICES_LOG = limits_path + ".notices"
+        ap.PROVIDER_LIMITS_PATH = limits_path
+        ap._provider_limits_cache = None
+
+        def rows():
+            return q("SELECT tool_id, status, status_source, COALESCE(status_reason,''), status_changed_at::text "
+                     "FROM tools WHERE provider='prov' ORDER BY tool_id")
+
+        ns = argparse.Namespace
+        old_before = [x for x in rows().splitlines() if x.startswith("a.old")][0]
+        # refusals: unknown provider, retired provider, bad reason; zero writes
+        before = rows()
+        assert cmd_hold(ns(provider="nope", actor="op", reason="r")) == 1
+        assert cmd_hold(ns(provider="retprov", actor="op", reason="r")) == 1
+        assert cmd_release(ns(provider="retprov", actor="op")) == 1
+        for bad in ("café", "", "x" * 161, "tab\there"):
+            assert cmd_hold(ns(provider="prov", actor="op", reason=bad)) == 1, repr(bad)
+        assert rows() == before, "refusals must write nothing"
+        assert cmd_release(ns(provider="prov", actor="op")) == 1, "release with nothing held refuses"
+        # hold
+        assert cmd_hold(ns(provider="prov", actor="op", reason="keys dead")) == 0
+        got = {x.split(ap.SEP)[0]: x.split(ap.SEP) for x in rows().splitlines()}
+        for t in ("a.one", "a.two"):
+            assert got[t][1:3] == ["unavailable", "manual"], got[t]
+            assert got[t][3].startswith("operator hold ") and got[t][3].endswith(": keys dead"), got[t]
+        assert ap.SEP.join(got["a.old"]) == old_before, "retired row must stay byte-for-byte unchanged"
+        held = rows()
+        assert cmd_hold(ns(provider="prov", actor="op", reason="keys dead")) == 0 and rows() == held, \
+            "hold is idempotent"
+        # release
+        assert cmd_release(ns(provider="prov", actor="op")) == 0
+        got = {x.split(ap.SEP)[0]: x.split(ap.SEP) for x in rows().splitlines()}
+        for t in ("a.one", "a.two"):
+            assert got[t][1:3] == ["unavailable", "autopilot"], got[t]
+            assert got[t][3].startswith("operator hold released ") and got[t][3].endswith(" by op"), got[t]
+        assert ap.SEP.join(got["a.old"]) == old_before, "retired row must stay unchanged after release"
+        assert q("SELECT deterministic_paused_until IS NULL FROM provider_status WHERE provider='prov'") == "t"
+        assert cmd_release(ns(provider="prov", actor="op")) == 1, "a released hold is not held again"
+        print("incident-cli --selftest-db: OK")
+        return 0
+    finally:
+        ap.PG_CONTAINER, ap.NOTICES_LOG, ap.PROVIDER_LIMITS_PATH, ap._provider_limits_cache = saved
+        for pth in (limits_path, (limits_path or "") + ".notices"):
+            if pth and os.path.exists(pth):
+                os.unlink(pth)
+        sh(["docker", "rm", "-f", name])
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--selftest", action="store_true")
+    p.add_argument("--selftest-db", action="store_true",
+                   help="T-0998: hold/release against a disposable postgres (needs docker)")
     sub = p.add_subparsers(dest="cmd")
 
     po = sub.add_parser("open")
@@ -1114,10 +1356,23 @@ def main():
     g.add_argument("--human-decided", action="store_true")
     pcl.set_defaults(func=cmd_close)
 
+    ph = sub.add_parser("hold")
+    ph.add_argument("--provider", required=True)
+    ph.add_argument("--actor", required=True)
+    ph.add_argument("--reason", required=True)
+    ph.set_defaults(func=cmd_hold)
+
+    prl = sub.add_parser("release")
+    prl.add_argument("--provider", required=True)
+    prl.add_argument("--actor", required=True)
+    prl.set_defaults(func=cmd_release)
+
     args = p.parse_args()
     if args.selftest:
         selftest()
         return 0
+    if args.selftest_db:
+        return selftest_db()
     if not getattr(args, "func", None):
         p.print_help()
         return 2
