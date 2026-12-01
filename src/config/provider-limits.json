@@ -585,7 +585,7 @@
   },
   "sam": {
     "display_name": "SAM.gov",
-    "health_url": "https://api.sam.gov/entity-information/v3/entities?registrationStatus=A&legalBusinessName=test&samRegistered=Yes",
+    "health_url": "https://api.sam.gov/entity-information/v3/entities?registrationStatus=A&legalBusinessName=test&samRegistered=Yes&api_key=${PROVIDER_KEY_SAM}",
     "limit_type": "daily",
     "free_limit": 1000,
     "reset_period": "daily",
@@ -596,6 +596,11 @@
         "date": "2026-11-28",
         "source": "provider_email"
       }
+    },
+    "probe": {
+      "method": "GET",
+      "timeout_ms": 20000,
+      "expect_status": [200]
     },
     "moderation_class": "data",
     "moderation_class_reviewed": true
@@ -1506,6 +1511,10 @@
     "reset_period": "monthly",
     "docs_url": "https://hunter.io/api-documentation",
     "limit_proof": "Free plan: 50 credits/month, domain-search costs 1 credit per call",
+    "probe": {
+      "method": "GET",
+      "expect_status": [200]
+    },
     "moderation_class": "data",
     "moderation_class_reviewed": true
   },
