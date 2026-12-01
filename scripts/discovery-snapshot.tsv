@@ -456,10 +456,6 @@ fbi.state_offenses	fbi	0.001
 fbiwanted.by_category	fbiwanted	0.002
 fbiwanted.recent	fbiwanted	0.001
 fbiwanted.search	fbiwanted	0.002
-fcc.geo.block_fips	fcc	0.001
-fcc.regulatory.filings	fcc	0.001
-fcc.regulatory.proceeding_detail	fcc	0.001
-fcc.regulatory.proceedings	fcc	0.001
 fda_openfda.drug_recalls	fda_openfda	0.001
 fda_openfda.food_adverse_events	fda_openfda	0.002
 fda_openfda.ndc_directory	fda_openfda	0.001
