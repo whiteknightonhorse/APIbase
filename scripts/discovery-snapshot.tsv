@@ -593,7 +593,6 @@ holidays.next	nagerdate	0.001
 hungary-ksh.dataset_data	hungary-ksh	0.002
 hungary-ksh.dataset_metadata	hungary-ksh	0.001
 hungary-ksh.dataset_search	hungary-ksh	0.001
-hunter.company	hunter	0.032
 hyperliquid.account	hyperliquid	0.005
 hyperliquid.klines	hyperliquid	0.003
 hyperliquid.market_data	hyperliquid	0.002
@@ -1045,8 +1044,6 @@ safety.complaints	nhtsa-safety	0.001
 safety.investigations	nhtsa-safety	0.001
 safety.ratings	nhtsa-safety	0.001
 safety.recalls	nhtsa-safety	0.001
-sam.entity_detail	sam	0.002
-sam.entity_search	sam	0.002
 samuni.audit_opinions	samuni	0.002
 samuni.income_expenditure	samuni	0.002
 samuni.municipalities	samuni	0.001

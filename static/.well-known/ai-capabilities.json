@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-01T00:00:00Z",
-  "tools_count": 1370,
-  "providers_count": 396,
+  "tools_count": 1367,
+  "providers_count": 394,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1370 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1367 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -116,12 +116,6 @@
       "examples": "Call apibase.discover with category=\"jobs\" for the current tool list and descriptions."
     },
     {
-      "name": "business",
-      "tools": 20,
-      "providers": "Abr, Brasilapi, Brreg, Companieshouse, GLEIF, Hunter, Insee, Sam",
-      "examples": "Call apibase.discover with category=\"business\" for the current tool list and descriptions."
-    },
-    {
       "name": "infrastructure",
       "tools": 19,
       "providers": "Browserbase, Cloudflare, Namesilo, NBI",
@@ -132,6 +126,12 @@
       "tools": 17,
       "providers": "Email Verify, Resend, Telegram, Telnyx, Twilio, Zerobounce",
       "examples": "Call apibase.discover with category=\"messaging\" for the current tool list and descriptions."
+    },
+    {
+      "name": "business",
+      "tools": 17,
+      "providers": "Abr, Brasilapi, Brreg, Companieshouse, GLEIF, Insee",
+      "examples": "Call apibase.discover with category=\"business\" for the current tool list and descriptions."
     },
     {
       "name": "news",

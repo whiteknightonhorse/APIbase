@@ -487,7 +487,6 @@
     "hnalgolia.user_profile": "healthy",
     "holidays.by_country": "healthy",
     "holidays.next": "healthy",
-    "hunter.company": "healthy",
     "hyperliquid.account": "healthy",
     "hyperliquid.klines": "healthy",
     "hyperliquid.market_data": "healthy",
@@ -841,8 +840,6 @@
     "safety.investigations": "healthy",
     "safety.ratings": "healthy",
     "safety.recalls": "healthy",
-    "sam.entity_detail": "healthy",
-    "sam.entity_search": "healthy",
     "samuni.audit_opinions": "healthy",
     "samuni.income_expenditure": "healthy",
     "samuni.municipalities": "healthy",
@@ -1203,7 +1200,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 396,
+  "providers_count": 394,
   "rails": [
     "x402",
     "mpp",
@@ -1237,7 +1234,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1342,
+      "count": 1340,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1245,12 +1242,12 @@
       "min_usd": 1
     },
     "standard": {
-      "count": 25,
+      "count": 24,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1370,
+  "tools_count": 1367,
   "version": "2.3.0"
 }
