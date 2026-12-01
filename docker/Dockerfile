@@ -17,7 +17,7 @@ COPY prisma/ ./prisma/
 RUN npx prisma generate
 
 # Copy source and build
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.tools.json ./
 COPY src/ ./src/
 # T-INT-05: `npm run build` also parses/hashes the legal documents
 COPY static/legal/ ./static/legal/
@@ -56,6 +56,8 @@ COPY --from=deps /app/node_modules ./node_modules
 
 # Copy compiled output
 COPY --from=builder /app/dist ./dist
+# T-0986: operator scripts compiled by npm run build (scripts/shop/moderation-human.sh runs them)
+COPY --from=builder /app/dist-tools ./dist-tools
 
 # Copy Prisma schema + generated client for runtime
 COPY --from=deps /app/prisma ./prisma
