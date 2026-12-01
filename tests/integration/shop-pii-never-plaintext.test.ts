@@ -1003,22 +1003,39 @@ dbDescribe('shop PII is never plaintext (INT-21, wave 2)', () => {
     expect(await envCount(six)).toBe(1);
 
     // address: CLOSED 31 days ago -> gone; CLOSED 29 days ago -> kept
+    // Migration 0025 starts its partitions at the previous month, and a fixture event may be older:
+    // create the month partition of the backdated event here (values come from Postgres).
     const closeAt = async (order_id: string, days: number) => {
       await prisma.$executeRawUnsafe(
         `UPDATE shop_orders SET state = 'CLOSED' WHERE order_id = $1::uuid`,
         order_id,
       );
+      const [{ at }] = await prisma.$queryRawUnsafe<Array<{ at: Date }>>(
+        `SELECT now() - ($1::int * interval '1 day') AS at`,
+        days,
+      );
+      const [part] = await prisma.$queryRawUnsafe<
+        Array<{ suffix: string; lo: string; hi: string }>
+      >(
+        `SELECT to_char(m, 'YYYY_MM') AS suffix, m::text AS lo, (m + interval '1 month')::date::text AS hi
+           FROM (SELECT date_trunc('month', $1::timestamptz)::date AS m) t`,
+        at,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS "shop_order_events_${part.suffix}" PARTITION OF "shop_order_events" FOR VALUES FROM ('${part.lo}') TO ('${part.hi}')`,
+      );
       await prisma.$executeRawUnsafe(
         `INSERT INTO shop_order_events (order_id, seq, from_state, to_state, actor, reason, at)
          SELECT $1::uuid, COALESCE(MAX(seq), 0) + 1, 'FULFILLED', 'CLOSED', 'system', 'close_after',
-                now() - ($2::int * interval '1 day')
+                $2::timestamptz
            FROM shop_order_events WHERE order_id = $1::uuid`,
         order_id,
-        days,
+        at,
       );
     };
     const a31 = await paid(s.skuAddress, 'shipping_address');
     const a29 = await paid(s.skuAddress, 'shipping_address');
+    const a400 = await paid(s.skuAddress, 'shipping_address');
     const open = await paid(s.skuAddress, 'shipping_address');
     expect(
       (await row(`SELECT purge_after FROM shop_pii_envelopes WHERE order_id = $1::uuid`, a31))
@@ -1026,9 +1043,14 @@ dbDescribe('shop PII is never plaintext (INT-21, wave 2)', () => {
     ).toBeNull();
     await closeAt(a31, 31);
     await closeAt(a29, 29);
+    await closeAt(a400, 400);
     await sweep();
     expect(await envCount(a31)).toBe(0);
     expect((await events(a31, 'pii.purged')).map((e) => e.payload)).toEqual([
+      { kind: 'shipping_address' },
+    ]);
+    expect(await envCount(a400)).toBe(0);
+    expect((await events(a400, 'pii.purged')).map((e) => e.payload)).toEqual([
       { kind: 'shipping_address' },
     ]);
     expect(await envCount(a29)).toBe(1);
