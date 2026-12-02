@@ -1,12 +1,12 @@
 # APIbase.pro
 
-> The API Hub for AI Agents — 1360 tools from 392 providers via one MCP endpoint.
+> The API Hub for AI Agents: 1360 tools from 392 providers via one MCP endpoint.
 
 ## What this is
 
 APIbase aggregates 1360 tools from 392 providers into a single
 Model Context Protocol (MCP) endpoint. Any AI agent can discover, call, and pay
-for tools through one entry point — no provider-by-provider signup, no API-key
+for tools through one entry point, with no provider-by-provider signup, no API-key
 juggling, no per-provider billing.
 
 - **MCP endpoint:** `POST https://apibase.pro/mcp` (Streamable HTTP)
@@ -14,7 +14,7 @@ juggling, no per-provider billing.
 - **OpenAPI 3.1 spec:** `GET https://apibase.pro/.well-known/openapi.json`
 - **Health:** `GET https://apibase.pro/health/ready`
 
-## Integrator — AI payment for merchants
+## Integrator: AI payment for merchants
 
 Sell to AI agents. One link on your site, and a buyer's agent places and pays the order by itself. USDC settles to your wallet. 0% fee during the pilot.
 
@@ -26,12 +26,12 @@ Merchants connected so far: 11. Listed in the public shop index (/shops): 1.
 
 ## Quick start for agents
 
-1. **Connect** — POST to `/mcp` using any MCP-compatible client (Claude Desktop,
+1. **Connect**: POST to `/mcp` using any MCP-compatible client (Claude Desktop,
    Cursor, Windsurf, OpenAI SDK, LangChain, CrewAI, Google ADK, Copilot Studio).
-2. **Discover** — call the `apibase.discover` tool (REST: `GET /api/v1/discover`) with an `intent` or
+2. **Discover**: call the `apibase.discover` tool (REST: `GET /api/v1/discover`) with an `intent` or
    `category` argument; the `discover_tools` prompt is kept for backward compatibility. Instead of loading every tool schema into context, fetch only
    the tools relevant to the current agent goal.
-3. **Call** — `tools/call` with any tool name. The multi-stage pipeline handles
+3. **Call**: `tools/call` with any tool name. The multi-stage pipeline handles
    authentication, idempotency, schema validation, caching, rate limiting,
    escrow, the provider call, ledger write, and the response.
 
@@ -43,7 +43,7 @@ Merchants connected so far: 11. Listed in the public shop index (/shops): 1.
 
 ## Payments
 
-Two payment rails are supported in parallel — agents pick the one that matches
+Two payment rails are supported in parallel, and agents pick the one that matches
 their wallet.
 
 | Rail | Standard | Token | Network | Header |
@@ -65,7 +65,7 @@ news, podcasts, search, social, space, travel, weather, world.
 
 - MCP manifest: <https://apibase.pro/.well-known/mcp.json>
 - Agent manifest (not A2A): <https://apibase.pro/.well-known/agent.json>
-- MCP server card (SEP-2127, no tool list — full catalog via openapi.json): <https://apibase.pro/.well-known/mcp/server-card.json>
+- MCP server card (SEP-2127, no tool list; full catalog via openapi.json): <https://apibase.pro/.well-known/mcp/server-card.json>
 - AI capabilities: <https://apibase.pro/.well-known/ai-capabilities.json>
 - API Catalog (RFC 9727): <https://apibase.pro/.well-known/api-catalog>
 - Agent Skills index: <https://apibase.pro/.well-known/agent-skills/index.json>
