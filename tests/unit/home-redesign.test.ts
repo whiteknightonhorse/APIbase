@@ -55,7 +55,7 @@ describe('HP2 block order', () => {
     );
     expect(block).toMatch(/<a class="btn p" href="\/integrator">Connect AI payment<\/a>/);
     expect(/<section id="sea-hunter"[\s\S]*?<\/section>/.exec(h)![0]).toContain(
-      'AI Fleet — Sea Hunter',
+      'AI Fleet: Sea Hunter',
     );
   });
   it('no external resources', () => {

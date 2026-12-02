@@ -30,3 +30,11 @@ standard
 The system auto-registers your software on first request and returns an api_key . Use that key for all subsequent calls.
 # T-0913: operator ruling 2026-11-18, no third-party links on the home page; the address stays as text.
 href: https://wallet.tempo.xyz
+# T-1007: operator ruling 2026-12-02, the home page has no em dashes (SITE-HUMANITY-1113 ruling-5); the dash token is dropped, the words stay.
+—
+start — pay
+(MPP) — and
+Integrator —
+Fleet —
+responses —
+more —

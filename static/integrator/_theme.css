@@ -162,7 +162,7 @@ code{
   gap:0.5rem}
 .footer .online{color:#9ca59e}
 
-/* Highlight box — reuses /connect's .path visual language (border + faint green tint) */
+/* Highlight box: reuses /connect's .path visual language (border + faint green tint) */
 .highlights{border:1px solid #272c29;border-radius:8px;padding:1rem 1.2rem;margin:0 0 2rem;background:rgba(79,210,131,0.02)}
 .highlights h2{margin-top:0}
 .highlights ul{margin-bottom:0}

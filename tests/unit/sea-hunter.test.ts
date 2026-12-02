@@ -348,7 +348,7 @@ describe('SW8 accessibility markup', () => {
     expect(s).toMatch(
       /<figcaption aria-live="polite">[\s\S]*<a href="\/api\/v1\/fleet\/sea">[\s\S]*<\/figcaption>/,
     );
-    expect(s).toContain('AI Fleet — Sea Hunter');
+    expect(s).toContain('AI Fleet: Sea Hunter');
     expect(s).toMatch(/<button type="button" id="sh-pause"/);
   });
   it('the summary counts ships by state and external calls', async () => {
