@@ -190,10 +190,6 @@
     "chem.formula": "healthy",
     "chem.names": "healthy",
     "chem.resolve": "healthy",
-    "chembl.bioactivity": "healthy",
-    "chembl.molecule_detail": "healthy",
-    "chembl.molecule_search": "healthy",
-    "chembl.target_search": "healthy",
     "chesscom.player_profile": "healthy",
     "chesscom.player_stats": "healthy",
     "chesscom.titled_players": "healthy",
@@ -1204,7 +1200,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 394,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1238,7 +1234,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1340,
+      "count": 1336,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1252,6 +1248,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1367,
+  "tools_count": 1363,
   "version": "2.3.0"
 }
