@@ -198,9 +198,6 @@ chart.create	chart	0.002
 checkwx.metar_decoded	checkwx	0.002
 checkwx.station_info	checkwx	0.001
 checkwx.taf_decoded	checkwx	0.003
-chem.formula	cactus	0.001
-chem.names	cactus	0.001
-chem.resolve	cactus	0.001
 chembl.bioactivity	chembl	0.002
 chembl.molecule_detail	chembl	0.001
 chembl.molecule_search	chembl	0.001
