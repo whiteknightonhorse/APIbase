@@ -822,8 +822,6 @@ nbi.search	nbi	0.001
 ncbi-eutils.taxonomy_lineage	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_search	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_summary	ncbi-eutils	0.001
-ncei.daily_data	ncei	0.002
-ncei.stations	ncei	0.002
 netherlands-pdok-kadaster.get_perceel	netherlands-pdok-kadaster	0.001
 netherlands-pdok-kadaster.search_bebouwing	netherlands-pdok-kadaster	0.002
 netherlands-pdok-kadaster.search_percelen	netherlands-pdok-kadaster	0.002
