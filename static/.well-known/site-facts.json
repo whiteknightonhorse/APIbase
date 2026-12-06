@@ -339,8 +339,6 @@
     "eia.series": "healthy",
     "email.validate": "healthy",
     "email_verify.check": "healthy",
-    "emsc.event_detail": "healthy",
-    "emsc.search_earthquakes": "healthy",
     "ensembl.gene_lookup": "healthy",
     "ensembl.sequence_region": "healthy",
     "enviroatlas.block_group_metrics": "healthy",
@@ -1201,7 +1199,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 394,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1235,7 +1233,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1341,
+      "count": 1339,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1249,6 +1247,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1368,
+  "tools_count": 1366,
   "version": "2.3.0"
 }
