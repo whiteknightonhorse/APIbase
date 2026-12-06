@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-06T00:00:00Z",
-  "tools_count": 1368,
-  "providers_count": 394,
+  "tools_count": 1363,
+  "providers_count": 393,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1368 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1363 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -74,12 +74,6 @@
       "examples": "Call apibase.discover with category=\"entertainment\" for the current tool list and descriptions."
     },
     {
-      "name": "location",
-      "tools": 56,
-      "providers": "Brasilapi, FCC, Geo, Geoboundaries, Geocodio, Geonames, Indec Georef, Netherlands Pdok Kadaster, Nominatim Osm, Norway Kartverket Stedsnavn, Openbrewery, Openchargemap, Opentopodata, Postcode Japan, Uk Landregistry Pricepaid, USGS Epqs, USGS Nationalmap, Usrealestate, Walkscore",
-      "examples": "Call apibase.discover with category=\"location\" for the current tool list and descriptions."
-    },
-    {
       "name": "legal",
       "tools": 55,
       "providers": "Congress, Courtlistener, Eu Parliament, Eurlex, Fbi, Fbiwanted, FCC, Fec, Federalregister, Fedregister, Govuk, Ofac, Openstates, Regulations, Ukleg, Ukpolice",
@@ -90,6 +84,12 @@
       "tools": 52,
       "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
       "examples": "Call apibase.discover with category=\"space\" for the current tool list and descriptions."
+    },
+    {
+      "name": "location",
+      "tools": 51,
+      "providers": "Brasilapi, FCC, Geo, Geoboundaries, Geocodio, Geonames, Netherlands Pdok Kadaster, Nominatim Osm, Norway Kartverket Stedsnavn, Openbrewery, Openchargemap, Opentopodata, Postcode Japan, Uk Landregistry Pricepaid, USGS Epqs, USGS Nationalmap, Usrealestate, Walkscore",
+      "examples": "Call apibase.discover with category=\"location\" for the current tool list and descriptions."
     },
     {
       "name": "media",
