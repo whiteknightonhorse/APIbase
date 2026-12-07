@@ -167,7 +167,7 @@ create agent credentials. Full mechanics: <https://apibase.pro/connect>.
 ## 4. EXECUTE
 
 `tools/call` (MCP) or the equivalent REST call runs the request against the upstream
-provider. The payment is verified against the tool's price before the provider is called, no escrow contract holds your funds, and the call is idempotent by design; x402: not settled on failure; Refunds owed by APIbase are automatic on both rails
+provider. Payment is escrow-first and the call is idempotent by design; x402: not settled on failure; Refunds owed by APIbase are automatic on both rails
 ([details](/pricing#refunds)).
 
 ## How this compares by class
