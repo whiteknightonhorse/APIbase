@@ -19,10 +19,15 @@ import { sweepHandoffs, validateHandoffInput } from '../../src/shop/partner/hand
 import {
   createIntegratorRouter,
   grantVariant,
+  partners,
   type Partner,
 } from '../../src/shop/routes/integrator.router';
 import { createPartnerRouter } from '../../src/shop/routes/partner.router';
 import { client, dbDescribe, migrate } from './helpers/shop-db';
+
+// T-1042: the live registry gives soukbase a manage_url; this suite covers the form of a partner without one.
+const noManage = (): Partner[] =>
+  partners().map(({ manage_url: _m, permission_url: _p, ...rest }) => rest as Partner);
 
 jest.mock('../../src/config', () => ({ config: {} }));
 jest.mock('../../src/config/index', () => ({ config: {} }));
@@ -94,7 +99,7 @@ dbDescribe('T-0739 partner handoff', () => {
     const app = express();
     app.use(express.json());
     app.use(createPartnerRouter({ db: prisma as never, partners: () => PARTNERS }));
-    app.use(createIntegratorRouter({ limit: 10_000, db: prisma as never }));
+    app.use(createIntegratorRouter({ limit: 10_000, db: prisma as never, partners: noManage() }));
     server = app.listen(0);
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
