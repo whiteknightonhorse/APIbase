@@ -722,10 +722,6 @@
     "openmeteoaq.forecast": "healthy",
     "openmeteoaq.historical": "healthy",
     "openmeteoaq.pollen": "healthy",
-    "opensensemap.box_detail": "healthy",
-    "opensensemap.box_search": "healthy",
-    "opensensemap.sensor_timeseries": "healthy",
-    "opensensemap.sensors_latest": "healthy",
     "opensky.aircraft_state": "healthy",
     "opensky.aircraft_track": "healthy",
     "opensky.states_bbox": "healthy",
@@ -1197,7 +1193,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 391,
+  "providers_count": 390,
   "rails": [
     "x402",
     "mpp",
@@ -1231,7 +1227,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1329,
+      "count": 1325,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1245,6 +1241,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1356,
+  "tools_count": 1352,
   "version": "2.3.0"
 }
