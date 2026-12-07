@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-07T00:00:00Z",
-  "tools_count": 1364,
-  "providers_count": 393,
+  "tools_count": 1360,
+  "providers_count": 392,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1364 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1360 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -62,16 +62,16 @@
       "examples": "Call apibase.discover with category=\"weather\" for the current tool list and descriptions."
     },
     {
-      "name": "developer",
-      "tools": 85,
-      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Platform, Postcodes Io, Pypi, Qrserver, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
-      "examples": "Call apibase.discover with category=\"developer\" for the current tool list and descriptions."
-    },
-    {
       "name": "entertainment",
       "tools": 83,
       "providers": "Apisports, Balldontlie, Canopy, Chesscom, Cocktaildb, F1, Freetogame, Igdb, Lichess, Met Museum, Music, Opendota, Opentdb, Podcastindex, Pokeapi, Rijksmuseum, Thesportsdb, Ticketmaster, Tmdb, Tvmaze",
       "examples": "Call apibase.discover with category=\"entertainment\" for the current tool list and descriptions."
+    },
+    {
+      "name": "developer",
+      "tools": 81,
+      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, Npm, NVD, Osv, Platform, Postcodes Io, Pypi, Qrserver, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
+      "examples": "Call apibase.discover with category=\"developer\" for the current tool list and descriptions."
     },
     {
       "name": "legal",
