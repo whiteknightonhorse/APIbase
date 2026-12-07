@@ -193,4 +193,4 @@ static/integrator/connect.md	https://apibase.pro/integrator/connect.md	must-cont
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	which opens `back_url` (or `site`) in the same tab	-	T-0943 partner view of the connect page
 static/integrator/connect.md	https://apibase.pro/integrator/connect.md	must-not-contain	the versions are listed at /legal/index.json	-	T-0943 superseded: the connect page names the versions in words
 static/integrator/buyers.md	https://apibase.pro/integrator/buyers.md	must-contain	`pay_before` is the one deadline to act on	-	T-0944
-static/partners.html	https://apibase.pro/partners	must-contain	A seller with many endpoints starts with up to {{upstream_first_batch.value}} tools, one per distinct function	-	T-1038
+static/partners.html	https://apibase.pro/partners	must-contain	A seller with many endpoints starts with up to {{manual.upstream_first_batch}} tools, one per distinct function	-	T-1038
