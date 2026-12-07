@@ -110,5 +110,11 @@
     "source": "src/jobs/shop-domain-verify.job.ts",
     "anchor": "export const WELL_KNOWN_PATH = '/.well-known/apibase-merchant.txt';",
     "ruling": "T-0860 (0844 ruling-3)"
+  },
+  "upstream_first_batch": {
+    "value": "3",
+    "source": "docs/payments.md",
+    "anchor": "The first batch is at most 3 tools per seller",
+    "ruling": "MARKET-SIGNALS-1207 ruling-1 (T-1038)"
   }
 }

@@ -1161,6 +1161,7 @@
     },
     "tool_list_params": "GET /api/tools and GET /api/v1/tools accept view=compact|full, limit, cursor and category; without view the page is compact (id, name, category, price_usd, summary) with 100 rows, and every response carries total, truncated and the cursor; view=full returns the full items and, without limit, keeps the page size of 2000",
     "tool_list_rate_limit": "GET /api/tools and GET /api/v1/tools allow 120 requests per minute per address; the 121st in a minute returns 429 rate_limited",
+    "upstream_first_batch": "3",
     "x402_header_400_messages": "An X-Payment value that does not decode to a JSON object is a 400 bad_request with message Invalid x402 payment header, also when a payment is present in _meta; a JSON object that fails the payment payload schema is a 400 bad_request with message Invalid x402 payment payload"
   },
   "mcp_prompts": [
