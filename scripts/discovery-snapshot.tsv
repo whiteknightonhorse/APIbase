@@ -1037,6 +1037,10 @@ sabre.airline_lookup	sabre	0.002
 sabre.destination_finder	sabre	0.005
 sabre.search_flights	sabre	0.01
 sabre.travel_themes	sabre	0.002
+safety.complaints	nhtsa-safety	0.001
+safety.investigations	nhtsa-safety	0.001
+safety.ratings	nhtsa-safety	0.001
+safety.recalls	nhtsa-safety	0.001
 samuni.audit_opinions	samuni	0.002
 samuni.income_expenditure	samuni	0.002
 samuni.municipalities	samuni	0.001

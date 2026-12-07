@@ -840,6 +840,10 @@
     "sabre.destination_finder": "healthy",
     "sabre.search_flights": "healthy",
     "sabre.travel_themes": "healthy",
+    "safety.complaints": "healthy",
+    "safety.investigations": "healthy",
+    "safety.ratings": "healthy",
+    "safety.recalls": "healthy",
     "samuni.audit_opinions": "healthy",
     "samuni.income_expenditure": "healthy",
     "samuni.municipalities": "healthy",
@@ -1200,7 +1204,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 392,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1234,7 +1238,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1333,
+      "count": 1337,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1248,6 +1252,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1360,
+  "tools_count": 1364,
   "version": "2.3.0"
 }
