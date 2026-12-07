@@ -4,7 +4,15 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { createIntegratorRouter, loadPartners } from '../../src/shop/routes/integrator.router';
+import {
+  createIntegratorRouter,
+  loadPartners,
+  partners,
+  type Partner,
+} from '../../src/shop/routes/integrator.router';
+// T-1042: the live registry gives soukbase a manage_url; these suites cover the form of a partner without one.
+const noManage = (): Partner[] =>
+  partners().map(({ manage_url: _m, permission_url: _p, ...rest }) => rest as Partner);
 
 jest.mock('../../src/config', () => ({ config: {} }));
 
@@ -12,7 +20,7 @@ let server: ReturnType<express.Express['listen']>;
 let base: string;
 beforeAll(() => {
   const app = express();
-  app.use(createIntegratorRouter({ limit: 10_000 }));
+  app.use(createIntegratorRouter({ limit: 10_000, partners: noManage() }));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

@@ -68,6 +68,13 @@ export interface Partner {
    * view of the connect page; absent = `site`.
    */
   back_url?: string;
+  /**
+   * T-1042 (REQ-AB-1207-1): optional https address of the partner's seller page. A connect link of the
+   * partner opened without a live handoff shows a start view that sends the seller there, not the form.
+   */
+  manage_url?: string;
+  /** T-1042: optional https address where the seller allows the partner again; absent = `manage_url`. */
+  permission_url?: string;
 }
 
 /** T-0943: where the "Back to <partner>" link of the partner view goes. */
@@ -95,6 +102,12 @@ export function loadPartners(file: string): Partner[] {
       (typeof r.back_url !== 'string' || !r.back_url || new URL(r.back_url).protocol !== 'https:')
     )
       throw new Error('partners.json: bad field back_url (https required)');
+    // T-1042: manage_url and permission_url are optional; when present a non-empty https URL, like back_url.
+    for (const k of ['manage_url', 'permission_url'] as const) {
+      const u = r[k];
+      if (u !== undefined && (typeof u !== 'string' || !u || new URL(u).protocol !== 'https:'))
+        throw new Error(`partners.json: bad field ${k} (https required)`);
+    }
     // T-0747: grant_mode is required; the delivery fields exist exactly in mode partner.
     if (r.grant_mode === 'key') {
       if (r.delivery_webhook_url !== undefined || r.delivery_events !== undefined)
@@ -127,6 +140,9 @@ export function loadPartners(file: string): Partner[] {
     return p;
   });
 }
+
+/** T-1042: where the stop outcome of /integrator/permissions links back to the partner. */
+export const againUrlOf = (p: Partner): string | undefined => p.permission_url ?? p.manage_url;
 
 const PARTNERS = loadPartners(resolve(__dirname, '../../../config/integrator/partners.json'));
 /** T-0739: the same registry, for the partner key guard. */
@@ -481,6 +497,25 @@ export function createIntegratorRouter(opts: IntegratorRouterOptions = {}): Rout
         hint = `<p class="hint">This link from ${esc(partner.name)} is no longer valid. You can still connect your store and return there.</p>`;
       }
     }
+    // T-1042: a partner with a seller page and no live handoff: a start view, no form, no script
+    if (partner?.manage_url && !grantView) {
+      const pn = esc(partner.name);
+      const style = /<style>[\s\S]*?<\/style>/.exec(read('connect.html'))?.[0] ?? '';
+      const startBody = `<div class="lp cn">\n${style}\n<p class="cn-eye">INTEGRATOR · CONNECT</p>\n<h1>Start on ${pn}</h1>\n${handoff !== undefined ? `<p class="hint">This link from ${pn} is no longer valid.</p>\n` : ''}<p class="lp-sub">This page opens from a link that ${pn} makes for your store. Open your ${pn} seller page and start there.</p>\n<p><a class="lp-cta" href="${esc(partner.manage_url)}">Open your ${pn} seller page</a></p>\n<p class="hint">No store is created from this page. To open a store on APIbase without ${pn}, use <a href="/integrator/connect">Connect your store</a>.</p>\n</div>\n`;
+      res.type('html').send(
+        layout({
+          title: 'Connect AI payment | APIbase Integrator',
+          description:
+            'Connect your shop to APIbase: register the storefront and let buyer AI agents order and pay in USDC.',
+          head: CONNECT_HEAD,
+          path: '/integrator/connect',
+          body: startBody,
+          scope: 'ig',
+          partner: { name: partner.name, back: backUrlOf(partner) },
+        }),
+      );
+      return;
+    }
     let body = renderTokens(read('connect.html'))
       .replace('{{CATEGORY_OPTIONS}}', () => options)
       .replace('{{HANDOFF_HINT}}', () => hint)
@@ -514,10 +549,10 @@ export function createIntegratorRouter(opts: IntegratorRouterOptions = {}): Rout
     const only: unknown = req.query.partner;
     const one = typeof only === 'string' ? REG.filter((p) => p.id === only) : [];
     const rows = (one.length > 0 ? one : REG)
-      .map(
-        (p) =>
-          `<li class="pm-row" data-partner="${esc(p.id)}" data-name="${esc(p.name)}"><b>${esc(p.name)}</b><button type="button" class="lp-cta" data-stop>Stop ${esc(p.name)}</button><p class="pm-out" role="status" hidden></p></li>`,
-      )
+      .map((p) => {
+        const again = againUrlOf(p);
+        return `<li class="pm-row" data-partner="${esc(p.id)}" data-name="${esc(p.name)}"${again ? ` data-again="${esc(again)}"` : ''}><b>${esc(p.name)}</b><button type="button" class="lp-cta" data-stop>Stop ${esc(p.name)}</button><p class="pm-out" role="status" hidden></p></li>`;
+      })
       .join('\n');
     res.type('html').send(
       layout({

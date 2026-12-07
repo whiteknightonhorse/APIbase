@@ -26,6 +26,7 @@ import {
 } from '../../src/shop/routes/integrator.router';
 import { createMerchantRouter } from '../../src/shop/routes/merchant.router';
 import { createOwnerRouter } from '../../src/shop/routes/owner.router';
+import { searchCatalog } from '../../src/shop/catalog.read.service';
 import { bindHandoff } from '../../src/shop/partner/handoff.service';
 import { changeIdentity } from '../../src/shop/auth/identity.service';
 import { createPartnerRouter } from '../../src/shop/routes/partner.router';
@@ -1234,6 +1235,70 @@ dbDescribe('T-0747 partner-mode grants', () => {
       const r = await putCatalog(g.slug, [ITEM], PKEY);
       expect([r.status, r.body.error_code]).toEqual([403, 'grant_revoked']);
       expect((await endpoint(g.grant_id)).map((e) => e.status)).toEqual(['deleted']);
+    });
+  });
+  // T-1042 (REQ-AB-1207-1): what a stop does to the store, and a grant again after it.
+  describe('T-1042 grant again after a stop', () => {
+    const SCOPES3 = ['catalog:write', 'webhooks:write', 'quotes:read'];
+    const stop = async (g: { owner: string }) =>
+      expect(
+        (await http('DELETE', '/api/v1/shop/merchants/me/grants/soukbase', undefined, g.owner))
+          .status,
+      ).toBe(200);
+
+    it('grant again after a stop', async () => {
+      const g = await granted();
+      expect((await putCatalog(g.slug, [ITEM], PKEY)).status).toBe(200);
+      await stop(g);
+
+      const grants = await json(
+        await http('GET', `/api/v1/shop/partners/merchants/${g.slug}/grants`, undefined, PKEY),
+      );
+      expect(grants.status).toBe(200);
+      expect(grants.body.grants.filter((x: Row) => x.state === 'active')).toHaveLength(0);
+      const put403 = await putCatalog(g.slug, [ITEM], PKEY);
+      expect([put403.status, put403.body.error_code]).toEqual([403, 'grant_revoked']);
+      const q403 = await json(
+        await http('GET', `/api/v1/shop/partners/merchants/${g.slug}/quotes`, undefined, PKEY),
+      );
+      expect([q403.status, q403.body.error_code]).toEqual([403, 'grant_revoked']);
+      // the item stays on sale
+      const found = await searchCatalog(prisma as never, { merchant: g.slug });
+      expect(found.products.map((p) => p.sku)).toContain('p-1');
+
+      // a new grant: a mode "grant" handoff with expected_wallet and no scopes, one signature
+      const h2 = await handoff({ mode: 'grant', expected_wallet: g.acct.address });
+      const again = await grant(g.acct, h2);
+      expect(again.status).toBe(201);
+      expect(again.body.grant_id).not.toBe(g.grant_id);
+      expect(again.body.scopes).toEqual(SCOPES3);
+      const read = await readHandoff(h2);
+      expect(read).toMatchObject({ state: 'granted', slug: g.slug, wallet_match: true });
+      expect(read.grant).toMatchObject({ state: 'granted', mode: 'partner', scopes: SCOPES3 });
+      expect(read.grant.webhook_secret).toMatch(/^whsec_[0-9a-f]{32}$/);
+      expect(read.grant.webhook_secret).not.toBe(g.secret);
+      expect((await readHandoff(h2)).grant.delivered).toBe(true);
+
+      const [old] = await q(
+        `SELECT status FROM shop_webhook_endpoints WHERE endpoint_id = $1::uuid`,
+        g.endpoint_id,
+      );
+      expect(old.status).toBe('deleted');
+      const [ep] = await q(
+        `SELECT endpoint_id::text AS endpoint_id FROM shop_webhook_endpoints
+          WHERE grant_id = $1::uuid AND status <> 'deleted'`,
+        again.body.grant_id,
+      );
+      expect(ep.endpoint_id).not.toBe(g.endpoint_id);
+      expect((await putCatalog(g.slug, [ITEM], PKEY)).status).toBe(200);
+    });
+
+    it('after a stop, a mode "grant" handoff WITH scopes ["quotes:read"] answers 404 not_found', async () => {
+      const g = await granted();
+      await stop(g);
+      const h = await handoff({ mode: 'grant', scopes: ['quotes:read'] });
+      const r = await grant(g.acct, h);
+      expect([r.status, r.body.error_code]).toEqual([404, 'not_found']);
     });
   });
 });

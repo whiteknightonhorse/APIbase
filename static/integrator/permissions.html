@@ -35,6 +35,8 @@ window.addEventListener('eip6963:announceProvider', (e) => {
 window.dispatchEvent(new Event('eip6963:requestProvider'));
 const wallets = () => (WL.length ? WL : window.ethereum && typeof window.ethereum.request === 'function' ? [{ n: 'your wallet', p: window.ethereum }] : []);
 const call = async (u, method, body) => { const r = await fetch(u, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }); let d = {}; try { d = await r.json(); } catch (x) {} if (!r.ok) throw Object.assign(new Error(d.message || 'APIbase answered ' + r.status), { status: r.status, code: d.error_code }); return d; };
+// T-1042: the success outcome; with data-again the second partner name links to the partner (DOM calls only)
+const ok = (row, nm) => { const o = row.querySelector('.pm-out'), u = row.dataset.again, t = u ? el('a', '', nm) : document.createTextNode(nm); if (u) { t.href = u; t.rel = 'noopener'; } o.replaceChildren(el('span', '', nm + ' no longer sells for your store. You can allow it again from '), t, el('span', '', '. Items already in your store stay on sale. ' + nm + ' is no longer told about new orders.')); o.className = 'pm-out'; o.hidden = false; };
 const say = (row, text, bad, retry) => { const o = row.querySelector('.pm-out'); o.replaceChildren(el('span', '', text)); o.className = 'pm-out' + (bad ? ' bad' : ''); if (retry) { const b = el('button', 'cn-ghost', 'Try again'); b.type = 'button'; b.onclick = () => press(row); o.append(' ', b); } o.hidden = false; };
 // with several wallets the person chooses; with one it is used
 const pick = (row) => new Promise((res) => { const ws = wallets(); if (ws.length < 2) return res(ws[0] || null); const box = el('div', 'pm-pick'); box.append(el('span', 'hint', 'Choose your wallet')); ws.forEach((w) => { const b = el('button', 'cn-ghost', w.n); b.type = 'button'; b.onclick = () => { box.remove(); res(w); }; box.append(b); }); row.querySelector('.pm-out').before(box); });
@@ -48,7 +50,7 @@ const press = async (row) => {
     const n = await call('/api/v1/shop/auth/nonce?wallet=' + a + '&purpose=grant_revoke&partner=' + encodeURIComponent(id), 'GET');
     signing = true; const signature = await w.p.request({ method: 'personal_sign', params: [hex(n.message), a] }); signing = false;
     await call('/api/v1/shop/merchants/me/grants/' + encodeURIComponent(id) + '/revoke', 'POST', { wallet: a, message: n.message, signature });
-    say(row, nm + ' no longer sells for your store. You can allow it again from ' + nm + '.');
+    ok(row, nm);
   } catch (e) {
     const c = e && e.code;
     if (c === 'not_found') say(row, 'This wallet has not allowed ' + nm + '.', true);

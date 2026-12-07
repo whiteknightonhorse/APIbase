@@ -10,7 +10,7 @@ When you press the button, your wallet opens (if you have several wallets in the
 
 ## What the page tells you
 
-- "<Partner name> no longer sells for your store. You can allow it again from <Partner name>." The partner can no longer upload your catalog or receive your order events.
+- "<Partner name> no longer sells for your store. You can allow it again from <Partner name>. Items already in your store stay on sale. <Partner name> is no longer told about new orders." The second <Partner name> is a link to the partner's seller page when the partner has one. The partner can no longer upload your catalog or receive your order events.
 - "This wallet has not allowed <Partner name>." Nothing to stop for this wallet.
 - "This wallet has no store on APIbase." Use the wallet your store was opened with.
 - "Signature rejected. Nothing changed." with a Try again button.

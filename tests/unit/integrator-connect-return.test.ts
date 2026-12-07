@@ -15,7 +15,11 @@ import {
   createIntegratorRouter,
   grantVariant,
   partners,
+  type Partner,
 } from '../../src/shop/routes/integrator.router';
+// T-1042: the live registry gives soukbase a manage_url; these suites cover the form of a partner without one.
+const noManage = (): Partner[] =>
+  partners().map(({ manage_url: _m, permission_url: _p, ...rest }) => rest as Partner);
 
 jest.mock('../../src/config', () => ({ config: {} }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -27,7 +31,7 @@ const RET = partners().find((p) => p.id === 'soukbase')!.return_url;
 const HID = '11111111-2222-3333-4444-555555555555';
 beforeAll(() => {
   const app = express();
-  app.use(createIntegratorRouter({ limit: 10_000 }));
+  app.use(createIntegratorRouter({ limit: 10_000, partners: noManage() }));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -458,7 +462,7 @@ describe('T-0764 done page return', () => {
       $executeRawUnsafe: async () => 0,
     };
     const app = express();
-    app.use(createIntegratorRouter({ limit: 10_000, db: db as never }));
+    app.use(createIntegratorRouter({ limit: 10_000, partners: noManage(), db: db as never }));
     const srv = app.listen(0);
     try {
       const u = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/integrator/connect?from=soukbase&handoff=${HID}`;

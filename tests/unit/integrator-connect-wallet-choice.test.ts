@@ -9,7 +9,12 @@ import {
   createIntegratorRouter,
   grantVariant,
   onePageVariant,
+  partners,
+  type Partner,
 } from '../../src/shop/routes/integrator.router';
+// T-1042: the live registry gives soukbase a manage_url; these suites cover the form of a partner without one.
+const noManage = (): Partner[] =>
+  partners().map(({ manage_url: _m, permission_url: _p, ...rest }) => rest as Partner);
 
 jest.mock('../../src/config', () => ({ config: {} }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -22,7 +27,7 @@ const EXP = '0x' + 'cd'.repeat(20);
 const OTHER = '0x' + 'ab'.repeat(20);
 beforeAll(() => {
   const app = express();
-  app.use(createIntegratorRouter({ limit: 10_000 }));
+  app.use(createIntegratorRouter({ limit: 10_000, partners: noManage() }));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

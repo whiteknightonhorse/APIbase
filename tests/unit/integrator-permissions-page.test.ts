@@ -129,7 +129,7 @@ describe('T-0942 /integrator/permissions page (jsdom)', () => {
     });
     expect(p.out().hidden).toBe(false);
     expect(p.out().textContent).toBe(
-      'Soukbase no longer sells for your store. You can allow it again from Soukbase.',
+      'Soukbase no longer sells for your store. You can allow it again from Soukbase. Items already in your store stay on sale. Soukbase is no longer told about new orders.',
     );
   });
 
@@ -259,5 +259,61 @@ describe('T-0942 /integrator/permissions Markdown twin and parity', () => {
       expect([s, md.includes(s)]).toEqual([s, true]);
       expect([s, html.includes(s)]).toEqual([s, true]);
     }
+  });
+});
+
+describe('T-1042 stop outcome links back to the partner', () => {
+  const reg = partners().find((x) => x.id === 'soukbase')!;
+
+  it('P1: the row carries data-again = permission_url, else manage_url; none when both are absent', async () => {
+    const want = reg.permission_url ?? reg.manage_url;
+    expect(want).toBeTruthy();
+    const p = await boot();
+    expect(p.rows()[0].getAttribute('data-again')).toBe(want);
+    const app = express();
+    app.use(
+      createIntegratorRouter({
+        limit: 10_000,
+        partners: [
+          { ...reg, manage_url: 'https://m.example/manage', permission_url: undefined },
+          { ...reg, id: 'both', permission_url: 'https://m.example/allow' },
+          { ...reg, id: 'none', manage_url: undefined, permission_url: undefined },
+        ],
+      }),
+    );
+    const srv = app.listen(0);
+    try {
+      const b = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+      const html = await (await fetch(`${b}/integrator/permissions`)).text();
+      const li = (id: string) =>
+        new RegExp(`<li class="pm-row" data-partner="${id}"[^>]*>`).exec(html)![0];
+      expect(li('soukbase')).toContain('data-again="https://m.example/manage"');
+      expect(li('both')).toContain('data-again="https://m.example/allow"');
+      expect(li('none')).not.toContain('data-again');
+    } finally {
+      srv.close();
+    }
+  });
+
+  it('P2: after a successful stop the outcome holds one link to that address and the stay-on-sale sentence', async () => {
+    const p = await boot();
+    p.rows()[0].querySelector('[data-stop]').click();
+    await p.settle();
+    const links = p.out().querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe(reg.permission_url ?? reg.manage_url);
+    expect(links[0].textContent).toBe('Soukbase');
+    expect(links[0].getAttribute('rel')).toBe('noopener');
+    expect(p.out().textContent).toContain('Items already in your store stay on sale.');
+    expect(p.out().textContent).toContain('Soukbase is no longer told about new orders.');
+  });
+
+  it('P3: without the attribute the outcome has no link', async () => {
+    const p = await boot();
+    p.rows()[0].removeAttribute('data-again');
+    p.rows()[0].querySelector('[data-stop]').click();
+    await p.settle();
+    expect(p.out().querySelectorAll('a')).toHaveLength(0);
+    expect(p.out().textContent).toContain('You can allow it again from Soukbase. Items already');
   });
 });
