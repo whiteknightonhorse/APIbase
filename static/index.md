@@ -33,7 +33,7 @@ Merchants connected so far: 11. Listed in the public shop index (/shops): 1.
    the tools relevant to the current agent goal.
 3. **Call**: `tools/call` with any tool name. The multi-stage pipeline handles
    authentication, idempotency, schema validation, caching, rate limiting,
-   escrow, the provider call, ledger write, and the response.
+   payment verification, the provider call, ledger write, and the response.
 
 ## Authentication
 
