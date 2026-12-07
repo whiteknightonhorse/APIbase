@@ -37,6 +37,7 @@ import { buildIntegratorBlock as buildIntegratorFacts } from '../src/shop/integr
 import { countMerchants } from '../src/shop/integrator/merchant-counts';
 import { DEMO_SLUG } from './shop/seed-demo-merchant';
 import { buildLlmsFull } from './llms-full';
+import { applyConnectRevision } from './llms-connect-line';
 import { categoryOf } from '../src/services/category-summary';
 
 const prisma = new PrismaClient();
@@ -841,6 +842,15 @@ access for the rare cases that need it.
 
   // T-0836: the tool list route line of llms.txt carries the list parameters.
   if (writeTextIfChanged(llmsPath, applyToolListParams(readFileSync(llmsPath, 'utf8')))) changed++;
+
+  // T-1039: the Connect line names the MCP revision from the same constant as mcp.json.
+  if (
+    writeTextIfChanged(
+      llmsPath,
+      applyConnectRevision(readFileSync(llmsPath, 'utf8'), NEGOTIATED_PROTOCOL_VERSION),
+    )
+  )
+    changed++;
 
   // T-0591: llms.txt + the Markdown pages it links, regenerated after every other writer has run.
   if (writeTextIfChanged(resolve(ROOT, 'static/llms-full.txt'), buildLlmsFull(ROOT))) changed++;

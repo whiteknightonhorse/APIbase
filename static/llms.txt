@@ -22,7 +22,7 @@ Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTT
 - [API catalog](https://apibase.pro/.well-known/api-catalog)
 
 ## Quick Start for Agents
-- Connect: POST https://apibase.pro/mcp (MCP Streamable HTTP)
+- Connect: POST https://apibase.pro/mcp (MCP Streamable HTTP, MCP revision 2025-11-25; older revisions accepted: see /.well-known/mcp.json)
 - Discover tools: call the apibase.discover tool (mcpName apibase.discovery.search) with
   intent/category/max_price_usd — free ($0), ranked by relevance then quality then price,
   returns pricing/payment rails/availability/quality per match (ZZ-03-05)
