@@ -5,14 +5,14 @@
     "name": "APIbase",
     "url": "https://apibase.pro"
   },
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "skills": [
     {
       "name": "discover-tools",
       "type": "skill",
-      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1366-tool catalog without loading every schema into the agent context.",
+      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1364-tool catalog without loading every schema into the agent context.",
       "url": "https://apibase.pro/.well-known/agent-skills/discover-tools.md",
-      "sha256": "d9bb136edf9d02a024604411eb230ac057efb09fb87dc272100c3d185747a7b1"
+      "sha256": "c4d1f87f724ec556991c52c74c62112703db5da5f3638e4e98b1a8ba48acecbc"
     },
     {
       "name": "x402-payment",

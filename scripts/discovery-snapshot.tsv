@@ -630,8 +630,6 @@ inaturalist.observations_search	inaturalist	0.002
 inaturalist.places_search	inaturalist	0.001
 inaturalist.species_counts	inaturalist	0.002
 inaturalist.taxa_search	inaturalist	0.001
-indec-argentina.get_series	indec-argentina	0.001
-indec-argentina.search_series	indec-argentina	0.001
 ine-chile.data	ine-chile	0.001
 ine-chile.dataflows	ine-chile	0.001
 ine-chile.structure	ine-chile	0.001
