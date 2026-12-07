@@ -2,7 +2,7 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-07T00:00:00Z",
-  "tools_count": 1352,
+  "tools_count": 1351,
   "providers_count": 390,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
@@ -10,7 +10,7 @@
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1352 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1351 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -33,20 +33,20 @@
   "categories": [
     {
       "name": "world",
-      "tools": 254,
-      "providers": "Abs, Africa, Au Data Gov, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Statistics Denmark, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Mrds, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
+      "tools": 251,
+      "providers": "Abs, Au Data Gov, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Statistics Denmark, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Mrds, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
       "examples": "Call apibase.discover with category=\"world\" for the current tool list and descriptions."
     },
     {
       "name": "finance",
-      "tools": 186,
-      "providers": "Abs, Adbkidb, Africa, Bank Of England, Bankofcanada, Banxico, Bcb, Bea, Bis Stats, BLS Macro, Brasilapi, Bundesbank Timeseries, Cfpb Complaints, Czso, Data Usa, Dbnomics, Denmark Energidataservice, ECB Rates, Edgar, Eia, Estat Japan Dashboard, Estonia Statistics, Eurostat, Exchangerate, FDIC, Figi, Finance, Finnhub, Frankfurter, Hungary Ksh, Ibanapi, Iceland Statistics, Imf, Ine, Ine Chile, Ine Spain, Latvia Statistics, Mfapi, Norgesbank, Oecd Data, Oecd Stats, Ons Uk Stats, Rateapi, Razorpayifsc, SEC Edgar, Statfin, Statistik Austria, Swissfso, Swissnbm, Treasurydirect, Treasuryfiscal, Wits Trade, Worldbank, Wto",
+      "tools": 184,
+      "providers": "Abs, Adbkidb, Bank Of England, Bankofcanada, Banxico, Bcb, Bea, Bis Stats, BLS Macro, Brasilapi, Bundesbank Timeseries, Cfpb Complaints, Czso, Data Usa, Dbnomics, Denmark Energidataservice, ECB Rates, Edgar, Eia, Estat Japan Dashboard, Estonia Statistics, Eurostat, Exchangerate, FDIC, Figi, Finance, Finnhub, Frankfurter, Hungary Ksh, Ibanapi, Iceland Statistics, Imf, Ine, Ine Chile, Ine Spain, Latvia Statistics, Mfapi, Norgesbank, Oecd Data, Oecd Stats, Ons Uk Stats, Rateapi, Razorpayifsc, SEC Edgar, Statfin, Statistik Austria, Swissfso, Swissnbm, Treasurydirect, Treasuryfiscal, Wits Trade, Worldbank, Wto",
       "examples": "Call apibase.discover with category=\"finance\" for the current tool list and descriptions."
     },
     {
       "name": "health",
-      "tools": 135,
-      "providers": "Biomodels, Cactus, CDC, CDC Chronic, Clinicaltrials, Cms, Delphi, Disease, Ecdc Surveillance, Ensembl, Fatsecret, FDA OPENFDA, Global Health Covid, Itistaxonomy, Malaria Atlas, Materials Project, Medlineplus, Mychem, Mygene, Myvariant, Nihreporter, Nlm Icd11, Openbeautyfacts, OPENFDA Devices, Orphadata, Pharmgkb, Pubchem, Rcsb, Rxnorm, SDWIS, Spoonacular, Ukfsa, Ukhsa Dashboard, Uniprot, Wger, WHO, WHO GHO",
+      "tools": 139,
+      "providers": "Biomodels, Cactus, CDC, CDC Chronic, Chembl, Clinicaltrials, Cms, Delphi, Disease, Ecdc Surveillance, Ensembl, Fatsecret, FDA OPENFDA, Global Health Covid, Itistaxonomy, Malaria Atlas, Materials Project, Medlineplus, Mychem, Mygene, Myvariant, Nihreporter, Nlm Icd11, Openbeautyfacts, OPENFDA Devices, Orphadata, Pharmgkb, Pubchem, Rcsb, Rxnorm, SDWIS, Spoonacular, Ukfsa, Ukhsa Dashboard, Uniprot, Wger, WHO, WHO GHO",
       "examples": "Call apibase.discover with category=\"health\" for the current tool list and descriptions."
     },
     {

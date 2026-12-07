@@ -95140,563 +95140,6 @@
         ]
       }
     },
-    "/api/v1/tools/africa.countries.list/call": {
-      "post": {
-        "operationId": "africa_countries_list",
-        "summary": "Africa API — List African Countries",
-        "description": "List all 54 African countries with ISO codes, capitals, regional classifications, currencies, languages, area, timezone, and border countries. Optionally filter by sub-region: North Africa, West Africa, East Africa, Central Africa, or Southern Africa. Use as a discovery step to get country codes for other Africa API tools.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "africa.countries.list"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "region": {
-                    "type": "string",
-                    "enum": [
-                      "North Africa",
-                      "West Africa",
-                      "East Africa",
-                      "Central Africa",
-                      "Southern Africa"
-                    ],
-                    "description": "Filter by African sub-region. One of: \"North Africa\", \"West Africa\", \"East Africa\", \"Central Africa\", \"Southern Africa\". Omit to return all 54 countries."
-                  }
-                },
-                "description": "List all 54 African countries with ISO codes, capitals, regions, currencies, and languages. Optionally filter by sub-region."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/africa.countries.signals/call": {
-      "post": {
-        "operationId": "africa_countries_signals",
-        "summary": "Africa API — Country Economic Signals",
-        "description": "Get a live macroeconomic snapshot for an African country. Returns 20–60 indicators across economy (GDP, inflation, trade), climate (precipitation, air quality), health (life expectancy, access to services), and demographic signals. Sources: World Bank WDI, IMF, UN, NASA POWER. Use country_code from africa.countries.list. Ideal for rapid country assessment and investment screening across 54 African nations.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "africa.countries.signals"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "country_code": {
-                    "type": "string",
-                    "description": "ISO 3166-1 alpha-2 country code (2-letter lowercase, e.g. \"ng\" for Nigeria, \"ke\" for Kenya, \"za\" for South Africa, \"eg\" for Egypt, \"gh\" for Ghana).",
-                    "minLength": 2,
-                    "maxLength": 2
-                  }
-                },
-                "required": [
-                  "country_code"
-                ],
-                "description": "Get a live macroeconomic snapshot for an African country. Returns 20–60 indicators across economy, climate, health, and trade — GDP, inflation, air quality, precipitation, population, and more. Sources: World Bank, IMF, UN, NASA POWER."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/africa.markets.fx_rates/call": {
-      "post": {
-        "operationId": "africa_markets_fx_rates",
-        "summary": "Africa API — African FX Rates",
-        "description": "Get daily USD exchange rates for all 50+ African currencies. Returns current rate per USD for NGN (Nigerian naira), KES (Kenyan shilling), ZAR (South African rand), EGP (Egyptian pound), GHS (Ghanaian cedi), ETB (Ethiopian birr), MAD (Moroccan dirham), and all other African currency pairs. Rates updated daily. Filter by country code to get the rate for a specific country's currency.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "africa.markets.fx_rates"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "country_code": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 2,
-                    "description": "Filter FX rates to the currency of a single country (ISO 3166-1 alpha-2, e.g. \"ng\" for NGN, \"ke\" for KES, \"za\" for ZAR). Omit to return all 50+ African currency rates."
-                  },
-                  "quote_currencies": {
-                    "type": "string",
-                    "description": "Comma-separated list of specific quote currencies to return (e.g. \"NGN,KES,ZAR,GHS,EGP\"). Omit to return all available African currencies."
-                  }
-                },
-                "description": "Get daily USD exchange rates for all 50+ African currencies. Returns current rate per USD for NGN (Nigeria), KES (Kenya), ZAR (South Africa), EGP (Egypt), GHS (Ghana), and all other African currency pairs. Rates updated daily."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/africa.data.indicator/call": {
-      "post": {
-        "operationId": "africa_data_indicator",
-        "summary": "Africa API — Economic Indicator Data",
-        "description": "Query a specific economic indicator time series for an African country. Supports 120+ metrics including GDP (gdp_usd), inflation rate (inflation_pct), GDP per capita (gdp_per_capita_usd), unemployment (unemployment_pct), trade balance (trade_balance_usd), foreign direct investment (fdi_inflows_usd), and more. Returns annual data sourced from World Bank, IMF, and UN. Omit start_year/end_year for latest value; supply both for a historical range (e.g. 2010–2024). Use africa.countries.signals to discover available metric_key values for a country.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "africa.data.indicator"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "country_code": {
-                    "type": "string",
-                    "description": "ISO 3166-1 alpha-2 country code (2-letter lowercase, e.g. \"ng\", \"ke\", \"za\", \"eg\", \"gh\").",
-                    "minLength": 2,
-                    "maxLength": 2
-                  },
-                  "metric_key": {
-                    "type": "string",
-                    "description": "Economic indicator key (e.g. \"gdp_usd\" for GDP in USD, \"inflation_pct\" for CPI inflation rate, \"gdp_per_capita_usd\" for GDP per capita, \"unemployment_pct\" for unemployment rate, \"trade_balance_usd\" for trade balance, \"fdi_inflows_usd\" for foreign direct investment). Use africa.countries.signals to discover available metric_key values for a country."
-                  },
-                  "start_year": {
-                    "type": "integer",
-                    "minimum": 1960,
-                    "maximum": 2030,
-                    "description": "Start year for historical range (e.g. 2015). Omit along with end_year to return the single latest observation."
-                  },
-                  "end_year": {
-                    "type": "integer",
-                    "minimum": 1960,
-                    "maximum": 2030,
-                    "description": "End year for historical range (e.g. 2024). Required when start_year is provided."
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100,
-                    "description": "Maximum number of data points to return (1–100, default 20).",
-                    "default": 20
-                  }
-                },
-                "required": [
-                  "country_code",
-                  "metric_key"
-                ],
-                "description": "Query a specific economic indicator time series for an African country. Supports GDP, inflation, unemployment, trade balance, FDI, population, and 120+ other metrics. Returns annual data from World Bank, IMF, and UN sources. Omit years for latest observation only; supply both for historical range."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/africa.politics.elections/call": {
-      "post": {
-        "operationId": "africa_politics_elections",
-        "summary": "Africa API — African Elections",
-        "description": "List presidential, parliamentary, and local government elections across all 54 African countries. Returns election scope (presidential/parliamentary/local), status (upcoming/completed/ongoing), dates, and country. Filter by country code, election status, or year range. Use status=\"upcoming\" to find upcoming African elections relevant to political risk analysis or investment due diligence. Data sourced from Wikidata and official election commission records.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "africa.politics.elections"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "country_code": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 2,
-                    "description": "ISO 3166-1 alpha-2 country code to filter elections to a single country (e.g. \"ng\", \"ke\", \"za\", \"eg\"). Omit to return elections for all 54 countries."
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "upcoming",
-                      "completed",
-                      "ongoing"
-                    ],
-                    "description": "Filter by election status: \"upcoming\" (future elections), \"completed\" (past elections), or \"ongoing\" (elections currently in progress)."
-                  },
-                  "start_year": {
-                    "type": "integer",
-                    "minimum": 1990,
-                    "maximum": 2030,
-                    "description": "Filter elections from this year onwards (e.g. 2020)."
-                  },
-                  "end_year": {
-                    "type": "integer",
-                    "minimum": 1990,
-                    "maximum": 2030,
-                    "description": "Filter elections up to and including this year (e.g. 2025)."
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100,
-                    "description": "Maximum number of elections to return (1–100, default 20).",
-                    "default": 20
-                  }
-                },
-                "description": "List elections across African countries. Returns presidential, parliamentary, and local government elections with status, dates, and election scope. Filter by country, status (upcoming/completed), or year range."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
     "/api/v1/tools/hf_inference.sentiment/call": {
       "post": {
         "operationId": "hf_inference_sentiment",
@@ -109835,6 +109278,462 @@
                     "minimum": 1,
                     "maximum": 20,
                     "description": "Number of granules to return per page (1–20, default 10)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/chembl.molecule_search/call": {
+      "post": {
+        "operationId": "chembl_molecule_search",
+        "summary": "ChEMBL — Search Drug Molecules",
+        "description": "Search the ChEMBL database for drug molecules and bioactive compounds by name, clinical development phase, and molecular type. Returns molecular formula, molecular weight, lipophilicity (ALogP), hydrogen bond donors/acceptors, polar surface area, Lipinski rule-of-5 violations, canonical SMILES structure, InChIKey, oral/parenteral/topical flags, ATC classification codes, and clinical approval year. max_phase=4 for approved drugs, max_phase_gte=3 for late-stage candidates. ChEMBL covers 2.9M+ molecules sourced from 88K+ peer-reviewed publications. Source: EMBL-EBI ChEMBL — CC BY-SA 3.0, no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chembl.molecule_search"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Drug or molecule name to search (case-insensitive substring match). Examples: \"aspirin\", \"ibuprofen\", \"paclitaxel\". Omit to browse all molecules with other filters applied."
+                  },
+                  "max_phase": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "Exact clinical development phase filter. 0 = preclinical, 1 = Phase I, 2 = Phase II, 3 = Phase III, 4 = approved/marketed. Use max_phase_gte for \"at least\" filtering."
+                  },
+                  "max_phase_gte": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "Minimum clinical development phase. max_phase_gte=4 returns only approved drugs. max_phase_gte=3 returns Phase III and approved drugs."
+                  },
+                  "molecule_type": {
+                    "type": "string",
+                    "enum": [
+                      "Small molecule",
+                      "Protein",
+                      "Antibody",
+                      "Oligosaccharide",
+                      "Oligonucleotide",
+                      "Cell",
+                      "Enzyme",
+                      "Unknown"
+                    ],
+                    "description": "Filter by molecule type. Small molecule covers most traditional drugs. Protein/Antibody covers biologics."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "description": "Number of results to return (1–25, default 10).",
+                    "default": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/chembl.molecule_detail/call": {
+      "post": {
+        "operationId": "chembl_molecule_detail",
+        "summary": "ChEMBL — Molecule Detail by ID",
+        "description": "Retrieve full structural and pharmacological data for a specific ChEMBL molecule. Returns canonical SMILES, standard InChI, InChIKey, molecular formula, exact weight, ALogP, polar surface area, hydrogen bond count, QED drug-likeness score (0–1), Lipinski rule-of-5 violations, black box warning flag, natural product flag, clinical phase (max_phase), first approval year, ATC codes, and administration routes. Use chembl.molecules.search to discover ChEMBL IDs (format: CHEMBL25, CHEMBL521). Source: EMBL-EBI ChEMBL — CC BY-SA 3.0, no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chembl.molecule_detail"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chembl_id": {
+                    "type": "string",
+                    "description": "ChEMBL molecule identifier (e.g. CHEMBL25 for aspirin, CHEMBL521 for ibuprofen). Use chembl.molecule.search to find IDs by name."
+                  }
+                },
+                "required": [
+                  "chembl_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/chembl.target_search/call": {
+      "post": {
+        "operationId": "chembl_target_search",
+        "summary": "ChEMBL — Search Biological Targets",
+        "description": "Search for biological drug targets (proteins, enzymes, receptors, ion channels) in the ChEMBL database by name, target type, and source organism. Returns target ChEMBL ID, preferred name, target classification (SINGLE PROTEIN, PROTEIN COMPLEX, PROTEIN FAMILY, etc.), organism, UniProt accession numbers, and gene symbols. Use returned target_chembl_id with chembl.activity.bioactivity to retrieve all compounds tested against a target and their potency values. ChEMBL covers 18,500+ targets from 650+ organisms. Source: EMBL-EBI ChEMBL — CC BY-SA 3.0, no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chembl.target_search"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Biological target name to search (case-insensitive substring match). Examples: \"Acetylcholinesterase\", \"Epidermal growth factor receptor\", \"COX-2\". Omit to browse with other filters."
+                  },
+                  "target_type": {
+                    "type": "string",
+                    "enum": [
+                      "SINGLE PROTEIN",
+                      "PROTEIN COMPLEX",
+                      "PROTEIN FAMILY",
+                      "NUCLEIC-ACID",
+                      "CELL-LINE",
+                      "TISSUE",
+                      "ORGANISM",
+                      "UNKNOWN"
+                    ],
+                    "description": "Filter by target classification. SINGLE PROTEIN is the most common for drug targets. PROTEIN COMPLEX for multi-subunit targets."
+                  },
+                  "organism": {
+                    "type": "string",
+                    "description": "Filter by source organism (case-insensitive substring match). Examples: \"Homo sapiens\", \"Rattus norvegicus\", \"Escherichia coli\"."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "description": "Number of results to return (1–25, default 10).",
+                    "default": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/chembl.bioactivity/call": {
+      "post": {
+        "operationId": "chembl_bioactivity",
+        "summary": "ChEMBL — Bioactivity Measurements",
+        "description": "Retrieve bioactivity data (potency measurements) for a drug molecule or biological target from ChEMBL's curated assay database. Returns activity type (IC50, Ki, EC50, Kd, MIC, GI50), measured value and units, relation operator (<, =, >), pChEMBL value (−log10 molar, comparable across assay types), assay ChEMBL ID, assay description, and source document ChEMBL ID. Filter by activity_type (e.g. \"IC50\") to focus on one measurement class. Requires at least one of: molecule_chembl_id (compound-centric) or target_chembl_id (target-centric, all inhibitors). ChEMBL contains 20M+ curated bioactivity measurements from scientific literature. Source: EMBL-EBI ChEMBL — CC BY-SA 3.0, no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chembl.bioactivity"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "molecule_chembl_id": {
+                    "type": "string",
+                    "description": "ChEMBL molecule ID to retrieve bioactivity data for (e.g. CHEMBL25). Returns all assay measurements for this compound. Provide at least one of molecule_chembl_id or target_chembl_id."
+                  },
+                  "target_chembl_id": {
+                    "type": "string",
+                    "description": "ChEMBL target ID to retrieve bioactivity data for (e.g. CHEMBL220 for Acetylcholinesterase). Returns activity measurements from all tested compounds against this target. Provide at least one of molecule_chembl_id or target_chembl_id."
+                  },
+                  "activity_type": {
+                    "type": "string",
+                    "description": "Filter by activity measurement type. Common values: IC50 (inhibitor concentration 50%), Ki (inhibition constant), EC50 (effective concentration 50%), Kd (dissociation constant), MIC (minimum inhibitory concentration), GI50 (growth inhibition 50%). Case-sensitive; use uppercase."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "description": "Number of activity records to return (1–25, default 10).",
+                    "default": 10
                   }
                 }
               }

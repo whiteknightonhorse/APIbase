@@ -19,11 +19,6 @@ adsbdb.callsign_lookup	adsbdb	0.001
 adzuna.categories	adzuna	0.001
 adzuna.salary	adzuna	0.001
 adzuna.search	adzuna	0.001
-africa.countries.list	africa	0.001
-africa.countries.signals	africa	0.002
-africa.data.indicator	africa	0.002
-africa.markets.fx_rates	africa	0.002
-africa.politics.elections	africa	0.001
 aipush.check_visibility	aipush	0.1
 aipush.generate_page	aipush	0.05
 aipush.list_pages	aipush	0.002
@@ -201,6 +196,10 @@ checkwx.taf_decoded	checkwx	0.003
 chem.formula	cactus	0.001
 chem.names	cactus	0.001
 chem.resolve	cactus	0.001
+chembl.bioactivity	chembl	0.002
+chembl.molecule_detail	chembl	0.001
+chembl.molecule_search	chembl	0.001
+chembl.target_search	chembl	0.001
 chesscom.player_profile	chesscom	0.001
 chesscom.player_stats	chesscom	0.001
 chesscom.titled_players	chesscom	0.001
