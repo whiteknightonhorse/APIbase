@@ -346,11 +346,12 @@ async function openStreamableSession(
   // pipeline's AUTH stage validates it and returns a normal JSON-RPC tool
   // error for a bad key (see e.g. "Invalid API key format"). Rejecting the
   // handshake itself here breaks unauthenticated discovery (tools/list,
-  // prompts/list, apibase.discover), which this server's own `instructions`
+  // prompts/list), which this server's own `instructions`
   // field advertises as free — and it makes mcp-proxy (used by Glama's
   // health check, among others) fail before it ever opens its listening
   // port, since mcp-proxy performs this same initialize handshake against
-  // the spawned server before serving any client.
+  // the spawned server before serving any client. A tool call needs a key or a
+  // payment; anonymous discovery is GET /api/v1/discover.
   const apiKey = extractApiKey(req) ?? '';
 
   const requestId = (req.headers[X_REQUEST_ID] as string) || randomUUID();

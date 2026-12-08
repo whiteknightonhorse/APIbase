@@ -147,9 +147,12 @@ export function registerTools(
         _meta: { 'apibase/definition_sha256': getDefinitionSha256(def.toolId) },
       },
       async (args: Record<string, unknown>, extra?: { _meta?: Record<string, unknown> }) => {
-        const headers: Record<string, string> = {
-          authorization: `Bearer ${apiKey}`,
-        };
+        // T-1046: a session opened without a key sends no Authorization header at all (never an
+        // empty "Bearer "), so AUTH reaches its no-credential branch: 402 challenge or payment auth.
+        const headers: Record<string, string> = {};
+        if (typeof apiKey === 'string' && apiKey.length > 0) {
+          headers.authorization = `Bearer ${apiKey}`;
+        }
         // Forward payment headers so pipeline recognizes them
         if (paymentCtx?.x402PaymentHeader) {
           headers[X_PAYMENT] = paymentCtx.x402PaymentHeader;

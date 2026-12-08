@@ -151,8 +151,7 @@ function extractX402PayloadAndAmount(
     const raw = (payload as { payload?: Record<string, unknown> } | undefined)?.payload;
     if (!raw || typeof raw !== 'object') return null;
     const auth = (raw.authorization ?? raw.permit2Authorization) as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     const value = auth?.value;
     if (typeof value !== 'string' && typeof value !== 'number') return null;
     return { payload, amount: String(value) };
@@ -327,6 +326,17 @@ export const authStage: Stage = {
             tier: x402Agent.tier as PipelineContext['tier'],
           });
         }
+      }
+
+      // T-1046: MPP twin of the x402 branch above -- a verified MPP payment with no key and no
+      // Authorization header (MCP keyless session) is authentication, same as `Authorization: Payment`.
+      if (ctx.mppPaid) {
+        const mppAgent = await ensureMppAgent(ctx.mppPayer || 'mpp-anonymous');
+        return ok({
+          ...ctx,
+          agentId: mppAgent.agent_id,
+          tier: mppAgent.tier as PipelineContext['tier'],
+        });
       }
 
       // T-0187B2 (taskloop 0187 ruling-1, §3 row B2): a call with NO credential-shaped
