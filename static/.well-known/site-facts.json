@@ -354,6 +354,10 @@
     "epa.water_systems": "healthy",
     "europeana.record": "healthy",
     "europeana.search": "healthy",
+    "europepmc.article": "healthy",
+    "europepmc.citations": "healthy",
+    "europepmc.references": "healthy",
+    "europepmc.search": "healthy",
     "eurostat.gdp_growth": "healthy",
     "eurostat.inflation": "healthy",
     "eurostat.population": "healthy",
@@ -1201,7 +1205,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 391,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1235,7 +1239,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1328,
+      "count": 1332,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1249,6 +1253,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1355,
+  "tools_count": 1359,
   "version": "2.3.0"
 }
