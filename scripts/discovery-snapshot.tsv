@@ -353,6 +353,10 @@ ea-hydrology.station_search	ea-hydrology	0.001
 earthquake.count	usgs-earthquake	0.001
 earthquake.feed	usgs-earthquake	0.001
 earthquake.search	usgs-earthquake	0.001
+ecb-rates.hicp_inflation	ecb-rates	0.001
+ecb-rates.key_rates	ecb-rates	0.001
+ecb-rates.money_supply	ecb-rates	0.001
+ecb-rates.yield_curve	ecb-rates	0.001
 ecdc-surveillance.cases_deaths	ecdc-surveillance	0.002
 ecdc-surveillance.hospital_icu	ecdc-surveillance	0.002
 ecdc-surveillance.testing_rate	ecdc-surveillance	0.002
