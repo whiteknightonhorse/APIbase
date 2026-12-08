@@ -1337,6 +1337,10 @@ worldbank.indicators	worldbank	0.001
 worldclock.convert	timeapi	0.001
 worldclock.current	timeapi	0.001
 worldclock.zones	timeapi	0.001
+worms.species.classification	worms	0.001
+worms.species.details	worms	0.001
+worms.species.search	worms	0.001
+worms.species.vernaculars	worms	0.001
 wto.indicators	wto	0.001
 wto.reporters	wto	0.001
 wto.topics	wto	0.001
