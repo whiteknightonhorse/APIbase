@@ -800,10 +800,6 @@ nasantrs.recent	nasantrs	0.001
 nasantrs.report	nasantrs	0.001
 nasantrs.search	nasantrs	0.001
 nasantrs.stats	nasantrs	0.001
-nbi.bridge_detail	nbi	0.002
-nbi.condition_stats	nbi	0.001
-nbi.nearby	nbi	0.002
-nbi.search	nbi	0.001
 ncbi-eutils.taxonomy_lineage	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_search	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_summary	ncbi-eutils	0.001

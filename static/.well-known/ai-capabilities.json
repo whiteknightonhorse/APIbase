@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-09T00:00:00Z",
-  "tools_count": 1353,
-  "providers_count": 390,
+  "tools_count": 1349,
+  "providers_count": 389,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1353 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1349 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -116,12 +116,6 @@
       "examples": "Call apibase.discover with category=\"jobs\" for the current tool list and descriptions."
     },
     {
-      "name": "infrastructure",
-      "tools": 19,
-      "providers": "Browserbase, Cloudflare, Namesilo, NBI",
-      "examples": "Call apibase.discover with category=\"infrastructure\" for the current tool list and descriptions."
-    },
-    {
       "name": "messaging",
       "tools": 17,
       "providers": "Email Verify, Resend, Telegram, Telnyx, Twilio, Zerobounce",
@@ -138,6 +132,12 @@
       "tools": 16,
       "providers": "Currents, Hackernews, Hnalgolia, Newsdata",
       "examples": "Call apibase.discover with category=\"news\" for the current tool list and descriptions."
+    },
+    {
+      "name": "infrastructure",
+      "tools": 15,
+      "providers": "Browserbase, Cloudflare, Namesilo",
+      "examples": "Call apibase.discover with category=\"infrastructure\" for the current tool list and descriptions."
     },
     {
       "name": "marketing",

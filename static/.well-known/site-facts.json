@@ -658,10 +658,6 @@
     "nasantrs.report": "healthy",
     "nasantrs.search": "healthy",
     "nasantrs.stats": "healthy",
-    "nbi.bridge_detail": "healthy",
-    "nbi.condition_stats": "healthy",
-    "nbi.nearby": "healthy",
-    "nbi.search": "healthy",
     "ncei.daily_data": "healthy",
     "ncei.stations": "healthy",
     "news.crypto": "healthy",
@@ -1198,7 +1194,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 390,
+  "providers_count": 389,
   "rails": [
     "x402",
     "mpp",
@@ -1232,7 +1228,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1326,
+      "count": 1322,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1246,6 +1242,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1353,
+  "tools_count": 1349,
   "version": "2.3.0"
 }
