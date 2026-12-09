@@ -959,8 +959,6 @@ pharmgkb.variant_lookup	pharmgkb	0.001
 platform.call_batch	platform	0
 platform.tool_quality	platform	0
 platform.tool_rankings	platform	0
-plos-search.article_detail	plos-search	0.001
-plos-search.search	plos-search	0.002
 podcast.by_feed	podcastindex	0.001
 podcast.episodes	podcastindex	0.001
 podcast.search	podcastindex	0.001
