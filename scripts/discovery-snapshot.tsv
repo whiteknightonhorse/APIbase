@@ -391,9 +391,6 @@ emsc.event_detail	emsc	0.001
 emsc.search_earthquakes	emsc	0.002
 ensembl.gene_lookup	ensembl	0.002
 ensembl.sequence_region	ensembl	0.001
-enviroatlas.block_group_metrics	enviroatlas	0.001
-enviroatlas.communities	enviroatlas	0.001
-enviroatlas.community_summary	enviroatlas	0.001
 eonet.categories	eonet	0.001
 eonet.event_detail	eonet	0.001
 eonet.events	eonet	0.001
@@ -963,6 +960,8 @@ pharmgkb.variant_lookup	pharmgkb	0.001
 platform.call_batch	platform	0
 platform.tool_quality	platform	0
 platform.tool_rankings	platform	0
+plos-search.article_detail	plos-search	0.001
+plos-search.search	plos-search	0.002
 podcast.by_feed	podcastindex	0.001
 podcast.episodes	podcastindex	0.001
 podcast.search	podcastindex	0.001
@@ -1042,6 +1041,9 @@ sdwis.water_systems	sdwis	0.001
 sec-edgar.company_lookup	sec-edgar	0.001
 sec-edgar.filings	sec-edgar	0.002
 sec-edgar.financial_concept	sec-edgar	0.002
+semanticscholar.authors_search	semanticscholar	0.001
+semanticscholar.get_paper	semanticscholar	0.002
+semanticscholar.papers_search	semanticscholar	0.002
 sepa-scotland.rainfall_history	sepa-scotland	0.002
 sepa-scotland.station_current	sepa-scotland	0.001
 sepa-scotland.stations_search	sepa-scotland	0.001
