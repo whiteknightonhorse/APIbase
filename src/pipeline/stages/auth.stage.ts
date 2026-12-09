@@ -281,6 +281,16 @@ async function ensureX402Agent(walletAddress: string): Promise<CachedAgent> {
   return cached;
 }
 
+/** T-1048: the Bearer-branch refusal for a wallet-resolved agent that is not active. */
+function refuseIfNotActive(agent: CachedAgent) {
+  if (agent.status === 'active') return null;
+  return err<PipelineError>({
+    code: 403,
+    error: 'forbidden',
+    message: `Agent is ${agent.status}`,
+  });
+}
+
 export const authStage: Stage = {
   name: 'AUTH',
 
@@ -320,6 +330,8 @@ export const authStage: Stage = {
         const payer = await verifyX402ForAuth(ctx.x402PaymentHeader);
         if (payer) {
           const x402Agent = await ensureX402Agent(payer);
+          const x402Refused = refuseIfNotActive(x402Agent);
+          if (x402Refused) return x402Refused;
           return ok({
             ...ctx,
             agentId: x402Agent.agent_id,
@@ -332,6 +344,8 @@ export const authStage: Stage = {
       // Authorization header (MCP keyless session) is authentication, same as `Authorization: Payment`.
       if (ctx.mppPaid) {
         const mppAgent = await ensureMppAgent(ctx.mppPayer || 'mpp-anonymous');
+        const mppRefused = refuseIfNotActive(mppAgent);
+        if (mppRefused) return mppRefused;
         return ok({
           ...ctx,
           agentId: mppAgent.agent_id,
@@ -415,6 +429,8 @@ export const authStage: Stage = {
       if (ctx.mppPaid) {
         const walletAddr = ctx.mppPayer || 'mpp-anonymous';
         const mppAgent = await ensureMppAgent(walletAddr);
+        const mppRefused = refuseIfNotActive(mppAgent);
+        if (mppRefused) return mppRefused;
         return ok({
           ...ctx,
           agentId: mppAgent.agent_id,
