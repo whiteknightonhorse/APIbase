@@ -87,14 +87,14 @@ static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	co
 static/integrator/index.md	https://apibase.pro/integrator/index.md	must-contain	Once your domain is verified	-	T-0536
 static/terms.html	https://apibase.pro/terms	must-not-contain	decentralised	-	T-0582 L-02
 static/privacy.html	https://apibase.pro/privacy	must-not-contain	decentralised	-	T-0582 L-02
-static/legal/merchant-agreement.md	https://apibase.pro/legal/merchant-agreement.src.md?version=1.5	must-not-contain	decentralised	-	T-0582 L-02
-static/legal/dpa.md	https://apibase.pro/legal/dpa.src.md?version=1.4	must-not-contain	decentralised	-	T-0582 L-02
-static/legal/refund-framework.md	https://apibase.pro/legal/refund-framework.src.md?version=1.4	must-not-contain	decentralised	-	T-0582 L-02
-static/legal/dpa.md	https://apibase.pro/legal/dpa.src.md?version=1.4	must-not-contain	European Union	-	T-0582 L-07
-static/legal/dpa.md	https://apibase.pro/legal/dpa.src.md?version=1.4	must-contain	Hillsboro	-	T-0582 L-07
+static/legal/merchant-agreement.md	https://apibase.pro/legal/merchant-agreement.md	must-not-contain	decentralised	-	T-0582 L-02
+static/legal/dpa.md	https://apibase.pro/legal/dpa.md	must-not-contain	decentralised	-	T-0582 L-02
+static/legal/refund-framework.md	https://apibase.pro/legal/refund-framework.md	must-not-contain	decentralised	-	T-0582 L-02
+static/legal/dpa.md	https://apibase.pro/legal/dpa.md	must-not-contain	European Union	-	T-0582 L-07
+static/legal/dpa.md	https://apibase.pro/legal/dpa.md	must-contain	Hillsboro	-	T-0582 L-07
 static/terms.html	https://apibase.pro/terms	must-not-contain	effective immediately upon posting	-	T-0582 L-08
 static/privacy.html	https://apibase.pro/privacy	must-not-contain	effective immediately	-	T-0582 L-08
-static/legal/merchant-agreement.md	https://apibase.pro/legal/merchant-agreement.src.md?version=1.5	must-contain	law of England and Wales	-	T-0582 L-06
+static/legal/merchant-agreement.md	https://apibase.pro/legal/merchant-agreement.md	must-contain	law of England and Wales	-	T-0582 L-06
 static/x402-vs-mpp.html	https://apibase.pro/x402-vs-mpp	must-contain	<title>x402 vs MPP	-	T-0591
 static/x402-vs-mpp.html	https://apibase.pro/x402-vs-mpp	must-contain	"@type":"TechArticle"	-	T-0591
 static/x402-vs-mpp.html	https://apibase.pro/x402-vs-mpp	must-contain	"@type":"BreadcrumbList"	-	T-0591
@@ -138,7 +138,6 @@ static/attest/index.html	https://apibase.pro/attest/	must-contain	immutable	-	T-
 static/pricing.md	https://apibase.pro/pricing.md	must-contain	Micro (	-	T-0674
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	/r/by-tx/<payment_tx>.json	-	A-GD-01
 static/policy/refunds.json	https://apibase.pro/policy/refunds.json	must-contain	apibase-refund-policy/1	-	A-GD-01
-src/shop/routes/legal.router.ts	https://apibase.pro/legal	must-contain	Scheduled versions	-	T-0695 until 2026-12-10; card 0696 retires it
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	scripts/shop/merchant-status.ts --clear-reason	-	T-0707
 static/integrator/buyers.md	https://apibase.pro/integrator/buyers.md	must-contain	send it as `Authorization: Bearer <buyer_token>`	-	T-0726
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	live marketplace that sells through APIbase	-	T-0728
