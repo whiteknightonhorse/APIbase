@@ -1,16 +1,16 @@
 # APIbase.pro
 
-> The API Hub for AI Agents: 1352 tools from 390 providers via one MCP endpoint.
+> The API Hub for AI Agents: 1357 tools from 391 providers via one MCP endpoint.
 
 ## What this is
 
-APIbase aggregates 1352 tools from 390 providers into a single
+APIbase aggregates 1357 tools from 391 providers into a single
 Model Context Protocol (MCP) endpoint. Any AI agent can discover, call, and pay
 for tools through one entry point, with no provider-by-provider signup, no API-key
 juggling, no per-provider billing.
 
 - **MCP endpoint:** `POST https://apibase.pro/mcp` (Streamable HTTP)
-- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1352 tools with JSON schemas)
+- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1357 tools with JSON schemas)
 - **OpenAPI 3.1 spec:** `GET https://apibase.pro/.well-known/openapi.json`
 - **Health:** `GET https://apibase.pro/health/ready`
 

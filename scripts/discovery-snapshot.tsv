@@ -97,6 +97,11 @@ bcb.usd_brl	bcb	0.001
 bdl.games	balldontlie	0.002
 bdl.players	balldontlie	0.002
 bdl.teams	balldontlie	0.001
+bea.gdp	bea	0.001
+bea.industry_gdp	bea	0.002
+bea.personal_income	bea	0.001
+bea.state_gdp	bea	0.002
+bea.trade_balance	bea	0.002
 bgs-ogcapi.borehole_search	bgs-ogcapi	0.002
 bgs-ogcapi.earthquake_search	bgs-ogcapi	0.002
 bgs-ogcapi.geology_bedrock	bgs-ogcapi	0.002

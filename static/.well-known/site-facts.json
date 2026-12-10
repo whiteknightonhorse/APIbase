@@ -111,6 +111,11 @@
     "bdl.games": "healthy",
     "bdl.players": "healthy",
     "bdl.teams": "healthy",
+    "bea.gdp": "healthy",
+    "bea.industry_gdp": "healthy",
+    "bea.personal_income": "healthy",
+    "bea.state_gdp": "healthy",
+    "bea.trade_balance": "healthy",
     "bible.books": "healthy",
     "bible.commentaries": "healthy",
     "bible.passage": "healthy",
@@ -1193,7 +1198,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 390,
+  "providers_count": 391,
   "rails": [
     "x402",
     "mpp",
@@ -1227,7 +1232,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1325,
+      "count": 1330,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1241,6 +1246,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1352,
+  "tools_count": 1357,
   "version": "2.3.0"
 }
