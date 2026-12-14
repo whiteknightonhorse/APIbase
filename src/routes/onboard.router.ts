@@ -2,7 +2,13 @@ import { zod3Issues } from '../utils/zod3-errors';
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { logger } from '../config/logger';
-import { checkIpRateLimit, createSubmission } from '../services/onboard.service';
+import {
+  checkIpRateLimit,
+  createSubmission,
+  findOpenSubmissions,
+  normalizeApiUrl,
+  ONBOARD_OPEN_MAX_PER_CONTACT,
+} from '../services/onboard.service';
 import { X_REQUEST_ID } from '../config/http-headers';
 import { metaTags, SITE_FOOTER, SITE_NAV, SITE_NAV_CSS } from '../shop/page-meta';
 
@@ -94,7 +100,7 @@ ${SITE_NAV}
 <div class="hp"><label>Leave empty</label><input name="_honeypot" tabindex="-1" autocomplete="off"></div>
 <div class="fm-box bad fm-note" id="ob-errors" role="note" hidden>${BAD_ICON}<div><strong>Check the highlighted fields</strong><span id="ob-errors-n"></span></div></div>
 <div class="fm-actions"><button class="fm-btn p" id="ob-submit" type="submit">Submit</button></div>
-<p class="fm-note">We review every submission manually and reply by email.</p>
+<p class="fm-note">We review every submission manually and reply by email. Up to 3 submissions per contact email can be in review at a time; a repeated submission returns its first reference.</p>
 </form>
 </div>
 </div>
@@ -187,6 +193,10 @@ const JSON_SCHEMA_RESPONSE = {
     monthly_volume: { type: 'string', required: false, max: 64 },
     pay_model: { type: 'enum', values: [...PAY_MODELS], required: true },
   },
+  limits: {
+    open_per_contact_email: 3,
+    duplicate: 'same api_url and contact_email while in review returns the first submission_id',
+  },
 };
 
 /** HTML unless the client asks for JSON explicitly: application/json named and text/html not named. */
@@ -256,7 +266,39 @@ onboardRouter.post('/onboard', async (req: Request, res: Response) => {
     return;
   }
 
-  // 4. Create submission + outbox event
+  // 4. Duplicate and per-contact limit
+  try {
+    const open = await findOpenSubmissions(data.contact_email);
+    const wanted = normalizeApiUrl(data.api_url);
+    const dup = open.find((r) => normalizeApiUrl(r.api_url) === wanted);
+    if (dup) {
+      res.json({
+        status: 'accepted',
+        submission_id: dup.submission_id,
+        duplicate: true,
+        message: 'This API is already in review under this reference.',
+        estimated_processing: 'manual review; reply by email',
+      });
+      return;
+    }
+    if (open.length >= ONBOARD_OPEN_MAX_PER_CONTACT) {
+      res.status(429).json({
+        status: 'pending_limit',
+        message:
+          'You have 3 submissions in review. We reply by email before taking more; a seller starts with up to 3 tools, one per distinct function.',
+      });
+      return;
+    }
+  } catch (err) {
+    logger.error({ err, requestId, ip }, 'Failed to look up open onboarding submissions');
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal error. Please try again later.',
+    });
+    return;
+  }
+
+  // 5. Create submission + outbox event
   try {
     const result = await createSubmission(data, ip);
 

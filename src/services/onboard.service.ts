@@ -90,3 +90,44 @@ export async function createSubmission(
 
   return { submission_id: submissionId };
 }
+
+// ---------------------------------------------------------------------------
+// Open submissions per contact e-mail (ONBOARD-1207 ruling-1)
+// ---------------------------------------------------------------------------
+
+export const ONBOARD_OPEN_MAX_PER_CONTACT = 3;
+
+export interface OpenSubmission {
+  submission_id: string;
+  api_url: string;
+}
+
+/** Rows of this contact still in review (pending or waitlisted), e-mail compared case-insensitively. */
+export async function findOpenSubmissions(email: unknown): Promise<OpenSubmission[]> {
+  if (typeof email !== 'string') return [];
+  const trimmed = email.trim();
+  if (trimmed === '') return [];
+  const rows = await getPrisma().onboardingSubmission.findMany({
+    where: {
+      status: { in: ['pending', 'waitlisted'] },
+      contact_email: { equals: trimmed, mode: 'insensitive' },
+    },
+    select: { submission_id: true, api_url: true },
+    orderBy: { created_at: 'asc' },
+  });
+  return rows;
+}
+
+/** Lower-case host, no fragment, one trailing slash of the path dropped; unparsable values compare trimmed. */
+export function normalizeApiUrl(u: unknown): string {
+  if (typeof u !== 'string') return '';
+  const t = u.trim();
+  try {
+    const url = new URL(t);
+    url.hash = '';
+    if (url.pathname.endsWith('/')) url.pathname = url.pathname.slice(0, -1);
+    return url.href;
+  } catch {
+    return t;
+  }
+}

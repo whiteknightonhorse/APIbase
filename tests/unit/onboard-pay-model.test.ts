@@ -12,6 +12,9 @@ jest.mock('../../src/config/logger', () => ({
 jest.mock('../../src/services/onboard.service', () => ({
   checkIpRateLimit: jest.fn(async () => ({ allowed: true })),
   createSubmission: jest.fn(async () => ({ submission_id: 'sub_test' })),
+  findOpenSubmissions: jest.fn(async () => []),
+  normalizeApiUrl: (u: string) => u,
+  ONBOARD_OPEN_MAX_PER_CONTACT: 3,
 }));
 
 let server: ReturnType<express.Express['listen']>;

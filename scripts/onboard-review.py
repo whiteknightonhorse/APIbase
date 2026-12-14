@@ -4,6 +4,7 @@
   onboard-review.py list
   onboard-review.py accept <id> --note "..."
   onboard-review.py reject <id> --note "..."
+  onboard-review.py waitlist <id> --note "..."
   onboard-review.py --selftest
 
 Writes status + moderation_result = {decision, note, by:"operator", at}. Refuses a non-pending id.
@@ -13,7 +14,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-STATUS = {"accept": "accepted", "reject": "rejected"}
+STATUS = {"accept": "accepted", "reject": "rejected", "waitlist": "waitlisted"}
 
 
 def sql_str(s):
@@ -72,6 +73,7 @@ def selftest():
     assert m == {"decision": "accept", "note": "it's ok", "by": "operator", "at": "2026-10-14T12:00:00Z"}
     q = build_update("reject", "s'1", "no", now)
     assert "status = 'rejected'" in q and "'s''1'" in q and "AND status = 'pending'" in q
+    assert "status = 'waitlisted'" in build_update("waitlist", "s1", "", now) and "AND status = 'pending'" in build_update("waitlist", "s1", "", now)
     assert "status = 'accepted'" in build_update("accept", "s1", "", now)
     print("onboard-review selftest OK")
 

@@ -194,3 +194,4 @@ static/integrator/connect.md	https://apibase.pro/integrator/connect.md	must-not-
 static/integrator/buyers.md	https://apibase.pro/integrator/buyers.md	must-contain	`pay_before` is the one deadline to act on	-	T-0944
 static/partners.html	https://apibase.pro/partners	must-contain	A seller with many endpoints starts with up to {{manual.upstream_first_batch}} tools, one per distinct function	-	T-1038
 static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	A stop removes nothing from the store	-	T-1042
+src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	Up to 3 submissions per contact email	-	ONBOARD-1207
