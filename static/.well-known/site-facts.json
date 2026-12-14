@@ -102,6 +102,12 @@
     "bankofcanada.inflation": "healthy",
     "bankofcanada.policy_rate": "healthy",
     "bankofcanada.series": "healthy",
+    "bcb.cdi": "healthy",
+    "bcb.eur_brl": "healthy",
+    "bcb.ipca": "healthy",
+    "bcb.selic": "healthy",
+    "bcb.selic_target": "healthy",
+    "bcb.usd_brl": "healthy",
     "bdl.games": "healthy",
     "bdl.players": "healthy",
     "bdl.teams": "healthy",
@@ -1193,7 +1199,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 392,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1227,7 +1233,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1332,
+      "count": 1338,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1241,6 +1247,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1359,
+  "tools_count": 1365,
   "version": "2.3.0"
 }
