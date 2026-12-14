@@ -180,17 +180,24 @@ export function apibaseCallRefusalResult(
         next_step: `Call ${plan.name} by name with tools/call on https://apibase.pro/mcp.`,
       }
     : plan.refusal;
+  return refusalToolResult(refusal, requestId);
+}
+
+/**
+ * The one builder of a refusal tool result (nothing charged, no pipeline, no ledger row). `error`
+ * is the label of the surface that refuses: apibase.call keeps `apibase_call_refused`.
+ */
+export function refusalToolResult(
+  refusal: ApibaseCallRefusal,
+  requestId: string,
+  error = 'apibase_call_refused',
+): { isError: true; content: Array<{ type: 'text'; text: string }> } {
   return {
     isError: true,
     content: [
       {
         type: 'text',
-        text: JSON.stringify({
-          error: 'apibase_call_refused',
-          ...refusal,
-          charged: false,
-          request_id: requestId,
-        }),
+        text: JSON.stringify({ error, ...refusal, charged: false, request_id: requestId }),
       },
     ],
   };

@@ -45,6 +45,7 @@ import {
   withListView,
   type ListView,
 } from './list-view';
+import { withUnknownToolAnswer } from './unknown-tool';
 import { registerCatalogTools } from '../shop/tools/catalog.tools';
 import { registerOrderTools } from '../shop/tools/order.tools';
 import { geoOf } from '../shop/geo-headers';
@@ -235,7 +236,9 @@ export function createMcpServer(
   registerOrderTools(shopServer, apiKey, requestId, undefined, paymentCtxRef, sessionId);
   registerPrompts(mcpServer);
   // The view filter runs first, so no schema is rendered or mirrored for a tool it drops.
-  return withListCacheHints(withZod3ToolSchemas(withListView(mcpServer, view)));
+  return withListCacheHints(
+    withZod3ToolSchemas(withListView(withUnknownToolAnswer(mcpServer, requestId), view)),
+  );
 }
 
 /**

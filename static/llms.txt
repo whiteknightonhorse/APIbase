@@ -43,6 +43,7 @@ Discovery order (the first two steps are free):
 2. apibase.discover with category, max_price_usd and limit (GET /api/v1/discover): ranked matches with price, rails, availability and quality
 3. The one tool: call it by its name, or through apibase.call when your client only calls listed tools; its full definition is apibase.describe (GET /api/v1/tools/<id>)
 Connect to https://apibase.pro/mcp: its tools/list holds the discovery tools only (https://apibase.pro/mcp?tools=lean is the same list); every tool stays callable by name; https://apibase.pro/mcp?tools=all lists everything.
+Unknown tool: MCP tools/call and apibase.call answer error_code UNKNOWN_TOOL_ID with a next_step; REST answers 404 not_found; nothing is charged and no other tool is called instead.
 All tools remain callable via tools/call regardless of discovery. The discover_tools prompt
 still works (kept for backward compatibility). It now renders apibase.discover's own JSON.
 /.well-known/site-facts.json: machine-readable facts the pages are checked against.
