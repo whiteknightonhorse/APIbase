@@ -102,12 +102,6 @@
     "bankofcanada.inflation": "healthy",
     "bankofcanada.policy_rate": "healthy",
     "bankofcanada.series": "healthy",
-    "bcb.cdi": "healthy",
-    "bcb.eur_brl": "healthy",
-    "bcb.ipca": "healthy",
-    "bcb.selic": "healthy",
-    "bcb.selic_target": "healthy",
-    "bcb.usd_brl": "healthy",
     "bdl.games": "healthy",
     "bdl.players": "healthy",
     "bdl.teams": "healthy",
@@ -662,6 +656,10 @@
     "nasantrs.report": "healthy",
     "nasantrs.search": "healthy",
     "nasantrs.stats": "healthy",
+    "nbi.bridge_detail": "healthy",
+    "nbi.condition_stats": "healthy",
+    "nbi.nearby": "healthy",
+    "nbi.search": "healthy",
     "ncei.daily_data": "healthy",
     "ncei.stations": "healthy",
     "news.crypto": "healthy",
@@ -763,8 +761,6 @@
     "p2pquake.quake_history": "healthy",
     "p2pquake.recent_quakes": "healthy",
     "p2pquake.tsunami_warnings": "healthy",
-    "paleoclimate.study_detail": "healthy",
-    "paleoclimate.study_search": "healthy",
     "pdb.ligand": "healthy",
     "pdb.search": "healthy",
     "pdb.sequence": "healthy",
@@ -852,9 +848,6 @@
     "sdwis.service_areas": "healthy",
     "sdwis.violations": "healthy",
     "sdwis.water_systems": "healthy",
-    "semanticscholar.authors_search": "healthy",
-    "semanticscholar.get_paper": "healthy",
-    "semanticscholar.papers_search": "healthy",
     "serper.image_search": "healthy",
     "serper.news_search": "healthy",
     "serper.shopping_search": "healthy",
@@ -1201,7 +1194,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 394,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1235,7 +1228,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1340,
+      "count": 1333,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1249,6 +1242,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1367,
+  "tools_count": 1360,
   "version": "2.3.0"
 }

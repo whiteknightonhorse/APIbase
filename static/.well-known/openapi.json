@@ -22877,588 +22877,6 @@
         ]
       }
     },
-    "/api/v1/tools/bcb.selic/call": {
-      "post": {
-        "operationId": "bcb_selic",
-        "summary": "SELIC Daily Rate",
-        "description": "Brazilian SELIC daily interest rate (series 11) — last N observations from BCB SGS. ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.selic"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/bcb.cdi/call": {
-      "post": {
-        "operationId": "bcb_cdi",
-        "summary": "CDI Daily Rate",
-        "description": "Brazilian CDI daily rate (series 12) — last N observations from BCB SGS. ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.cdi"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/bcb.ipca/call": {
-      "post": {
-        "operationId": "bcb_ipca",
-        "summary": "IPCA Monthly Inflation",
-        "description": "Brazilian IPCA monthly inflation rate (series 433) — last N observations from BCB SGS. ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.ipca"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/bcb.usd_brl/call": {
-      "post": {
-        "operationId": "bcb_usd_brl",
-        "summary": "USD/BRL Daily FX",
-        "description": "Brazilian Real / US Dollar daily exchange rate (series 1) — last N observations from BCB SGS. ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.usd_brl"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/bcb.eur_brl/call": {
-      "post": {
-        "operationId": "bcb_eur_brl",
-        "summary": "EUR/BRL Daily FX",
-        "description": "Brazilian Real / Euro daily exchange rate (series 21619) — last N observations from BCB SGS. ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.eur_brl"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/bcb.selic_target/call": {
-      "post": {
-        "operationId": "bcb_selic_target",
-        "summary": "SELIC Target (COPOM)",
-        "description": "COPOM-set SELIC target rate (series 4389) — Brazilian central bank policy decisions. BCB SGS ODbL",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "bcb.selic_target"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "last_n": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 500,
-                    "description": "Number of most recent observations to return (default 30, max 500). For daily series this is days; for monthly (IPCA) it is months."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
     "/api/v1/tools/eurostat.unemployment/call": {
       "post": {
         "operationId": "eurostat_unemployment",
@@ -106519,6 +105937,447 @@
         ]
       }
     },
+    "/api/v1/tools/nbi.search/call": {
+      "post": {
+        "operationId": "nbi_search",
+        "summary": "NBI — Search US Bridges by State and Condition",
+        "description": "Search the National Bridge Inventory (NBI) for highway bridges in a US state, with optional filter by overall condition (Good / Fair / Poor). Returns up to 200 bridges per call, sorted by lowest sufficiency rating first. Each result includes: structure number, location, feature below (river/road), facility carried, coordinates, year built/reconstructed, overall bridge condition, deck/superstructure/substructure ratings (0–9 scale), operating load rating (tons), max span length (m), deck width (m), average daily traffic, open/posted/closed status, sufficiency rating, and scour-critical classification. Covers 621,000+ bridges on public roads across all 50 states plus territories. Data: FHWA NBI as of June 2023, updated annually. No auth required — USDOT public domain.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nbi.search"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state_code": {
+                    "type": "string",
+                    "description": "Two-digit FIPS state code (e.g. \"06\" for California, \"48\" for Texas, \"36\" for New York, \"17\" for Illinois). Leading zero required for single-digit states (e.g. \"01\" for Alabama).",
+                    "minLength": 2,
+                    "maxLength": 2
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "G",
+                      "F",
+                      "P"
+                    ],
+                    "description": "Filter by overall bridge condition: G = Good, F = Fair, P = Poor. Omit to return all conditions."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "description": "Maximum number of bridges to return (1–200, default 50). Sorted by lowest sufficiency rating ascending."
+                  }
+                },
+                "required": [
+                  "state_code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/nbi.bridge_detail/call": {
+      "post": {
+        "operationId": "nbi_bridge_detail",
+        "summary": "NBI — Detailed Bridge Record by Structure Number",
+        "description": "Retrieve the full NBI record for a specific US highway bridge identified by state FIPS code and NBI structure number. Returns all inspection and inventory fields: condition ratings (deck, superstructure, substructure, channel, culvert), load ratings (operating and inventory, in tons), structural evaluation, waterway adequacy, posting/closure status, scour-critical rating, deck area (m²), approach details, owner and maintenance agency, functional classification, design load, deck structure/surface/membrane type, improvement costs, inspection frequency and date, fracture-critical designation, federal lands flag, and skew angle. Use nbi.search or nbi.nearby to discover structure numbers before calling this tool. Data: FHWA NBI as of June 2023. No auth required — USDOT public domain.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nbi.bridge_detail"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state_code": {
+                    "type": "string",
+                    "description": "Two-digit FIPS state code (e.g. \"06\" for California, \"48\" for Texas, \"36\" for New York, \"17\" for Illinois). Leading zero required for single-digit states (e.g. \"01\" for Alabama).",
+                    "minLength": 2,
+                    "maxLength": 2
+                  },
+                  "structure_number": {
+                    "type": "string",
+                    "description": "NBI structure number — the unique bridge identifier within the state (e.g. \"06 0021\", \"27 0052\"). Obtainable from the structure_number field in nbi.search or nbi.nearby results.",
+                    "minLength": 1,
+                    "maxLength": 15
+                  }
+                },
+                "required": [
+                  "state_code",
+                  "structure_number"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/nbi.nearby/call": {
+      "post": {
+        "operationId": "nbi_nearby",
+        "summary": "NBI — Find Bridges Near a Location",
+        "description": "Find US highway bridges within a specified radius (up to 50 miles) of a latitude/longitude coordinate. Results are sorted by lowest sufficiency rating ascending (most at-risk bridges first). Returns the same core fields as nbi.search: structure number, location, feature below, coordinates, condition (Good/Fair/Poor), deck/superstructure/substructure ratings, operating load rating, max span length, deck width, average daily traffic, open/posted/closed status, and scour classification. Useful for infrastructure planning, site assessments, disaster response routing, and proximity analysis. Covers all 621,000+ US highway bridges. No auth required — USDOT/FHWA public domain data.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nbi.nearby"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "description": "Center latitude of the search area in decimal degrees (e.g. 37.7749 for San Francisco).",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "description": "Center longitude of the search area in decimal degrees (e.g. -122.4194 for San Francisco).",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "radius_miles": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 50,
+                    "description": "Search radius in miles from the center point (0.1–50, default 10). Larger radii may return up to 100 results."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Maximum number of nearby bridges to return (1–100, default 25). Sorted by lowest sufficiency rating ascending."
+                  }
+                },
+                "required": [
+                  "latitude",
+                  "longitude"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/nbi.condition_stats/call": {
+      "post": {
+        "operationId": "nbi_condition_stats",
+        "summary": "NBI — Bridge Condition Statistics for a State",
+        "description": "Get aggregated bridge condition statistics for all highway bridges in a given US state. Returns counts and percentages for each condition category: Good, Fair, Poor, and Unknown/Not-applicable. This summary matches the metrics used in the FHWA annual Bridge Conditions report and Congressional infrastructure reporting. A bridge is classified as Structurally Deficient if rated Poor. As of June 2023, ~7% of US bridges (43,000+) are in Poor condition. Useful for state-level infrastructure health dashboards, policy analysis, and funding prioritization. Data: FHWA NBI June 2023. No auth required — USDOT public domain.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nbi.condition_stats"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state_code": {
+                    "type": "string",
+                    "description": "Two-digit FIPS state code (e.g. \"06\" for California, \"48\" for Texas, \"36\" for New York, \"17\" for Illinois). Leading zero required for single-digit states (e.g. \"01\" for Alabama).",
+                    "minLength": 2,
+                    "maxLength": 2
+                  }
+                },
+                "required": [
+                  "state_code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
     "/api/v1/tools/brightsky.current/call": {
       "post": {
         "operationId": "brightsky_current",
@@ -121794,211 +121653,6 @@
                   "min_lon",
                   "max_lat",
                   "max_lon"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/paleoclimate.study_search/call": {
-      "post": {
-        "operationId": "paleoclimate_study_search",
-        "summary": "Search Paleoclimate Studies",
-        "description": "Search NOAA NCEI Paleoclimatology studies by free text, continent/region, and/or record type (ice cores, tree rings, corals, climate reconstructions, paleoceanography, and more). Returns study ID, name, DOI, investigators, year range, and site locations — useful for finding historical climate reconstructions and proxy records. Data: www.ncei.noaa.gov/access/paleo-search (NOAA National Centers for Environmental Information), no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "paleoclimate.study_search"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "searchText": {
-                    "type": "string",
-                    "description": "Free-text search across study title, investigators, and keywords (e.g. \"temperature\", \"El Nino\", \"tree ring\"). Provide this and/or locations/dataTypeId to narrow the search."
-                  },
-                  "locations": {
-                    "type": "string",
-                    "description": "Continent or region name to filter by (e.g. \"Antarctica\", \"North America\", \"Europe\", \"Africa\")."
-                  },
-                  "dataTypeId": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 20,
-                    "description": "Numeric paleo record type filter. Known values: 1=Ice Cores, 2/3/7/16=Climate Reconstructions, 4=Corals And Sclerosponges, 5=Fauna, 6=Historical, 8/9/12/13=Paleolimnology, 10=Loess And Paleosol, 11=Climate Forcing, 14=Paleoceanography, 15=Plant Macrofossils."
-                  }
-                },
-                "description": "Provide at least one of searchText, locations, or dataTypeId. Broad or unfiltered searches may fail with a response-too-large error — combine filters (e.g. searchText + locations) to narrow results."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/paleoclimate.study_detail/call": {
-      "post": {
-        "operationId": "paleoclimate_study_detail",
-        "summary": "Get Paleoclimate Study Detail",
-        "description": "Get full detail for a single NOAA NCEI Paleoclimatology study by NOAA Study ID, including investigators, publications, site coordinates, and per-site data tables with direct download links to the underlying proxy data files. Data: www.ncei.noaa.gov/access/paleo-search (NOAA National Centers for Environmental Information), no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "paleoclimate.study_detail"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "NOAAStudyId": {
-                    "type": "string",
-                    "description": "NOAA Study ID (e.g. \"10437\"), obtained from paleoclimate.study_search results (noaa_study_id field).",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "NOAAStudyId"
                 ]
               }
             }
@@ -143434,315 +143088,6 @@
                 },
                 "required": [
                   "id"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/semanticscholar.papers_search/call": {
-      "post": {
-        "operationId": "semanticscholar_papers_search",
-        "summary": "Semantic Scholar Papers Search",
-        "description": "Search 200M+ academic papers by title and abstract text across all fields of study. Returns Semantic Scholar paper ID, DOI, title, year, venue, authors, citation count, and open-access PDF link when available. Complements openalex.works_search (broader topic classification) with Semantic Scholar's AI-driven relevance ranking and TLDR summaries. Call semanticscholar.get_paper with a result paper_id, DOI, or ArXiv ID for full detail including abstract and TLDR. Data: api.semanticscholar.org, no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "semanticscholar.papers_search"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "description": "Search query across paper title and abstract (e.g. \"transformer attention\")",
-                    "minLength": 1
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 25,
-                    "description": "Number of results to return (1-25, default 10)"
-                  }
-                },
-                "required": [
-                  "query"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/semanticscholar.authors_search/call": {
-      "post": {
-        "operationId": "semanticscholar_authors_search",
-        "summary": "Semantic Scholar Authors Search",
-        "description": "Search researcher/author records by display name. Returns Semantic Scholar author ID, name, institutional affiliations, total paper count, total citation count, and h-index. Useful for identifying a researcher before filtering semanticscholar.papers_search results by author, or for author-level impact metrics. Data: api.semanticscholar.org, no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "semanticscholar.authors_search"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "description": "Search query for researcher/author name (e.g. \"geoffrey hinton\")",
-                    "minLength": 1
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 25,
-                    "description": "Number of results to return (1-25, default 10)"
-                  }
-                },
-                "required": [
-                  "query"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/semanticscholar.get_paper/call": {
-      "post": {
-        "operationId": "semanticscholar_get_paper",
-        "summary": "Semantic Scholar Paper Detail",
-        "description": "Fetch full details for one academic paper by Semantic Scholar paper ID, DOI (e.g. \"10.1038/nature14539\"), or ArXiv ID (e.g. \"ARXIV:1706.03762\"). Returns title, full abstract, an AI-generated one-sentence TLDR summary, all authors, venue, fields of study, citation and reference counts, and open-access PDF link when available. Call semanticscholar.papers_search first to discover a paper_id from a text query. Data: api.semanticscholar.org, no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "semanticscholar.get_paper"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "paper_id": {
-                    "type": "string",
-                    "description": "Semantic Scholar paper ID (40-char hash), DOI (e.g. \"10.1038/nature14539\"), or ArXiv ID (e.g. \"ARXIV:1706.03762\") to fetch full details for",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "paper_id"
                 ]
               }
             }

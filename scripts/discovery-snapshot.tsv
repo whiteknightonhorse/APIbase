@@ -88,12 +88,6 @@ banxico.fx.rates	banxico	0.001
 banxico.inflation.cpi	banxico	0.001
 banxico.rates.target	banxico	0.001
 banxico.rates.tiie	banxico	0.001
-bcb.cdi	bcb	0.001
-bcb.eur_brl	bcb	0.001
-bcb.ipca	bcb	0.001
-bcb.selic	bcb	0.001
-bcb.selic_target	bcb	0.001
-bcb.usd_brl	bcb	0.001
 bdl.games	balldontlie	0.002
 bdl.players	balldontlie	0.002
 bdl.teams	balldontlie	0.001
@@ -815,6 +809,10 @@ nasantrs.recent	nasantrs	0.001
 nasantrs.report	nasantrs	0.001
 nasantrs.search	nasantrs	0.001
 nasantrs.stats	nasantrs	0.001
+nbi.bridge_detail	nbi	0.002
+nbi.condition_stats	nbi	0.001
+nbi.nearby	nbi	0.002
+nbi.search	nbi	0.001
 ncbi-eutils.taxonomy_lineage	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_search	ncbi-eutils	0.001
 ncbi-eutils.taxonomy_summary	ncbi-eutils	0.001
@@ -962,8 +960,6 @@ osv.query	osv	0.001
 p2pquake.quake_history	p2pquake	0.001
 p2pquake.recent_quakes	p2pquake	0.001
 p2pquake.tsunami_warnings	p2pquake	0.001
-paleoclimate.study_detail	paleoclimate	0.001
-paleoclimate.study_search	paleoclimate	0.002
 pdb.ligand	rcsb	0.001
 pdb.search	rcsb	0.001
 pdb.sequence	rcsb	0.001
@@ -1059,9 +1055,6 @@ sdwis.water_systems	sdwis	0.001
 sec-edgar.company_lookup	sec-edgar	0.001
 sec-edgar.filings	sec-edgar	0.002
 sec-edgar.financial_concept	sec-edgar	0.002
-semanticscholar.authors_search	semanticscholar	0.001
-semanticscholar.get_paper	semanticscholar	0.002
-semanticscholar.papers_search	semanticscholar	0.002
 sepa-scotland.rainfall_history	sepa-scotland	0.002
 sepa-scotland.station_current	sepa-scotland	0.001
 sepa-scotland.stations_search	sepa-scotland	0.001
