@@ -195,3 +195,4 @@ static/integrator/buyers.md	https://apibase.pro/integrator/buyers.md	must-contai
 static/partners.html	https://apibase.pro/partners	must-contain	A seller with many endpoints starts with up to {{manual.upstream_first_batch}} tools, one per distinct function	-	T-1038
 static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	A stop removes nothing from the store	-	T-1042
 src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	Up to 3 submissions per contact email	-	ONBOARD-1207
+static/llms.txt	https://apibase.pro/llms.txt	must-contain	UNKNOWN_TOOL_ID with a next_step; REST answers 404 not_found	-	T-1059
