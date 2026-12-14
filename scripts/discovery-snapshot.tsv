@@ -132,10 +132,6 @@ brasilapi.cnpj	brasilapi	0.002
 brasilapi.ddd	brasilapi	0.001
 brasilapi.holidays	brasilapi	0.001
 brasilapi.rates	brasilapi	0.001
-brightsky.alerts	brightsky	0.001
-brightsky.current	brightsky	0.001
-brightsky.observations	brightsky	0.002
-brightsky.stations	brightsky	0.001
 browser.create_session	browserbase	0.01
 browser.list_sessions	browserbase	0.001
 browser.session_content	browserbase	0.001

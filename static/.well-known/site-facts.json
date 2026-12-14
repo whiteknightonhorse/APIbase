@@ -127,10 +127,6 @@
     "brasilapi.ddd": "healthy",
     "brasilapi.holidays": "healthy",
     "brasilapi.rates": "healthy",
-    "brightsky.alerts": "healthy",
-    "brightsky.current": "healthy",
-    "brightsky.observations": "healthy",
-    "brightsky.stations": "healthy",
     "browser.create_session": "healthy",
     "browser.list_sessions": "healthy",
     "browser.session_content": "healthy",
@@ -1194,7 +1190,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 392,
+  "providers_count": 391,
   "rails": [
     "x402",
     "mpp",
@@ -1228,7 +1224,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1333,
+      "count": 1329,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1242,6 +1238,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1360,
+  "tools_count": 1356,
   "version": "2.3.0"
 }
