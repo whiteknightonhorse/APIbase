@@ -247,8 +247,6 @@ function applyDiscoveryOrder(llms: string, categories: number): string {
     '3. The one tool: call it by its name, or through apibase.call when your client only calls listed tools; its full definition is apibase.describe (GET /api/v1/tools/<id>)',
     // T-0839: the small list is the default; ?tools=all is the explicit full list.
     'Connect to https://apibase.pro/mcp: its tools/list holds the discovery tools only (https://apibase.pro/mcp?tools=lean is the same list); every tool stays callable by name; https://apibase.pro/mcp?tools=all lists everything.',
-    // T-1049: the unknown-tool answer of each surface (src/mcp/unknown-tool.ts).
-    'Unknown tool: MCP tools/call and apibase.call answer error_code UNKNOWN_TOOL_ID with a next_step; REST answers 404 not_found; nothing is charged and no other tool is called instead.',
   ].join('\n');
   const lines = llms.split('\n');
   const end = lines.findIndex((l) => l.startsWith('All tools remain callable'));
