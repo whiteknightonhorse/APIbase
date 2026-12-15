@@ -197,10 +197,6 @@ checkwx.taf_decoded	checkwx	0.003
 chem.formula	cactus	0.001
 chem.names	cactus	0.001
 chem.resolve	cactus	0.001
-chembl.bioactivity	chembl	0.002
-chembl.molecule_detail	chembl	0.001
-chembl.molecule_search	chembl	0.001
-chembl.target_search	chembl	0.001
 chesscom.player_profile	chesscom	0.001
 chesscom.player_stats	chesscom	0.001
 chesscom.titled_players	chesscom	0.001
@@ -417,10 +413,6 @@ eurlex.legislation.recent	eurlex	0.001
 eurlex.legislation.search	eurlex	0.002
 europeana.record	europeana	0.001
 europeana.search	europeana	0.001
-europepmc.article	europepmc	0.001
-europepmc.citations	europepmc	0.001
-europepmc.references	europepmc	0.001
-europepmc.search	europepmc	0.001
 eurostat.gdp_growth	eurostat	0.001
 eurostat.inflation	eurostat	0.002
 eurostat.population	eurostat	0.001
