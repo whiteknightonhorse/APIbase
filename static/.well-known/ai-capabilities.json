@@ -33,8 +33,8 @@
   "categories": [
     {
       "name": "world",
-      "tools": 254,
-      "providers": "Abs, Africa, Au Data Gov, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Statistics Denmark, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Mrds, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
+      "tools": 250,
+      "providers": "Abs, Africa, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Statistics Denmark, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Mrds, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
       "examples": "Call apibase.discover with category=\"world\" for the current tool list and descriptions."
     },
     {
@@ -51,8 +51,8 @@
     },
     {
       "name": "education",
-      "tools": 104,
-      "providers": "Bhl, Bible, Cordis, Crossref, Crossref Datacitations, Datacite, Dblp, Dictionary, Education, Figshare, GBIF, Gutendex, Librivox, Nsf Awards, Obis, Openaire, Openalex, Opencontext, Openlibrary, Orcid, Plos Search, Ror, Semanticscholar, Standard Ebooks, Tatoeba, Unesco Data, Unpaywall, Wikidata, Wikipedia, Worms, Zenodo",
+      "tools": 108,
+      "providers": "Bhl, Bible, Cordis, Crossref, Crossref Datacitations, Datacite, Dblp, Dictionary, Doaj, Education, Figshare, GBIF, Gutendex, Librivox, Nsf Awards, Obis, Openaire, Openalex, Opencontext, Openlibrary, Orcid, Plos Search, Ror, Semanticscholar, Standard Ebooks, Tatoeba, Unesco Data, Unpaywall, Wikidata, Wikipedia, Worms, Zenodo",
       "examples": "Call apibase.discover with category=\"education\" for the current tool list and descriptions."
     },
     {

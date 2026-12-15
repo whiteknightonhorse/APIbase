@@ -54,10 +54,6 @@ aster.exchange_info	asterdex	0.001
 aster.klines	asterdex	0.003
 aster.market_data	asterdex	0.002
 aster.order_book	asterdex	0.003
-au-data-gov.dataset_detail	au-data-gov	0.002
-au-data-gov.dataset_search	au-data-gov	0.002
-au-data-gov.organization_search	au-data-gov	0.001
-au-data-gov.subject_list	au-data-gov	0.001
 autodev.vin_decode	autodev	0.003
 aviasales.airport_lookup	aviasales	0.001
 aviasales.cheap_flights	aviasales	0.001
@@ -334,6 +330,10 @@ disease.covid_country	disease	0.001
 disease.covid_global	disease	0.001
 disease.covid_history	disease	0.001
 disease.influenza	disease	0.001
+doaj.article_detail	doaj	0.001
+doaj.article_search	doaj	0.001
+doaj.journal_detail	doaj	0.001
+doaj.journal_search	doaj	0.001
 dogceo.breeds_list	dogceo	0.001
 dogceo.random_image	dogceo	0.001
 dogceo.sub_breeds	dogceo	0.001
