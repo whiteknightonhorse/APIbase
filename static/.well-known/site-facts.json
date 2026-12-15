@@ -190,6 +190,10 @@
     "chem.formula": "healthy",
     "chem.names": "healthy",
     "chem.resolve": "healthy",
+    "chembl.bioactivity": "healthy",
+    "chembl.molecule_detail": "healthy",
+    "chembl.molecule_search": "healthy",
+    "chembl.target_search": "healthy",
     "chesscom.player_profile": "healthy",
     "chesscom.player_stats": "healthy",
     "chesscom.titled_players": "healthy",
@@ -756,6 +760,8 @@
     "p2pquake.quake_history": "healthy",
     "p2pquake.recent_quakes": "healthy",
     "p2pquake.tsunami_warnings": "healthy",
+    "paleoclimate.study_detail": "healthy",
+    "paleoclimate.study_search": "healthy",
     "pdb.ligand": "healthy",
     "pdb.search": "healthy",
     "pdb.sequence": "healthy",
@@ -1192,7 +1198,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 390,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1226,7 +1232,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1327,
+      "count": 1333,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1240,6 +1246,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1354,
+  "tools_count": 1360,
   "version": "2.3.0"
 }

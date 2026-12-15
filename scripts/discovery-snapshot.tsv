@@ -197,6 +197,10 @@ checkwx.taf_decoded	checkwx	0.003
 chem.formula	cactus	0.001
 chem.names	cactus	0.001
 chem.resolve	cactus	0.001
+chembl.bioactivity	chembl	0.002
+chembl.molecule_detail	chembl	0.001
+chembl.molecule_search	chembl	0.001
+chembl.target_search	chembl	0.001
 chesscom.player_profile	chesscom	0.001
 chesscom.player_stats	chesscom	0.001
 chesscom.titled_players	chesscom	0.001
@@ -951,6 +955,8 @@ osv.query	osv	0.001
 p2pquake.quake_history	p2pquake	0.001
 p2pquake.recent_quakes	p2pquake	0.001
 p2pquake.tsunami_warnings	p2pquake	0.001
+paleoclimate.study_detail	paleoclimate	0.001
+paleoclimate.study_search	paleoclimate	0.002
 pdb.ligand	rcsb	0.001
 pdb.search	rcsb	0.001
 pdb.sequence	rcsb	0.001
