@@ -301,10 +301,6 @@
     "disease.covid_global": "healthy",
     "disease.covid_history": "healthy",
     "disease.influenza": "healthy",
-    "doaj.article_detail": "healthy",
-    "doaj.article_search": "healthy",
-    "doaj.journal_detail": "healthy",
-    "doaj.journal_search": "healthy",
     "dogceo.breeds_list": "healthy",
     "dogceo.random_image": "healthy",
     "dogceo.sub_breeds": "healthy",
@@ -1205,7 +1201,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 395,
+  "providers_count": 394,
   "rails": [
     "x402",
     "mpp",
@@ -1239,7 +1235,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1344,
+      "count": 1340,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1253,6 +1249,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1371,
+  "tools_count": 1367,
   "version": "2.3.0"
 }
