@@ -17633,4 +17633,23 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'media',
     annotations: READ_ONLY,
   },
+  // ClawFetch.ai (T-1071, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'clawfetch.fetch_page',
+    mcpName: 'clawfetch.web.fetch_page',
+    title: 'ClawFetch Fetch Page',
+    description:
+      "The provider reads one public web page and returns it as Markdown. The content belongs to its source site and stays under that site's terms. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: ClawFetch.ai.",
+    category: 'media',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'clawfetch.extract_page',
+    mcpName: 'clawfetch.web.extract_page',
+    title: 'ClawFetch Extract Page',
+    description:
+      "The provider returns structured fields for one page of GitHub, npm, PyPI, Hacker News, Wikipedia or SEC EDGAR. Accepted hosts: github.com, www.npmjs.com, pypi.org, news.ycombinator.com, <language>.wikipedia.org, www.sec.gov; a page of another site is refused before payment. The content belongs to its source site and stays under that site's terms. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: ClawFetch.ai.",
+    category: 'media',
+    annotations: READ_ONLY,
+  },
 ];

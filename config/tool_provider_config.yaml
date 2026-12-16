@@ -11559,6 +11559,25 @@ tools:
     upstream_cost_note: "https://inferrail-cost-gateway.onrender.com/read/v1/page answers 402 (x402 v2 exact, eip155:8453 USDC, amount 2000 = $0.002 per delivered page) — 2026-11-03 — paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1071: ClawFetch.ai first batch (upstream-paid, ONBOARD-1207 ruling-2), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed, 3000): 0.001 -> ceil_to_grid(0.0013) = 0.002; 0.008 -> ceil_to_grid(0.0104) = 0.011.
+  - tool_id: clawfetch.fetch_page
+    name: ClawFetch Fetch Page
+    provider: clawfetch
+    price_usd: "0.002"
+    upstream_cost_usd: "0.001"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://api.clawfetch.ai/fetch answers 402 (x402 v2 exact, eip155:8453 USDC, amount 1000 = $0.001 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: clawfetch.extract_page
+    name: ClawFetch Extract Page
+    provider: clawfetch
+    price_usd: "0.011"
+    upstream_cost_usd: "0.008"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://api.clawfetch.ai/extract answers 402 (x402 v2 exact, eip155:8453 USDC, amount 8000 = $0.008 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -11574,3 +11593,22 @@ upstream_pay:
       inferrail.read_page:
         method: GET
         url: "https://inferrail-cost-gateway.onrender.com/read/v1/page"
+  # T-1071: ClawFetch.ai (MARKET-SIGNALS-1207 E-2: daily cap $1). Only /fetch and /extract are wired.
+  clawfetch:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.008"
+    max_price_usd: "0.008"
+    daily_cap_usd: "1"
+    pay_to_allowlist:
+      - "0xc2afB91833f4dE19542A025872C6085cC29185eB"
+    tools:
+      clawfetch.fetch_page:
+        method: POST
+        url: "https://api.clawfetch.ai/fetch"
+        listed_price_usd: "0.001"
+        max_price_usd: "0.001"
+      clawfetch.extract_page:
+        method: POST
+        url: "https://api.clawfetch.ai/extract"

@@ -431,6 +431,60 @@ const inferrailSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1071: ClawFetch.ai (upstream-paid, POST JSON body). `.strip()` drops the provider's optional
+// `headers` / `type` body fields, so they are never forwarded. The extract host rule is APIbase's
+// own (ONBOARD-1207 ruling-3): exact hostnames, no substring or suffix match.
+const CLAWFETCH_EXTRACT_HOSTS = new Set([
+  'github.com',
+  'www.npmjs.com',
+  'pypi.org',
+  'news.ycombinator.com',
+  'www.sec.gov',
+]);
+const CLAWFETCH_WIKIPEDIA_HOST = /^[a-z][a-z-]{1,15}\.wikipedia\.org$/;
+export const CLAWFETCH_EXTRACT_REFUSAL =
+  'Only pages of GitHub, npm, PyPI, Hacker News, Wikipedia and SEC EDGAR are accepted (github.com, www.npmjs.com, pypi.org, news.ycombinator.com, <language>.wikipedia.org, www.sec.gov).';
+
+export function isClawfetchExtractUrl(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  let u: URL;
+  try {
+    u = new URL(value);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' || u.username !== '' || u.password !== '' || u.port !== '') {
+    return false;
+  }
+  const host = u.hostname.toLowerCase();
+  return CLAWFETCH_EXTRACT_HOSTS.has(host) || CLAWFETCH_WIKIPEDIA_HOST.test(host);
+}
+
+const clawfetchSchemas: Record<string, ZodSchema> = {
+  'clawfetch.fetch_page': z
+    .object({
+      url: z
+        .string()
+        .url()
+        .max(2048)
+        .regex(/^https?:\/\//)
+        .describe('Public http(s) URL of the web page to read (e.g. "https://example.com/")'),
+    })
+    .strip(),
+  'clawfetch.extract_page': z
+    .object({
+      url: z
+        .string()
+        .url()
+        .max(2048)
+        .refine(isClawfetchExtractUrl, { message: CLAWFETCH_EXTRACT_REFUSAL })
+        .describe(
+          'https URL of one page on github.com, www.npmjs.com, pypi.org, news.ycombinator.com, <language>.wikipedia.org or www.sec.gov (e.g. "https://www.npmjs.com/package/zod")',
+        ),
+    })
+    .strip(),
+};
+
 export const toolSchemas: Record<string, ZodSchema> = {
   ...weatherSchemas,
   ...cryptoSchemas,
@@ -850,4 +904,5 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...orcidSchemas,
   ...apibaseSchemas,
   ...inferrailSchemas,
+  ...clawfetchSchemas,
 };
