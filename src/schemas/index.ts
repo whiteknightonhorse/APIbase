@@ -445,8 +445,16 @@ const CLAWFETCH_WIKIPEDIA_HOST = /^[a-z][a-z-]{1,15}\.wikipedia\.org$/;
 export const CLAWFETCH_EXTRACT_REFUSAL =
   'Only pages of GitHub, npm, PyPI, Hacker News, Wikipedia and SEC EDGAR are accepted (github.com, www.npmjs.com, pypi.org, news.ycombinator.com, <language>.wikipedia.org, www.sec.gov).';
 
+// T-1071 R1: the raw string (not the parsed URL) is forwarded to the provider, so the host check
+// must hold under any URL parser. A backslash, whitespace or control character (which WHATWG
+// rewrites or drops, but an RFC 3986 parser may read as userinfo) refuses the URL outright, and
+// the raw authority (text between "https://" and the first "/", "?" or "#") must be exactly the
+// accepted host name: no userinfo (even empty), no port (even the default 443).
+const CLAWFETCH_UNSAFE_CHARS = /[\\\s\u0000-\u001f\u007f]/;
+
 export function isClawfetchExtractUrl(value: unknown): boolean {
   if (typeof value !== 'string') return false;
+  if (CLAWFETCH_UNSAFE_CHARS.test(value)) return false;
   let u: URL;
   try {
     u = new URL(value);
@@ -457,7 +465,12 @@ export function isClawfetchExtractUrl(value: unknown): boolean {
     return false;
   }
   const host = u.hostname.toLowerCase();
-  return CLAWFETCH_EXTRACT_HOSTS.has(host) || CLAWFETCH_WIKIPEDIA_HOST.test(host);
+  if (!CLAWFETCH_EXTRACT_HOSTS.has(host) && !CLAWFETCH_WIKIPEDIA_HOST.test(host)) return false;
+  if (value.slice(0, 8).toLowerCase() !== 'https://') return false;
+  const rest = value.slice(8);
+  const end = rest.search(/[/?#]/);
+  const rawAuthority = (end === -1 ? rest : rest.slice(0, end)).toLowerCase();
+  return rawAuthority === host;
 }
 
 const clawfetchSchemas: Record<string, ZodSchema> = {
@@ -473,11 +486,13 @@ const clawfetchSchemas: Record<string, ZodSchema> = {
     .strip(),
   'clawfetch.extract_page': z
     .object({
+      // The refine runs before `.url()`: zod 4's url check drops tab/newline from the value, and
+      // the host rule must see the raw string the caller sent.
       url: z
         .string()
-        .url()
         .max(2048)
         .refine(isClawfetchExtractUrl, { message: CLAWFETCH_EXTRACT_REFUSAL })
+        .url()
         .describe(
           'https URL of one page on github.com, www.npmjs.com, pypi.org, news.ycombinator.com, <language>.wikipedia.org or www.sec.gov (e.g. "https://www.npmjs.com/package/zod")',
         ),

@@ -113,6 +113,16 @@ describe('clawfetch.extract_page schema', () => {
     'http://github.com/colinhacks/zod',
     'https://user@github.com/',
     'https://github.com:8443/',
+    // R1: the raw string is forwarded, so it must name the host under any URL parser.
+    'https://github.com\\@evil.com/x',
+    'https://github.com\\evil.com/x',
+    'https://git\thub.com/x',
+    'https://github.com/x y',
+    'https://github.com\n/x',
+    // R5: empty userinfo and an explicit default port are refused too.
+    'https://:@github.com/x',
+    'https://@github.com/x',
+    'https://github.com:443/x',
   ])('refuses %s with the source message', (url) => {
     const r = extractPage.safeParse({ url });
     expect(r.success).toBe(false);
