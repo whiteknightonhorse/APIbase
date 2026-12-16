@@ -43,7 +43,7 @@ grep -q 'run already recorded; ledger unchanged' "$T/out" && cmp -s "$LEDGER" "$
 
 # (c) api-spend counts the lane and the total
 "$D/api-spend" > "$T/spend"
-grep -Eq '^course-e2e +\$ *6\.30 / \$40' "$T/spend" && grep -Eq '^total +\$ *6\.30 / \$220 \(soft\)' "$T/spend" && ok "(c) api-spend shows course-e2e 6.30 and total 6.30 of 220" || bad "(c) spend: $(cat "$T/spend")"
+grep -Eq '^course-e2e +\$ *6\.30 / \$40' "$T/spend" && grep -Eq '^total +\$ *6\.30 / \$370 \(soft\)' "$T/spend" && ok "(c) api-spend shows course-e2e 6.30 and total 6.30 of 370" || bad "(c) spend: $(cat "$T/spend")"
 
 # (d) precheck
 rm -f "$LEDGER"

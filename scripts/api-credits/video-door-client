@@ -1,0 +1,136 @@
+#!/usr/bin/env -S python3 -I
+"""COURSE-VIDEO-LANE-1216/1: keyless client of the video door; stands in for the claude command (VIDEO_CLAUDE_BIN).
+
+Reads the prompt on stdin, finds the picture files named by --add-dir, sends argv, stdin and images to the door
+and prints the answer. It holds no key and no token and refuses no argument itself: the daemon is the only judge.
+Exit codes: the answered code (0, 1, 2, 75), 69 when the door is not running or is not the expected user, 2 on a bad picture.
+"""
+import base64
+import json
+import os
+import pwd
+import re
+import socket
+import stat
+import struct
+import sys
+
+DOOR_SOCKET = "apibase-course-video-door"
+DOOR_USER = "apibase"
+ONEVAL = ("--output-format", "--model", "--setting-sources", "--system-prompt", "--tools", "--allowed-tools", "--permission-mode")
+EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+MAX_IMAGES = 20
+MAX_IMAGE_BYTES = 5000000
+
+
+def add_dirs(argv):
+    """Walk the argv with the value counts of the door: a one-value flag takes the next word, --add-dir a list."""
+    out = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        i += 1
+        if a in ONEVAL:
+            i += 1
+        elif a == "--add-dir":
+            j = i
+            while j < len(argv) and not argv[j].startswith("-"):
+                out.append(argv[j])
+                j += 1
+            i = j
+    return out
+
+
+def named(name, text):
+    return re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", text) is not None
+
+
+def pictures(dirs, text):
+    """Returns (list of (name, path), error text or None)."""
+    cands, seen = [], set()
+    for d in dirs:
+        try:
+            names = sorted(os.listdir(d))
+        except OSError:
+            return None, "video-door: cannot read directory %s" % d
+        for n in names:
+            if not n.lower().endswith(EXTS):
+                continue
+            p = os.path.join(d, n)
+            try:
+                st = os.lstat(p)
+            except OSError:
+                continue
+            if not stat.S_ISREG(st.st_mode) or (st.st_dev, st.st_ino) in seen:
+                continue
+            seen.add((st.st_dev, st.st_ino))
+            cands.append((n, p, st.st_size))
+    pick = [c for c in cands if named(c[0], text)] or cands
+    if len(pick) > MAX_IMAGES:
+        return None, "video-door: more than %d picture files to send" % MAX_IMAGES
+    out = []
+    for n, p, size in pick:
+        if size > MAX_IMAGE_BYTES:
+            return None, "video-door: picture file over %d bytes: %s" % (MAX_IMAGE_BYTES, n)
+        try:
+            fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    continue
+                raw = os.read(fd, MAX_IMAGE_BYTES + 1)
+            finally:
+                os.close(fd)
+        except OSError:
+            return None, "video-door: cannot read picture file %s" % n
+        if len(raw) > MAX_IMAGE_BYTES:
+            return None, "video-door: picture file over %d bytes: %s" % (MAX_IMAGE_BYTES, n)
+        out.append({"name": n, "b64": base64.b64encode(raw).decode("ascii")})
+    return out, None
+
+
+def main():
+    argv = sys.argv[1:]
+    text = sys.stdin.buffer.read().decode("utf-8", "replace")
+    images, err = pictures(add_dirs(argv), text)
+    if err:
+        print(err, file=sys.stderr)
+        return 2
+    name = os.environ.get("VIDEO_DOOR_SOCKET") or DOOR_SOCKET
+    user = os.environ.get("VIDEO_DOOR_SERVER_USER") or DOOR_USER
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        s.connect(b"\0" + name.encode())
+    except OSError:
+        print("video-door: door not running", file=sys.stderr)
+        return 69
+    try:
+        uid = struct.unpack("3i", s.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")))[1]
+        ok = uid == pwd.getpwnam(user).pw_uid
+    except (OSError, KeyError):
+        ok = False
+    if not ok:
+        s.close()
+        print("video-door: the door is not served by %s" % user, file=sys.stderr)
+        return 69
+    s.sendall((json.dumps({"argv": argv, "stdin": text, "images": images}) + "\n").encode("utf-8"))
+    buf = b""
+    while b"\n" not in buf:
+        chunk = s.recv(1 << 20)
+        if not chunk:
+            break
+        buf += chunk
+    try:
+        ans = json.loads(buf.split(b"\n", 1)[0].decode("utf-8", "replace"))
+        rc = int(ans["rc"])
+        out, err = str(ans.get("stdout", "")), str(ans.get("stderr", ""))
+    except (ValueError, KeyError, TypeError):
+        print("video-door: no usable answer", file=sys.stderr)
+        return 69
+    sys.stdout.write(out)
+    sys.stdout.flush()
+    sys.stderr.write(err)
+    return rc if 0 <= rc <= 255 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
