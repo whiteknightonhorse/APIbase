@@ -33,7 +33,7 @@ line m9 $S 99000000 0 0 0 > "$T/a/other/ignored.txt"
 # m1 = 2.00+2.00, m2 = 1.00+0.10, m3 = 0.20+1.00 -> 6.30 ; m4 has zero usage and is skipped
 expect_rc 0 "record fixture A" "$E" record --lane course-e2e --run runA --dir "$T/a"
 [ "$(cat "$T/out")" = "recorded 3 messages, cost \$6.300000" ] && ok "(a) cost 6.30, n_messages counts each id once" || bad "(a) output: $(cat "$T/out")"
-[ "$(jq -s 'length' "$LEDGER")" = 1 ] && [ "$(jq -r '[.kind,.lane,.model,.n_messages,.cost_usd,.request_id,.tenant]|join(" ")' "$LEDGER")" = "e2e course-e2e $S 3 6.3 runA apibase" ] && ok "(a) ledger row shape" || bad "(a) row: $(cat "$LEDGER")"
+[ "$(jq -s 'length' "$LEDGER")" = 1 ] && jq -e ".kind == \"e2e\" and .lane == \"course-e2e\" and .model == \"$S\" and .n_messages == 3 and .cost_usd == 6.3 and .request_id == \"runA\" and .tenant == \"apibase\"" "$LEDGER" >/dev/null && ok "(a) ledger row shape" || bad "(a) row: $(cat "$LEDGER")"
 [ "$(jq -r '[.input_tokens,.output_tokens,.cache_read,.cache_write,.cache_write_1h]|join(" ")' "$LEDGER")" = "1100000 300000 1000000 400000 0" ] && ok "(a) token fields are the per-id maxima" || bad "(a) tokens"
 
 # (b) the second record changes nothing
@@ -79,7 +79,7 @@ rm -f "$LEDGER"
 # (f) model without a pricing row: highest output price row (fable, input 10), marked unpriced
 mkdir -p "$T/f"; line f1 claude-opus-9-9 1000000 0 0 0 > "$T/f/t.jsonl"
 expect_rc 0 "(f) record unknown model" "$E" record --lane course-e2e --run runF --dir "$T/f"
-[ "$(jq -r '[.model,.cost_usd,.unpriced]|join(" ")' "$LEDGER")" = "claude-opus-9-9 10 true" ] && ok "(f) priced by the highest row, unpriced true" || bad "(f) row: $(cat "$LEDGER")"
+jq -e '.model == "claude-opus-9-9" and .cost_usd == 10 and .unpriced == true' "$LEDGER" >/dev/null && ok "(f) priced by the highest row, unpriced true" || bad "(f) row: $(cat "$LEDGER")"
 rm -f "$LEDGER"
 
 # (g) haiku over long_prompt_tokens: long row (in 0.5, out 2.5) = 0.075 + 0.025 ; one-hour write at input x 2
@@ -87,12 +87,12 @@ mkdir -p "$T/g"
 { line g1 claude-haiku-5-5 150000 10000 0 0; line g2 $S 0 0 0 1000000 400000; } > "$T/g/t.jsonl"
 expect_rc 0 "(g) record long and one-hour" "$E" record --lane course-e2e --run runG --dir "$T/g"
 # g2 = 600000 x 2.5 + 400000 x 2 x 2 = 1.50 + 1.60 = 3.10 ; total 3.20
-[ "$(jq -r 'select(.model=="claude-haiku-5-5")|.cost_usd' "$LEDGER")" = 0.1 ] && ok "(g) haiku long row" || bad "(g) haiku: $(cat "$LEDGER")"
-[ "$(jq -r "select(.model==\"$S\")|[.cost_usd,.cache_write,.cache_write_1h,(.unpriced//false)]|join(\" \")" "$LEDGER")" = "3.1 1000000 400000 false" ] && ok "(g) one-hour write uses the multiplier" || bad "(g) one-hour: $(cat "$LEDGER")"
+jq -s -e 'map(select(.model=="claude-haiku-5-5"))[0]|.cost_usd == 0.1' "$LEDGER" >/dev/null && ok "(g) haiku long row" || bad "(g) haiku: $(cat "$LEDGER")"
+jq -s -e "map(select(.model==\"$S\"))[0]|.cost_usd == 3.1 and .cache_write == 1000000 and .cache_write_1h == 400000 and (.unpriced//false) == false" "$LEDGER" >/dev/null && ok "(g) one-hour write uses the multiplier" || bad "(g) one-hour: $(cat "$LEDGER")"
 [ "$(jq -s length "$LEDGER")" = 2 ] && grep -q 'recorded 2 messages, cost \$3.200000' "$T/out" && ok "(g) one row per model" || bad "(g) rows"
 rm -f "$LEDGER"
 mkdir -p "$T/none"; expect_rc 0 "record a run with no usage" "$E" record --lane course-e2e --run runN --dir "$T/none"
-[ "$(jq -r '[.model,.cost_usd,.n_messages]|join(" ")' "$LEDGER")" = "none 0 0" ] && ok "no usage -> one row, model none, cost 0" || bad "none row: $(cat "$LEDGER")"
+jq -e '.model == "none" and .cost_usd == 0 and .n_messages == 0' "$LEDGER" >/dev/null && ok "no usage -> one row, model none, cost 0" || bad "none row: $(cat "$LEDGER")"
 rm -f "$LEDGER"
 
 # (h) api-call must refuse the lane and never start claude
