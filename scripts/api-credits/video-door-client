@@ -112,10 +112,16 @@ def main():
         s.close()
         print("video-door: the door is not served by %s" % user, file=sys.stderr)
         return 69
-    s.sendall((json.dumps({"argv": argv, "stdin": text, "images": images}) + "\n").encode("utf-8"))
+    try:
+        s.sendall((json.dumps({"argv": argv, "stdin": text, "images": images}) + "\n").encode("utf-8"))
+    except OSError:
+        pass  # the door may answer a refusal and close without reading the request; its answer is still queued
     buf = b""
     while b"\n" not in buf:
-        chunk = s.recv(1 << 20)
+        try:
+            chunk = s.recv(1 << 20)
+        except OSError:
+            break
         if not chunk:
             break
         buf += chunk

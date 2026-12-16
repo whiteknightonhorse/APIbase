@@ -75,6 +75,7 @@ python3 -I "$T/fake.py" "$F" "$T/port" & SPID=$!
 for _ in $(seq 50); do [ -s "$T/port" ] && break; sleep 0.1; done
 
 SOCK="vd-test-$$-$RANDOM"
+: > "$T/door.log"
 env HOME="$T/home/apibase" API_CREDITS_CONFIG="$CFG" API_LEDGER_DIR="$LD" API_CREDITS_NOW="$NOW" API_BATCH_BASE_URL="http://127.0.0.1:$(cat "$T/port")" \
   API_CALL_TENANT=apibase VIDEO_DOOR_SOCKET="$SOCK" VIDEO_DOOR_RETRY_DELAYS=0,0 "$D/video-door" serve 2> "$T/door.log" & DPID=$!
 for _ in $(seq 50); do grep -q listening "$T/door.log" && break; sleep 0.1; done
@@ -112,8 +113,9 @@ reset
 
 # (b) a peer that is not client_user
 setcfg ".video_door.client_user=\"$OTHER\""
-cli "hi" "${BASE[@]}" --tools ""
-[ "$RC" = 75 ] && [ "$(nreq)" = 0 ] && [ "$(rows)" = 0 ] && ok "(b) peer uid not client_user: rc 75, no request" || bad "(b) rc=$RC requests=$(nreq)"
+BIG=$(head -c 300000 /dev/zero | tr '\0' x); BRC=75
+for _ in $(seq 25); do cli "$BIG" "${BASE[@]}" --tools ""; [ "$RC" = 75 ] || { BRC=$RC; break; }; done
+[ "$BRC" = 75 ] && [ "$(nreq)" = 0 ] && [ "$(rows)" = 0 ] && ok "(b) peer uid not client_user: rc 75 on 25 large calls, no request" || bad "(b) rc=$BRC requests=$(nreq)"
 setcfg '.'
 
 # (c) refusals
