@@ -165,6 +165,23 @@ case "$lock_rc" in
     ;;
 esac
 
+# T-9951: refuse to start on a full disk. 2026-12-14 a deploy restarted production on a host at
+# 99-100 percent and the rollback could not come up either. Nothing is pulled, checked out or
+# restarted before this point, so an abort here needs no rollback. Lib read from NEW_SHA like the lock lib.
+preflight_lib_src="$(git show "${NEW_SHA}:scripts/lib/deploy-preflight.sh")" || {
+  echo "[deploy] ABORT: scripts/lib/deploy-preflight.sh missing in sha-${NEW_SHA}" >&2
+  deploy_alert "[apibase] 🔴 deploy sha-${NEW_SHA} ABORTED: deploy-preflight lib missing in commit" "deploy preflight"
+  exit 1
+}
+eval "$preflight_lib_src"
+preflight_rc=0
+preflight_line="$(deploy_preflight_disk /)" || preflight_rc=$?
+if [ "$preflight_rc" -ne 0 ]; then
+  echo "[deploy] ABORT: ${preflight_line}" >&2
+  deploy_alert "[apibase] 🔴 deploy sha-${NEW_SHA} ABORTED: ${preflight_line}" "deploy preflight"
+  exit 1
+fi
+
 git checkout --detach "$NEW_SHA"
 
 # T-0362: pre-flight nginx -t on the new tree. Nothing is pulled or restarted yet, so aborting

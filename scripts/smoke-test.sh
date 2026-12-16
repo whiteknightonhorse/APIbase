@@ -98,17 +98,31 @@ fi
 # ---------------------------------------------------------------------------
 echo -n "4/10 Response structure..."
 # Verify X-Request-ID header + valid JSON structure on API responses
-STRUCT_HEADERS=$(curl -s -D - -o /tmp/smoke_body.json \
-  -H "Accept: application/json" \
-  "$API_URL/api/v1/tools/weather.get_current" 2>/dev/null || echo "")
-HAS_RID=$(echo "$STRUCT_HEADERS" | grep -ci "x-request-id" || echo "0")
-HAS_ID=$(cat /tmp/smoke_body.json 2>/dev/null | jq 'has("id")' 2>/dev/null || echo "false")
-HAS_NAME=$(cat /tmp/smoke_body.json 2>/dev/null | jq 'has("name")' 2>/dev/null || echo "false")
-if [ "$HAS_RID" -gt 0 ] && [ "$HAS_ID" = "true" ] && [ "$HAS_NAME" = "true" ]; then
-  pass
-  echo "       (X-Request-ID + tool detail JSON verified)"
+SMOKE_BODY="$(mktemp 2>/dev/null)" || SMOKE_BODY=""
+if [ -z "$SMOKE_BODY" ]; then
+  fail "cannot write the response body (disk full?)"
 else
-  fail "rid=$HAS_RID id=$HAS_ID name=$HAS_NAME"
+  trap 'rm -f "$SMOKE_BODY"' EXIT
+  STRUCT_RC=0
+  STRUCT_HEADERS=$(curl -s -D - -o "$SMOKE_BODY" \
+    -H "Accept: application/json" \
+    "$API_URL/api/v1/tools/weather.get_current" 2>/dev/null) || STRUCT_RC=$?
+  if [ "$STRUCT_RC" = "23" ]; then
+    # curl exit 23 = write error on the output file
+    fail "cannot write the response body (disk full?)"
+  else
+    HAS_RID=$(echo "$STRUCT_HEADERS" | grep -ci "x-request-id" || echo "0")
+    HAS_ID=$(jq 'has("id")' "$SMOKE_BODY" 2>/dev/null || echo "false")
+    HAS_NAME=$(jq 'has("name")' "$SMOKE_BODY" 2>/dev/null || echo "false")
+    [ -n "$HAS_ID" ] || HAS_ID="empty"
+    [ -n "$HAS_NAME" ] || HAS_NAME="empty"
+    if [ "$HAS_RID" -gt 0 ] && [ "$HAS_ID" = "true" ] && [ "$HAS_NAME" = "true" ]; then
+      pass
+      echo "       (X-Request-ID + tool detail JSON verified)"
+    else
+      fail "rid=$HAS_RID id=$HAS_ID name=$HAS_NAME"
+    fi
+  fi
 fi
 
 # ---------------------------------------------------------------------------
