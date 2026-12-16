@@ -179,6 +179,10 @@
     "census.population": "healthy",
     "censusmapper.data": "healthy",
     "censusmapper.list_datasets": "healthy",
+    "cernopendata.datasets": "healthy",
+    "cernopendata.detail": "healthy",
+    "cernopendata.glossary": "healthy",
+    "cernopendata.search": "healthy",
     "chart.create": "healthy",
     "checkwx.metar_decoded": "healthy",
     "checkwx.station_info": "healthy",
@@ -1203,7 +1207,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 395,
+  "providers_count": 396,
   "rails": [
     "x402",
     "mpp",
@@ -1237,7 +1241,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1341,
+      "count": 1345,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1251,6 +1255,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1369,
+  "tools_count": 1373,
   "version": "2.3.0"
 }
