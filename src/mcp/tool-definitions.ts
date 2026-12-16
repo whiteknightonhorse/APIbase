@@ -17652,4 +17652,32 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'media',
     annotations: READ_ONLY,
   },
+  // Dutch Open Data API (T-1072, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'dutchopendata.address_check',
+    mcpName: 'dutchopendata.geo.address_check',
+    title: 'Dutch Open Data Address Check',
+    description:
+      'The provider checks one Dutch address per call (postcode and house number, or street, number and city) against the Dutch address register. Data: BAG (Kadaster), CC0; CBS figures, where included, CBS, CC BY 4.0. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.',
+    category: 'location',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'dutchopendata.knmi_observations',
+    mcpName: 'dutchopendata.weather.knmi_observations',
+    title: 'Dutch Open Data KNMI Observations',
+    description:
+      'The provider returns the current weather observations of one KNMI station in the Netherlands, chosen by station id, WMO number or name. Data: KNMI, CC BY 4.0. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.',
+    category: 'weather',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'dutchopendata.water_level',
+    mcpName: 'dutchopendata.water.water_level',
+    title: 'Dutch Open Data Water Level',
+    description:
+      'The provider returns the water level at one Rijkswaterstaat location in the Netherlands, chosen by gauge code or name. Data: Rijkswaterstaat, public domain. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.',
+    category: 'weather',
+    annotations: READ_ONLY,
+  },
 ];

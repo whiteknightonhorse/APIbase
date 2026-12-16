@@ -500,6 +500,51 @@ const clawfetchSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1072: Dutch Open Data API (upstream-paid, GET; the adapter forwards each field as a query
+// parameter). The provider's batch path takes up to 20 addresses joined by "|"; APIbase sends
+// exactly one, so a value containing the separator is refused here, before the 402. The provider
+// states no max length for station/location; 100 is APIbase's own bound.
+export const DUTCHOPENDATA_ONE_ADDRESS = 'One address per call.';
+
+const dutchOpenDataSchemas: Record<string, ZodSchema> = {
+  'dutchopendata.address_check': z
+    .object({
+      q: z
+        .string()
+        .min(3)
+        .max(200)
+        .refine((v) => !v.includes('|'), { message: DUTCHOPENDATA_ONE_ADDRESS })
+        .describe(
+          'One Dutch address: postcode and house number, or street, number and city (e.g. "1012JS 1" or "Coolsingel 40 Rotterdam")',
+        ),
+    })
+    .strip(),
+  'dutchopendata.knmi_observations': z
+    .object({
+      station: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .describe(
+          'KNMI station: id (e.g. "0-20000-0-06260"), WMO number (e.g. "06260") or name (e.g. "De Bilt")',
+        ),
+    })
+    .strip(),
+  'dutchopendata.water_level': z
+    .object({
+      location: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .describe(
+          'Rijkswaterstaat gauge code (e.g. "hoekvanholland") or location name (e.g. "Vlissingen", "Lobith")',
+        ),
+    })
+    .strip(),
+};
+
 export const toolSchemas: Record<string, ZodSchema> = {
   ...weatherSchemas,
   ...cryptoSchemas,
@@ -920,4 +965,5 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...apibaseSchemas,
   ...inferrailSchemas,
   ...clawfetchSchemas,
+  ...dutchOpenDataSchemas,
 };

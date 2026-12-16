@@ -11578,6 +11578,33 @@ tools:
     upstream_cost_note: "https://api.clawfetch.ai/extract answers 402 (x402 v2 exact, eip155:8453 USDC, amount 8000 = $0.008 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1072: Dutch Open Data API first batch (upstream-paid, ONBOARD-1207 ruling-2), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed 0.005, 3000) = ceil_to_grid(0.0065) = 0.007.
+  - tool_id: dutchopendata.address_check
+    name: Dutch Open Data Address Check
+    provider: dutchopendata
+    price_usd: "0.007"
+    upstream_cost_usd: "0.005"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://datapercall.com/v1/adrescheck/batch answers 402 (x402 v2 exact, eip155:8453 USDC, amount 5000 = $0.005 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: dutchopendata.knmi_observations
+    name: Dutch Open Data KNMI Observations
+    provider: dutchopendata
+    price_usd: "0.007"
+    upstream_cost_usd: "0.005"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://datapercall.com/v1/weather/observations/nl answers 402 (x402 v2 exact, eip155:8453 USDC, amount 5000 = $0.005 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: dutchopendata.water_level
+    name: Dutch Open Data Water Level
+    provider: dutchopendata
+    price_usd: "0.007"
+    upstream_cost_usd: "0.005"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://datapercall.com/v1/water-level/nl answers 402 (x402 v2 exact, eip155:8453 USDC, amount 5000 = $0.005 per call) - 2026-12-16 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -11612,3 +11639,23 @@ upstream_pay:
       clawfetch.extract_page:
         method: POST
         url: "https://api.clawfetch.ai/extract"
+  # T-1072: Dutch Open Data API (MARKET-SIGNALS-1207 E-2: daily cap $1). Only these three GET paths are wired.
+  dutchopendata:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.005"
+    max_price_usd: "0.005"
+    daily_cap_usd: "1"
+    pay_to_allowlist:
+      - "0x4aD3a61be5eF944Ec10ad7472241088C9c2770A3"
+    tools:
+      dutchopendata.address_check:
+        method: GET
+        url: "https://datapercall.com/v1/adrescheck/batch"
+      dutchopendata.knmi_observations:
+        method: GET
+        url: "https://datapercall.com/v1/weather/observations/nl"
+      dutchopendata.water_level:
+        method: GET
+        url: "https://datapercall.com/v1/water-level/nl"
