@@ -179,10 +179,6 @@
     "census.population": "healthy",
     "censusmapper.data": "healthy",
     "censusmapper.list_datasets": "healthy",
-    "cernopendata.datasets": "healthy",
-    "cernopendata.detail": "healthy",
-    "cernopendata.glossary": "healthy",
-    "cernopendata.search": "healthy",
     "chart.create": "healthy",
     "checkwx.metar_decoded": "healthy",
     "checkwx.station_info": "healthy",
@@ -197,6 +193,8 @@
     "chesscom.player_profile": "healthy",
     "chesscom.player_stats": "healthy",
     "chesscom.titled_players": "healthy",
+    "clawfetch.extract_page": "healthy",
+    "clawfetch.fetch_page": "healthy",
     "climate.arctic_ice": "healthy",
     "climate.co2": "healthy",
     "climate.methane": "healthy",
@@ -1231,7 +1229,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1336,
+      "count": 1333,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1239,12 +1237,12 @@
       "min_usd": 1
     },
     "standard": {
-      "count": 24,
+      "count": 25,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1363,
+  "tools_count": 1361,
   "version": "2.3.0"
 }
