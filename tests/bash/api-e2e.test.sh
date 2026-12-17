@@ -43,17 +43,17 @@ grep -q 'run already recorded; ledger unchanged' "$T/out" && cmp -s "$LEDGER" "$
 
 # (c) api-spend counts the lane and the total
 "$D/api-spend" > "$T/spend"
-grep -Eq '^course-e2e +\$ *6\.30 / \$40' "$T/spend" && grep -Eq '^total +\$ *6\.30 / \$370 \(soft\)' "$T/spend" && ok "(c) api-spend shows course-e2e 6.30 and total 6.30 of 370" || bad "(c) spend: $(cat "$T/spend")"
+grep -Eq '^course-e2e +\$ *6\.30 / \$150' "$T/spend" && grep -Eq '^total +\$ *6\.30 / \$480 \(soft\)' "$T/spend" && ok "(c) api-spend shows course-e2e 6.30 and total 6.30 of 480" || bad "(c) spend: $(cat "$T/spend")"
 
 # (d) precheck
 rm -f "$LEDGER"
 expect_rc 0 "(d) empty ledger precheck" "$E" precheck --lane course-e2e
 [ "$(cat "$T/out")" = "budget 25.00" ] && ok "(d) empty ledger -> budget 25.00" || bad "(d) budget: $(cat "$T/out")"
-echo '{"ts":"2026-12-07T00:00:00Z","lane":"course-e2e","cost_usd":30}' > "$LEDGER"
-expect_rc 0 "(d) lane total 30" "$E" precheck --lane course-e2e
-[ "$(cat "$T/out")" = "budget 10.00" ] && ok "(d) lane total 30 -> budget 10.00" || bad "(d) budget 10: $(cat "$T/out")"
-echo '{"ts":"2026-12-07T00:00:00Z","lane":"course-e2e","cost_usd":10}' >> "$LEDGER"
-expect_rc 75 "(d) lane total 40 refused" "$E" precheck --lane course-e2e
+echo '{"ts":"2026-12-07T00:00:00Z","lane":"course-e2e","cost_usd":130}' > "$LEDGER"
+expect_rc 0 "(d) lane total 130" "$E" precheck --lane course-e2e
+[ "$(cat "$T/out")" = "budget 20.00" ] && ok "(d) lane total 130 -> budget 20.00" || bad "(d) budget 20: $(cat "$T/out")"
+echo '{"ts":"2026-12-07T00:00:00Z","lane":"course-e2e","cost_usd":20}' >> "$LEDGER"
+expect_rc 75 "(d) lane total 150 refused" "$E" precheck --lane course-e2e
 grep -q '^api-e2e refused: ' "$T/err" && [ "$(wc -l < "$T/err")" = 1 ] && ok "(d) refusal is one api-e2e refused line" || bad "(d) refusal text"
 echo '{"ts":"2026-12-07T00:00:00Z","lane":"batch","cost_usd":170}' > "$LEDGER"
 expect_rc 75 "(d) ledger total over the stop refused" "$E" precheck --lane course-e2e
