@@ -1195,7 +1195,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 392,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1229,7 +1229,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1329,
+      "count": 1333,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1243,6 +1243,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1357,
+  "tools_count": 1361,
   "version": "2.3.0"
 }
