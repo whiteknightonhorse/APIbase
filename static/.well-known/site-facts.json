@@ -616,6 +616,13 @@
     "mfapi.nav_latest": "healthy",
     "mfapi.scheme_list": "healthy",
     "mfapi.scheme_search": "healthy",
+    "music.artist_details": "healthy",
+    "music.artist_search": "healthy",
+    "music.fresh_releases": "healthy",
+    "music.radio_search": "healthy",
+    "music.recording_search": "healthy",
+    "music.release_details": "healthy",
+    "music.release_search": "healthy",
     "mychem.annotation": "healthy",
     "mychem.batch_query": "healthy",
     "mychem.metadata": "healthy",
@@ -1189,7 +1196,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 392,
+  "providers_count": 393,
   "rails": [
     "x402",
     "mpp",
@@ -1223,7 +1230,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1327,
+      "count": 1334,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1237,6 +1244,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1355,
+  "tools_count": 1362,
   "version": "2.3.0"
 }
