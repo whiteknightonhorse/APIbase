@@ -2,7 +2,7 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-17T00:00:00Z",
-  "tools_count": 1361,
+  "tools_count": 1358,
   "providers_count": 393,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
@@ -10,7 +10,7 @@
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1361 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1358 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -69,8 +69,8 @@
     },
     {
       "name": "entertainment",
-      "tools": 83,
-      "providers": "Apisports, Balldontlie, Canopy, Chesscom, Cocktaildb, F1, Freetogame, Igdb, Lichess, Met Museum, Music, Opendota, Opentdb, Podcastindex, Pokeapi, Rijksmuseum, Thesportsdb, Ticketmaster, Tmdb, Tvmaze",
+      "tools": 76,
+      "providers": "Apisports, Balldontlie, Canopy, Chesscom, Cocktaildb, F1, Freetogame, Igdb, Lichess, Met Museum, Opendota, Opentdb, Podcastindex, Pokeapi, Rijksmuseum, Thesportsdb, Ticketmaster, Tmdb, Tvmaze",
       "examples": "Call apibase.discover with category=\"entertainment\" for the current tool list and descriptions."
     },
     {
@@ -87,8 +87,8 @@
     },
     {
       "name": "space",
-      "tools": 48,
-      "providers": "Celestrak, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
+      "tools": 52,
+      "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
       "examples": "Call apibase.discover with category=\"space\" for the current tool list and descriptions."
     },
     {

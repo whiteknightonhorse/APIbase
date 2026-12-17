@@ -179,6 +179,10 @@
     "census.population": "healthy",
     "censusmapper.data": "healthy",
     "censusmapper.list_datasets": "healthy",
+    "cernopendata.datasets": "healthy",
+    "cernopendata.detail": "healthy",
+    "cernopendata.glossary": "healthy",
+    "cernopendata.search": "healthy",
     "chart.create": "healthy",
     "checkwx.metar_decoded": "healthy",
     "checkwx.station_info": "healthy",
@@ -615,13 +619,6 @@
     "mfapi.nav_latest": "healthy",
     "mfapi.scheme_list": "healthy",
     "mfapi.scheme_search": "healthy",
-    "music.artist_details": "healthy",
-    "music.artist_search": "healthy",
-    "music.fresh_releases": "healthy",
-    "music.radio_search": "healthy",
-    "music.recording_search": "healthy",
-    "music.release_details": "healthy",
-    "music.release_search": "healthy",
     "mychem.annotation": "healthy",
     "mychem.batch_query": "healthy",
     "mychem.metadata": "healthy",
@@ -1229,7 +1226,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1333,
+      "count": 1330,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1243,6 +1240,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1361,
+  "tools_count": 1358,
   "version": "2.3.0"
 }
