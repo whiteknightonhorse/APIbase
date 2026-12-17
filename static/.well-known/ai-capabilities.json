@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-17T00:00:00Z",
-  "tools_count": 1361,
-  "providers_count": 393,
+  "tools_count": 1357,
+  "providers_count": 392,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1361 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1357 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -81,8 +81,8 @@
     },
     {
       "name": "legal",
-      "tools": 55,
-      "providers": "Congress, Courtlistener, Eu Parliament, Eurlex, Fbi, Fbiwanted, FCC, Fec, Federalregister, Fedregister, Govuk, Ofac, Openstates, Regulations, Ukleg, Ukpolice",
+      "tools": 51,
+      "providers": "Congress, Courtlistener, Eu Parliament, Eurlex, Fbi, Fbiwanted, FCC, Fec, Federalregister, Fedregister, Govuk, Ofac, Openstates, Regulations, Ukpolice",
       "examples": "Call apibase.discover with category=\"legal\" for the current tool list and descriptions."
     },
     {

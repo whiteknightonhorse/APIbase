@@ -1224,10 +1224,6 @@ ukfsa.establishment_search	ukfsa	0.002
 ukfsa.local_authorities	ukfsa	0.001
 ukhsa-dashboard.browse	ukhsa-dashboard	0.001
 ukhsa-dashboard.metric_data	ukhsa-dashboard	0.002
-ukleg.legislation.details	ukleg	0.002
-ukleg.legislation.recent	ukleg	0.001
-ukleg.legislation.search	ukleg	0.001
-ukleg.legislation.sections	ukleg	0.002
 ukpolice.crimes_near	ukpolice	0.002
 ukpolice.forces	ukpolice	0.001
 ukpolice.outcomes_at_location	ukpolice	0.002
