@@ -315,10 +315,6 @@
     "earthquake.count": "healthy",
     "earthquake.feed": "healthy",
     "earthquake.search": "healthy",
-    "echo.air_facilities": "healthy",
-    "echo.facility_detail": "healthy",
-    "echo.facility_search": "healthy",
-    "echo.violations": "healthy",
     "edgar.company_facts": "healthy",
     "edgar.company_search": "healthy",
     "edgar.filings": "healthy",
@@ -1193,7 +1189,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 393,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1227,7 +1223,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1331,
+      "count": 1327,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1241,6 +1237,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1359,
+  "tools_count": 1355,
   "version": "2.3.0"
 }
