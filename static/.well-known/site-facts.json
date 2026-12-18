@@ -765,8 +765,6 @@
     "p2pquake.quake_history": "healthy",
     "p2pquake.recent_quakes": "healthy",
     "p2pquake.tsunami_warnings": "healthy",
-    "paleoclimate.study_detail": "healthy",
-    "paleoclimate.study_search": "healthy",
     "pdb.ligand": "healthy",
     "pdb.search": "healthy",
     "pdb.sequence": "healthy",
@@ -1203,7 +1201,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 395,
+  "providers_count": 394,
   "rails": [
     "x402",
     "mpp",
@@ -1237,7 +1235,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1341,
+      "count": 1339,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1251,6 +1249,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1369,
+  "tools_count": 1367,
   "version": "2.3.0"
 }
