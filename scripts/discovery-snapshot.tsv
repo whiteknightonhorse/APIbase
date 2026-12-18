@@ -907,10 +907,6 @@ openbeautyfacts.search	openbeautyfacts	0.001
 openbrewery.list	openbrewery	0.002
 openbrewery.random	openbrewery	0.001
 openbrewery.search	openbrewery	0.002
-opencontext.detail	opencontext	0.002
-opencontext.facets	opencontext	0.001
-opencontext.projects	opencontext	0.001
-opencontext.search	opencontext	0.001
 opendota.match_detail	opendota	0.002
 opendota.player_matches	opendota	0.002
 opendota.player_summary	opendota	0.001
