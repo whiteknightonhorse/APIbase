@@ -607,9 +607,6 @@ icd11.autocomplete	nlm-icd11	0.001
 icd11.lookup	nlm-icd11	0.001
 icd11.primary_search	nlm-icd11	0.001
 icd11.search	nlm-icd11	0.001
-iceland-statistics.catalog	iceland-statistics	0.001
-iceland-statistics.table_metadata	iceland-statistics	0.002
-iceland-statistics.table_query	iceland-statistics	0.003
 igdb.company_info	igdb	0.001
 igdb.game_details	igdb	0.001
 igdb.game_media	igdb	0.001
