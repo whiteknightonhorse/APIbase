@@ -1130,6 +1130,10 @@ sunrisesunset.daily	sunrisesunset	0.001
 sunrisesunset.moon_phase	sunrisesunset	0.001
 sunrisesunset.range	sunrisesunset	0.002
 sunrisesunset.sun_position	sunrisesunset	0.001
+swissfso.catalog.list	swissfso	0.001
+swissfso.table.metadata	swissfso	0.001
+swissfso.table.query	swissfso	0.003
+swissfso.wages.monthly	swissfso	0.002
 swissnbm.fx_rates	swissnbm	0.002
 swissnbm.monetary_aggregates	swissnbm	0.002
 swissnbm.policy_rate	swissnbm	0.001
