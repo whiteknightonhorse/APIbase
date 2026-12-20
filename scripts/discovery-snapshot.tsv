@@ -367,6 +367,10 @@ ecb-rates.yield_curve	ecb-rates	0.001
 ecdc-surveillance.cases_deaths	ecdc-surveillance	0.002
 ecdc-surveillance.hospital_icu	ecdc-surveillance	0.002
 ecdc-surveillance.testing_rate	ecdc-surveillance	0.002
+echo.air_facilities	echo	0.003
+echo.facility_detail	echo	0.003
+echo.facility_search	echo	0.003
+echo.violations	echo	0.003
 edgar.company_facts	edgar	0.001
 edgar.company_search	edgar	0.001
 edgar.filings	edgar	0.001
