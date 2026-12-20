@@ -908,6 +908,10 @@
     "statcan.series_info": "healthy",
     "statcan.table_data": "healthy",
     "statcan.table_metadata": "healthy",
+    "statfin.consumer_price_index": "healthy",
+    "statfin.population": "healthy",
+    "statfin.table_search": "healthy",
+    "statfin.unemployment": "healthy",
     "sunrisesunset.daily": "healthy",
     "sunrisesunset.moon_phase": "healthy",
     "sunrisesunset.range": "healthy",
@@ -1199,7 +1203,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 391,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1233,7 +1237,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1327,
+      "count": 1331,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1247,6 +1251,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1355,
+  "tools_count": 1359,
   "version": "2.3.0"
 }
