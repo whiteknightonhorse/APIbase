@@ -163,6 +163,8 @@
     "cbs.table_data": "healthy",
     "cbs.table_info": "healthy",
     "cbs.table_properties": "healthy",
+    "cdc.datasets": "healthy",
+    "cdc.query": "healthy",
     "cdc_chronic.indicators": "healthy",
     "cdc_chronic.state_compare": "healthy",
     "cdc_chronic.topics": "healthy",
@@ -1197,7 +1199,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 391,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1231,7 +1233,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1329,
+      "count": 1331,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1245,6 +1247,6 @@
     }
   },
   "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1357,
+  "tools_count": 1359,
   "version": "2.3.0"
 }
