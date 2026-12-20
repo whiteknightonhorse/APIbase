@@ -171,8 +171,6 @@ cbs.catalog_search	cbs	0.001
 cbs.table_data	cbs	0.002
 cbs.table_info	cbs	0.001
 cbs.table_properties	cbs	0.001
-cdc.datasets	cdc	0.001
-cdc.query	cdc	0.001
 cdc_chronic.indicators	cdc-chronic	0.002
 cdc_chronic.state_compare	cdc-chronic	0.002
 cdc_chronic.topics	cdc-chronic	0.001
