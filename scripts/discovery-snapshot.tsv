@@ -1253,7 +1253,6 @@ usdamars.list_corrected	usdamars	0.001
 usdamars.list_reports	usdamars	0.001
 usdamars.search_reports	usdamars	0.001
 usgs-epqs.elevation	usgs-epqs	0.001
-usgs-mrds.search_by_area	usgs-mrds	0.001
 usgs-nationalmap.list_datasets	usgs-nationalmap	0.001
 usgs-nationalmap.search_products	usgs-nationalmap	0.002
 usno.moon_phases	usno	0.001

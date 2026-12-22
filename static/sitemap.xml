@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://apibase.pro/faq</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -182,7 +182,7 @@
   </url>
   <url>
     <loc>https://apibase.pro/.well-known/agent-skills/x402-payment.md</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.5</priority>
   </url>
@@ -284,7 +284,7 @@
   </url>
   <url>
     <loc>https://apibase.pro/.well-known/x402-payment.json</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
