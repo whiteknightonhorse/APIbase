@@ -486,7 +486,9 @@ PROV="$(echo "$COUNTS_MSG" | grep -oE '[0-9]+ providers' | grep -oE '[0-9]+')"
 # (cleanup_orphaned_dirt) reverts the generated files.
 PARITY_OUT="$(ROOT="$HERE" python3 -I scripts/page-parity.py --render 2>&1)" && PARITY_RC=0 || PARITY_RC=$?
 if [ "$PARITY_RC" != 0 ]; then
-  clog "ABORT -- page-parity --render is red on the regenerated tree, nothing committed: $(printf '%s\n' "$PARITY_OUT" | grep -m5 PARITY_FAIL | tr '\n' ';')"
+  PARITY_LAST="$LOG_DIR/page-parity-last.txt"
+  printf '%s\n' "$PARITY_OUT" > "$PARITY_LAST" || true
+  clog "ABORT -- page-parity --render is red on the regenerated tree, nothing committed: $(printf '%s\n' "$PARITY_OUT" | grep -c PARITY_FAIL) failure(s), first 5: $(printf '%s\n' "$PARITY_OUT" | grep -m5 PARITY_FAIL | tr '\n' ';') full list: $PARITY_LAST"
   calert "🔴 sync-counts-cron: page-parity (PP2) красный на перегенерированном дереве -- отказ прибора, ничего не закоммичено, see log." "page-parity-red"
   exit 1
 fi

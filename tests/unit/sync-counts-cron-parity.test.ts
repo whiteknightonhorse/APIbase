@@ -81,6 +81,9 @@ describe('sync-counts-cron.sh page-parity gate', () => {
     const log = readFileSync(join(t.dir, 'logs/sync-counts-cron.log'), 'utf8');
     expect(log).toContain('ABORT -- page-parity --render is red');
     expect(log).toContain('PARITY_FAIL');
+    expect(log).toContain('failure(s), first 5:');
+    expect(log).toContain('full list:');
+    expect(readFileSync(join(t.dir, 'logs/page-parity-last.txt'), 'utf8')).toContain('PARITY_FAIL');
     expect(git(t.work, 'status', '--porcelain')).toBe('');
     expect(git(t.work, 'log', 'origin/ci-staging..HEAD', '--oneline')).toBe('');
   });

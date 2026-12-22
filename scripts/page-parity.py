@@ -109,6 +109,10 @@ TOTAL_UNIT = re.compile(r"categories\b", re.I)  # T-0672: "<N> categories" is a 
 
 LABEL_COUNT = re.compile(r"\d[\d,]*(?=[.,;]?$)")
 LABELS = ("TOOLS:", "PRV:", "PROVIDERS:", "MERCHANTS:")
+# T-1101: the generated price range and p90 (scripts/home-facts.py).
+PRICE_RANGE = re.compile(r"\$\d+(?:\.\d+)?–\$\d+(?:\.\d+)?$")
+PRICE = re.compile(r"\$\d+(?:\.\d+)?(?=[.,;]?$)")
+P90 = re.compile(r"\$\d+(?:\.\d+)?\)$")
 
 
 HUMAN_TS = [re.compile(r"\d{1,2}$"), re.compile(r"[A-Z][a-z]{2}$"), re.compile(r"\d{4},$"), re.compile(r"\d\d:\d\d$"), re.compile(r"UTC$")]
@@ -117,9 +121,11 @@ HUMAN_TS = [re.compile(r"\d{1,2}$"), re.compile(r"[A-Z][a-z]{2}$"), re.compile(r
 def norm_ts(tokens):
     """T-0391/T-0400: volatile values compare as placeholders on both sides: ISO dates and datetimes
     (catalog sync date, refresh time) and the generated site totals ("<N> tools", "<N> providers", N >= 100; small per-provider counts stay content).
+    T-1101: the generated price values are neutral too: the range after "PRICE:", both amounts of "from $a to $b", and the p90 "$c)" after that range.
     Only the value is neutral; the words around it must still be present."""
     out = []
     skip = 0
+    p90_at = None
     for i, t in enumerate(tokens):
         if skip:
             skip -= 1
@@ -132,6 +138,20 @@ def norm_ts(tokens):
         # T-SITE-A: the footer BUILD label is the latest release tag and changes with every release.
         if t.startswith("v") and out and out[-1] == "BUILD:" and BUILD_TAG.match(t):
             out.append("<BUILD-TAG>")
+            continue
+        # T-1101: "PRICE: $a–$b" is the generated range; its p90 "$c)" is among the next seven tokens.
+        if out and out[-1] == "PRICE:" and PRICE_RANGE.match(t):
+            out.append("<PRICE-RANGE>")
+            p90_at = next((j for j in range(i + 1, min(i + 8, len(tokens))) if P90.match(tokens[j])), None)
+            continue
+        if i == p90_at:
+            out.append("<PRICE>)")
+            continue
+        # T-1101: the prose range "from $a to $b"; a trailing . , ; stays on the placeholder.
+        q = tokens[i:i + 4]
+        if len(q) == 4 and q[0] == "from" and q[2] == "to" and PRICE.match(q[1]) and PRICE.match(q[3]):
+            out.extend([q[0], PRICE.sub("<PRICE>", q[1]), q[2], PRICE.sub("<PRICE>", q[3])])
+            skip = 3
             continue
         # T-0400b: a number right after a count label ("TOOLS: N", "PRV: N", "Merchants connected so far: N") is a generated total.
         if out and LABEL_COUNT.match(t) and (out[-1].upper() in LABELS or out[-3:] == ["connected", "so", "far:"] or out[-2:] == ["index", "(/shops):"]):

@@ -17,6 +17,7 @@ import { onboardRouter } from '../../src/routes/onboard.router';
 import { createIntegratorRouter } from '../../src/shop/routes/integrator.router';
 import { fixtureDb } from './helpers/legal-fixture-db';
 import { createLegalRouter } from '../../src/shop/routes/legal.router';
+import { formatUsd } from '../../scripts/price-range';
 
 jest.mock('../../src/config', () => ({ config: {} }));
 jest.mock('../../src/config/index', () => ({ config: {} }));
@@ -205,6 +206,79 @@ describe('T-0383 page-parity gate', () => {
       const r = parity(['about', '--render'], tmp);
       expect(r.status).toBe(1);
       expect(r.stdout).toContain('PARITY_FAIL about: missing text Merchants connected so far:');
+    });
+
+    const about = (baseline: string, allow = '') => {
+      const base = join(tmp, 'tests/fixtures/page-baseline');
+      writeFileSync(join(base, 'about.txt'), baseline);
+      writeFileSync(join(base, 'about.meta.json'), '{"links":[],"ids":[],"scripts":0}');
+      writeFileSync(join(base, 'about.allow.txt'), allow);
+      return (body: string) => {
+        writeFileSync(join(tmp, 'static/about.html'), `<html><body>${body}</body></html>`);
+        return parity(['about', '--render'], tmp);
+      };
+    };
+
+    it('PP14: the range after PRICE: and its p90 are volatile, a lost sentence or range fails', () => {
+      const page = about(
+        'Stay tuned. The numbers PRICE: $0.0005–$29.99 per call (90% of tools <= $0.003) PAY: x402',
+        '(90% of tools <=\n',
+      );
+      const ok = page(
+        '<p>Stay tuned.</p><p>The numbers</p><span>PRICE: $0.0005–$23.00 per call (p90 $0.005)</span> <span>PAY: x402</span>',
+      );
+      expect(ok.status).toBe(0);
+      const lost = page('<p>Stay tuned.</p>');
+      expect(lost.status).toBe(1);
+      expect(lost.stdout).toContain('PARITY_FAIL about: missing text');
+      const bare = page(
+        '<p>Stay tuned.</p><p>The numbers</p><span>PRICE: per call (p90 $0.005)</span> <span>PAY: x402</span>',
+      );
+      expect(bare.status).toBe(1);
+    });
+
+    it('PP15: both amounts of "from $a to $b" are volatile, a lost range fails', () => {
+      const page = about('Stay tuned. Pay per call from $0.0005 to $29.99, with no plan.');
+      expect(
+        page('<p>Stay tuned.</p><p>Pay per call from $0.0005 to $23, with no plan.</p>').status,
+      ).toBe(0);
+      expect(page('<p>Stay tuned.</p><p>Pay per call, with no plan.</p>').status).toBe(1);
+    });
+
+    it('PP16: other dollar amounts stay content', () => {
+      const page = about('Stay tuned. Standard $0.01–$0.99 tier. Orders from $1.00; fee 0%.');
+      const body = (range: string, min: string) =>
+        `<p>Stay tuned.</p><p>Standard ${range} tier. Orders from ${min} fee 0%.</p>`;
+      expect(page(body('$0.01–$0.99', '$1.00;')).status).toBe(0);
+      expect(page(body('$0.01–$0.50', '$1.00;')).status).toBe(1);
+      expect(page(body('$0.01–$0.99', '$2.00;')).status).toBe(1);
+    });
+
+    it('PP17: the real pages rendered at another price pass', () => {
+      mkdirSync(join(tmp, 'docs'), { recursive: true });
+      cpSync(join(ROOT, 'docs/payments.md'), join(tmp, 'docs/payments.md'));
+      cpSync(join(ROOT, 'scripts/home-facts.py'), join(tmp, 'scripts/home-facts.py'));
+      let oldText = '';
+      for (const rel of ['static/.well-known/mcp.json', 'static/.well-known/site-facts.json']) {
+        const json = JSON.parse(readFileSync(join(tmp, rel), 'utf-8'));
+        const range = json.price_range_usd;
+        oldText = range.text;
+        const max = Math.floor(range.max) + 1;
+        const p90 = range.p90 * 2;
+        const text = `$${formatUsd(range.min)}–$${formatUsd(max)} per call (p90 $${formatUsd(p90)})`;
+        json.price_range_usd = { ...range, max, p90, text };
+        writeFileSync(join(tmp, rel), JSON.stringify(json, null, 2) + '\n');
+      }
+      const render = spawnSync('python3', ['scripts/home-facts.py', 'render'], {
+        cwd: tmp,
+        encoding: 'utf-8',
+      });
+      expect(render.status).toBe(0);
+      expect(readFileSync(join(tmp, 'static/index.html'), 'utf-8')).not.toContain(oldText);
+      const pages = ['home', 'contact', 'policy_moderation', 'pricing', 'privacy', 'terms'];
+      const r = parity([...pages, '--render'], tmp);
+      expect(r.stdout.split('\n').filter((l) => l.startsWith('PARITY_FAIL'))).toEqual([]);
+      expect(r.status).toBe(0);
     });
 
     const CARD = /<article class="cat-card"[\s\S]*?<\/article>\n?/g;
