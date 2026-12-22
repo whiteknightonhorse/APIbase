@@ -35,7 +35,10 @@ site_preflight(){ ( HOME="$H" CLAUDE_BIN="$H/fakebin/claude" AUTH_PREFLIGHT_CRED
 site_run_agent(){
   local W="$T/orch"; rm -rf "$W"; mkdir -p "$W/scripts/night-orchestra"/{state,logs,roles}
   ( export HOME="$H"; sed "s#^ROOT=.*#ROOT=$W#" "$NIGHT/lib.sh" > "$W/scripts/night-orchestra/lib.sh"; cd "$W" || exit 1
-    . "$W/scripts/night-orchestra/lib.sh"; CLAUDE_BIN="$H/fakebin/claude"; run_agent test-guard "hello" 20 ) >/dev/null 2>&1
+    . "$W/scripts/night-orchestra/lib.sh"; CLAUDE_BIN="$H/fakebin/claude"
+    # The library derives its work dirs from DEPLOY_ROOT, not ROOT: point them back into the temp tree.
+    ORCH="$W/scripts/night-orchestra"; STATE="$ORCH/state"; LOGS="$ORCH/logs"; ROLES="$ORCH/roles"
+    run_agent test-guard "hello" 20 ) >/dev/null 2>&1
 }
 site_review_batch(){
   ( export HOME="$H"; export TASKLOOP_LIB="$TL/lib" ROOT="$T" ROLES="$T" LOGS="$T" STATE="$T"; log(){ :; }
@@ -103,4 +106,13 @@ KEY_GUARD_ROOTS="$T/cov" bash "$TL/tests/api-key-guard-coverage.test.sh" >/dev/n
 # h. one definition in the fleet (the apibase-orchestra worktree mirrors fleet scripts and follows by merge of ci-staging)
 n=$(grep -rn "api_key_assert_unset()" "$TL/lib" "$ROOT/scripts" --include='*.sh' --exclude='*.bak*' 2>/dev/null | wc -l)
 [ "$n" = 1 ] && ok "h. exactly one api_key_assert_unset() definition" || bad "h. $n definitions"
+
+# i. run_agent in the sandbox writes its agent log into the temp tree, never into the production LOGS of the unmodified library
+PLOGS=$( export HOME="$H"; . "$NIGHT/lib.sh" >/dev/null 2>&1; printf '%s' "$LOGS" )
+prod_count(){ find "$PLOGS" -maxdepth 1 -name 'test-guard-*.log' 2>/dev/null | wc -l; }
+before=$(prod_count); touch "$T/mark"; site_run_agent; after=$(prod_count)
+# -newer also catches an overwrite of a same-second file name, which leaves the count unchanged
+newer=$(find "$PLOGS" -maxdepth 1 -name 'test-guard-*.log' -newer "$T/mark" 2>/dev/null | wc -l)
+tmp=$(find "$T/orch/scripts/night-orchestra/logs" -name 'test-guard-*.log' | wc -l)
+[ -n "$PLOGS" ] && [ "$before" = "$after" ] && [ "$newer" = 0 ] && [ "$tmp" = 1 ] && ok "i. production LOGS untouched" || bad "i. production LOGS untouched (dir=$PLOGS before=$before after=$after newer=$newer temp=$tmp)"
 exit "$FAIL"
