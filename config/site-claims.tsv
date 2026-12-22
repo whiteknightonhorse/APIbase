@@ -66,7 +66,7 @@ static/dashboard.html	https://apibase.pro/dashboard	regex-equals	BUILD: <a [^>]*
 static/index.html	https://apibase.pro/	must-not-contain	is an IETF standard	-	APIBASE-028
 static/.well-known/agent-skills/x402-payment.md	https://apibase.pro/.well-known/agent-skills/x402-payment.md	must-not-contain	still charge $0.001/call	-	APIBASE-029
 static/connect.html	https://apibase.pro/connect	regex-equals	(\d+) requests per second	{{rate_limits.free.requests_per_second}}	APIBASE-030
-docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	regex-equals	Price range \| (\$[0-9.]+ – \$[0-9.]+) per call	${{price_range_usd.min}} – ${{price_range_usd.max}}	F-03
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	| Price range | {{price_range_usd.text}} |	-	F-03
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-not-contain	no PayAI	-	F-04
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	fallback	-	F-04
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-not-contain	| MPP Payment | `Authorization` |	-	F-21

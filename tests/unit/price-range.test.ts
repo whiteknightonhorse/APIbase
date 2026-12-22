@@ -66,4 +66,41 @@ describe('header bar and range checks (mutation)', () => {
     expect(bad.stdout).toContain('static/terms.html');
     expect(run(dir, 'check-range').status).toBe(1);
   });
+
+  it('render writes a new top price into the FAQ pages and docs/payments.md', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'range-'));
+    cpSync(join(ROOT, 'static'), join(dir, 'static'), { recursive: true });
+    mkdirSync(join(dir, 'docs'), { recursive: true });
+    cpSync(join(ROOT, 'docs/payments.md'), join(dir, 'docs/payments.md'));
+
+    let oldText = '';
+    let newText = '';
+    for (const rel of ['static/.well-known/mcp.json', 'static/.well-known/site-facts.json']) {
+      const json = JSON.parse(readFileSync(join(dir, rel), 'utf8'));
+      const range = json.price_range_usd;
+      oldText = range.text;
+      const max = range.max + 1;
+      newText = range.text.replace(`–$${formatUsd(range.max)}`, `–$${formatUsd(max)}`);
+      expect(newText).not.toBe(oldText);
+      json.price_range_usd = { ...range, max, text: newText };
+      writeFileSync(join(dir, rel), JSON.stringify(json, null, 2) + '\n');
+    }
+
+    expect(run(dir, 'render').status).toBe(0);
+
+    const count = (rel: string, needle: string) =>
+      readFileSync(join(dir, rel), 'utf8').split(needle).length - 1;
+    const expected: [string, number][] = [
+      ['static/faq.html', 2],
+      ['static/faq.md', 1],
+      ['docs/payments.md', 2],
+    ];
+    for (const [rel, n] of expected) {
+      expect([rel, count(rel, newText), count(rel, oldText)]).toEqual([rel, n, 0]);
+    }
+    expect(run(dir, 'check').status).toBe(0);
+    const ranges = run(dir, 'check-range').stdout;
+    expect(ranges).not.toContain('static/faq.html');
+    expect(ranges).not.toContain('static/faq.md');
+  });
 });

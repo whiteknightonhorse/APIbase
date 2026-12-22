@@ -28,6 +28,7 @@ FILES = [
     "static/.well-known/x402-payment.json",
     "static/.well-known/agent-skills/x402-payment.md",
     "static/.well-known/agent-skills/auto-register.md",
+    "static/faq.html", "static/faq.md",
 ]
 # T-0341: pages whose header sys-monitor bar is generated (SYSTEM ... sys-cursor), and the pages
 # where only the PRICE value of a hand-laid-out bar is generated.
