@@ -25,8 +25,10 @@ first would ever reach the operator (open_or_merge's own merge path only appends
 autopilot_common.py's open_or_merge_incident docstring). Two DISTINCT, human-visible warnings
 per key is the literal requirement, so this reuses the OTHER already-reviewed idempotent-alert
 pattern already living in this repo: provider-limit-alerts.py's `check_auto_recharge_spend()`
-— a GitHub issue whose TITLE is the dedup key (checked via `gh issue list` before `gh issue
-create`), the exact mechanism that already fires "Spend: {prov} ..." issues without spamming.
+— a GitHub issue whose TITLE is the dedup key (checked against the REST issue list, `gh api
+repos/<repo>/issues`, not the lagging search index, before `gh issue create`), the mechanism that
+already fires "Spend: {prov} ..." issues without spamming. Exit codes: 1 = at least one `gh issue
+create` failed; 2 = the dedup read failed and nothing was created.
 A 14-day and a 3-day warning for the same key get two different titles, so each is a
 genuinely new, distinctly-titled issue — no incidents-table change, no migration, no new kind.
 
@@ -48,6 +50,7 @@ from datetime import datetime, timezone
 
 ROOT = "/home/apibase/apibase"
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "autopilot"))
+import autopilot_common as ap  # noqa: E402
 import ops_issues  # noqa: E402
 REPO = ops_issues.OPS_ISSUES_REPO
 CONFIG_PATH_DEFAULT = os.path.normpath(
@@ -164,30 +167,71 @@ def collect_due_alerts(config, today, already_sent_titles):
 # logic above on purpose (same split provider-limit-alerts.py uses for
 # compute_risk_for_usage vs update_provider_status_risk).
 # ---------------------------------------------------------------------------
-def existing_alert_titles():
-    r = gh("issue", "list", "--repo", REPO, "--state", "open", "--label", ISSUE_LABEL,
-           "--limit", "200", "--json", "title")
+class DedupReadError(Exception):
+    """The open-alert list could not be read, so "which alerts exist" is unknown."""
+
+
+def parse_alert_titles(returncode, stdout, stderr=""):
+    """Pure: result of the REST issue-list call -> set of open alert titles, or DedupReadError.
+    Older gh prints one JSON list per page with --paginate, back to back."""
+    lines = (stderr or "").strip().splitlines()
+    if returncode != 0:
+        raise DedupReadError(lines[0] if lines else f"gh exit code {returncode}")
+    decoder = json.JSONDecoder()
+    text = (stdout or "").strip()
+    titles = set()
+    pos = 0
+    while True:
+        try:
+            page, pos = decoder.raw_decode(text, pos)
+        except ValueError:
+            raise DedupReadError("output is not a JSON list") from None
+        if not isinstance(page, list):
+            raise DedupReadError("output is not a JSON list")
+        for item in page:
+            if isinstance(item, dict) and "pull_request" in item:
+                continue
+            if not isinstance(item, dict) or not isinstance(item.get("title"), str):
+                raise DedupReadError("list entry without a string title")
+            titles.add(item["title"])
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        if pos >= len(text):
+            return titles
+
+
+def existing_alert_titles(gh_call=gh):
+    r = gh_call("api", "--paginate",
+                f"repos/{REPO}/issues?state=open&labels={ISSUE_LABEL}&per_page=100")
+    return parse_alert_titles(r.returncode, r.stdout, r.stderr)
+
+
+def main(gh_call=gh, notify=ap.notice, config=None, today=None):
+    config = load_config(CONFIG_PATH_DEFAULT) if config is None else config
+    today = today or datetime.now(timezone.utc).date()
     try:
-        return {i["title"] for i in json.loads(r.stdout or "[]")}
-    except (json.JSONDecodeError, TypeError, KeyError):
-        return set()
-
-
-def main():
-    config = load_config(CONFIG_PATH_DEFAULT)
-    today = datetime.now(timezone.utc).date()
-    already = existing_alert_titles()
+        already = existing_alert_titles(gh_call)
+    except DedupReadError as e:
+        line = f"key-expiry-alerts: dedup read failed ({e}) - nothing created"
+        print(line, file=sys.stderr)
+        notify(line)
+        return 2
     due = collect_due_alerts(config, today, already)
     if not due:
         print(f"key-expiry-alerts: no thresholds crossed this run (today={today})")
         return 0
+    failed = 0
     for alert in due:
-        r = gh("issue", "create", "--repo", REPO, "--title", alert["title"], "--body", alert["body"],
-               "--label", ISSUE_LABEL)
+        r = gh_call("issue", "create", "--repo", REPO, "--title", alert["title"], "--body", alert["body"],
+                    "--label", ISSUE_LABEL)
         ok = r.returncode == 0
         print(f"{'created' if ok else 'FAILED'}: {alert['title']}")
         if not ok:
+            failed += 1
             print(r.stderr, file=sys.stderr)
+    if failed:
+        notify(f"key-expiry-alerts: {failed} of {len(due)} issue create(s) failed - see logs/key-expiry-alerts-cron.log")
+        return 1
     return 0
 
 
@@ -266,8 +310,67 @@ def selftest():
     print(f"world 6 (real provider-limits.json, today=2026-09-14 -> sam raises nothing; "
           f"{len(real_due)} total across all providers, all from 'unknown' dates never firing): OK")
 
+    selftest_io()
+
     print("key-expiry-alerts --selftest: ALL WORLDS OK")
     return 0
+
+
+def selftest_io():
+    """I/O behaviour with an injected gh callable and notifier: no network, no real issue."""
+    from datetime import date
+
+    listing = json.dumps([{"title": "A"}, {"title": "PR", "pull_request": {}}])
+    got = parse_alert_titles(0, listing)
+    assert got == {"A"}, f"list_skips_pull_request: got {got}"
+    print("list_skips_pull_request: OK")
+
+    got = parse_alert_titles(0, listing + json.dumps([{"title": "B"}]))
+    assert got == {"A", "B"}, f"list_concatenated_pages: got {got}"
+    print("list_concatenated_pages: OK")
+
+    for name, rc, out in (("read_rc1_is_error", 1, ""), ("read_object_is_error", 0, "{}"),
+                          ("read_empty_stdout_is_error", 0, ""),
+                          ("read_missing_title_is_error", 0, '[{"number": 1}]')):
+        try:
+            got = parse_alert_titles(rc, out, "HTTP 401\nmore")
+        except DedupReadError:
+            print(f"{name}: OK")
+        else:
+            raise AssertionError(f"{name}: expected DedupReadError, got {got!r}")
+
+    got = parse_alert_titles(0, "[]")
+    assert got == set(), f"read_empty_list_is_valid: got {got}"
+    print("read_empty_list_is_valid: OK")
+
+    cfg = {"sam": {"key_expiry": {"PROVIDER_KEY_SAM": {"date": "2026-08-01"}}}}
+
+    def run(list_rc, create_rcs):
+        creates, notices = [], []
+
+        def fake_gh(*args):
+            if args[0] == "api":
+                return subprocess.CompletedProcess(args, list_rc, "" if list_rc else "[]", "boom\nmore")
+            creates.append(args)
+            return subprocess.CompletedProcess(args, create_rcs[len(creates) - 1], "", "create boom")
+
+        code = main(gh_call=fake_gh, notify=notices.append, config=cfg, today=date(2026, 9, 14))
+        return code, len(creates), notices
+
+    code, creates, notices = run(0, [1, 0])
+    assert (code, creates, len(notices)) == (1, 2, 1), \
+        f"create_failure_returns_1: code={code} creates={creates} notices={notices}"
+    print("create_failure_returns_1: OK")
+
+    code, creates, notices = run(1, [0, 0])
+    assert (code, creates, len(notices)) == (2, 0, 1), \
+        f"read_failure_returns_2_no_create: code={code} creates={creates} notices={notices}"
+    print("read_failure_returns_2_no_create: OK")
+
+    code, creates, notices = run(0, [0, 0])
+    assert (code, creates, notices) == (0, 2, []), \
+        f"all_created_returns_0: code={code} creates={creates} notices={notices}"
+    print("all_created_returns_0: OK")
 
 
 if __name__ == "__main__":
