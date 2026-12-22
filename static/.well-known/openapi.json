@@ -19951,327 +19951,6 @@
         ]
       }
     },
-    "/api/v1/tools/loc.search/call": {
-      "post": {
-        "operationId": "loc_search",
-        "summary": "Search Library of Congress",
-        "description": "Search 415K+ digitized historical items at LOC (photos, manuscripts, maps, newspapers, films, rare books). Filter by online format (image/audio/video/text/web archive) or collection slug. Public domain by US statute (17 USC §105)",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.002000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "2000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "loc.search"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "description": "Free-text search across LOC's 415K+ digitized items (e.g. \"civil war\", \"suffrage\", \"lincoln\").",
-                    "minLength": 1
-                  },
-                  "format": {
-                    "type": "string",
-                    "enum": [
-                      "image",
-                      "audio",
-                      "film, video",
-                      "online text",
-                      "web archive"
-                    ],
-                    "description": "Optional filter by online format — image, audio, film/video, online text, or web archive."
-                  },
-                  "collection": {
-                    "type": "string",
-                    "description": "Optional collection slug to scope the search (e.g. \"rosa-parks-papers\")."
-                  },
-                  "page": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "description": "Page number for pagination (1-based)."
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 50,
-                    "description": "Results per page (default 20, max 50)."
-                  }
-                },
-                "required": [
-                  "query"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/loc.item/call": {
-      "post": {
-        "operationId": "loc_item",
-        "summary": "Get LOC Item Detail",
-        "description": "Get full metadata + asset URLs (image, audio, PDF) for a Library of Congress item by its ID or full LOC URL. Includes rights, contributors, subjects, and digitized resource list. LOC public domain",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "loc.item"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "item_id": {
-                    "type": "string",
-                    "description": "Library of Congress item ID or full LOC URL (e.g. \"item/2003675333\" or \"https://www.loc.gov/item/2003675333/\"). Returns metadata + asset URLs.",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "item_id"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/loc.collections/call": {
-      "post": {
-        "operationId": "loc_collections",
-        "summary": "List LOC Collections",
-        "description": "Browse Library of Congress digital collections — Civil War Photographs, Geography & Map Division, Rosa Parks Papers, etc. Returns collection slugs needed for filtered search. LOC public domain",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "loc.collections"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 50,
-                    "description": "Max collections to return (default 20, max 50)."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
     "/api/v1/tools/ukpolice.crimes_near/call": {
       "post": {
         "operationId": "ukpolice_crimes_near",
@@ -63595,6 +63274,602 @@
         ]
       }
     },
+    "/api/v1/tools/overpass.amenities/call": {
+      "post": {
+        "operationId": "overpass_amenities",
+        "summary": "Find OSM Amenities in Bounding Box",
+        "description": "Search OpenStreetMap (OSM) for amenities of a specific type within a geographic bounding box. Returns name, coordinates, address, phone, website, and opening hours for each result. Covers restaurants, cafes, bars, banks, ATMs, pharmacies, hospitals, schools, universities, fuel stations, parking lots, hotels, supermarkets, post offices, police stations, cinemas, museums, and more. Data sourced from the global OpenStreetMap database via Overpass API — no authentication required. Ideal for finding local services near a point of interest.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overpass.amenities"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amenity_type": {
+                    "type": "string",
+                    "enum": [
+                      "restaurant",
+                      "cafe",
+                      "bar",
+                      "pub",
+                      "fast_food",
+                      "bank",
+                      "atm",
+                      "pharmacy",
+                      "hospital",
+                      "clinic",
+                      "doctors",
+                      "dentist",
+                      "school",
+                      "university",
+                      "library",
+                      "fuel",
+                      "parking",
+                      "hotel",
+                      "supermarket",
+                      "marketplace",
+                      "post_office",
+                      "police",
+                      "fire_station",
+                      "cinema",
+                      "theatre",
+                      "museum",
+                      "place_of_worship",
+                      "toilets",
+                      "charging_station"
+                    ],
+                    "description": "OSM amenity type to search for (e.g. \"restaurant\", \"cafe\", \"atm\", \"hospital\", \"pharmacy\", \"school\")."
+                  },
+                  "lat_min": {
+                    "type": "number",
+                    "description": "Southern boundary latitude of the search bounding box (e.g. 51.50).",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon_min": {
+                    "type": "number",
+                    "description": "Western boundary longitude of the search bounding box (e.g. -0.13).",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "lat_max": {
+                    "type": "number",
+                    "description": "Northern boundary latitude of the search bounding box (e.g. 51.52).",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon_max": {
+                    "type": "number",
+                    "description": "Eastern boundary longitude of the search bounding box (e.g. -0.10).",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Maximum number of results to return (1–50, default 20)."
+                  }
+                },
+                "required": [
+                  "amenity_type",
+                  "lat_min",
+                  "lon_min",
+                  "lat_max",
+                  "lon_max"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/overpass.pois_nearby/call": {
+      "post": {
+        "operationId": "overpass_pois_nearby",
+        "summary": "Find POIs Near a Coordinate",
+        "description": "Find OpenStreetMap points of interest within a configurable radius (up to 5 km) around a latitude/longitude coordinate. Optionally filter by amenity type (e.g. \"cafe\", \"atm\", \"pharmacy\"). Without a filter, returns all amenities, tourism features, and shops in the area. Results include name, coordinates, address details, phone, website, and opening hours. Useful for answering \"what is near me?\" or \"what restaurants are within 500 m of this hotel?\". Data sourced from Overpass API (OpenStreetMap).",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overpass.pois_nearby"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "description": "Center point latitude (e.g. 48.8566 for Paris).",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "description": "Center point longitude (e.g. 2.3522 for Paris).",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "radius_m": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 5000,
+                    "description": "Search radius in meters from the center point (50–5000, default 500)."
+                  },
+                  "amenity_type": {
+                    "type": "string",
+                    "enum": [
+                      "restaurant",
+                      "cafe",
+                      "bar",
+                      "pub",
+                      "fast_food",
+                      "bank",
+                      "atm",
+                      "pharmacy",
+                      "hospital",
+                      "clinic",
+                      "doctors",
+                      "dentist",
+                      "school",
+                      "university",
+                      "library",
+                      "fuel",
+                      "parking",
+                      "hotel",
+                      "supermarket",
+                      "marketplace",
+                      "post_office",
+                      "police",
+                      "fire_station",
+                      "cinema",
+                      "theatre",
+                      "museum",
+                      "place_of_worship",
+                      "toilets",
+                      "charging_station"
+                    ],
+                    "description": "Optional amenity type filter. Omit to search all OSM amenities, tourism, and shops within the radius."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Maximum number of results to return (1–50, default 20)."
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lon"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/overpass.named_place/call": {
+      "post": {
+        "operationId": "overpass_named_place",
+        "summary": "Search Named Places and Landmarks",
+        "description": "Search OpenStreetMap for named geographic features — streets, parks, landmarks, rivers, mountains, districts, or any named OSM element — by partial name (case-insensitive). Optionally constrain results to a bounding box. Filter by element type: node (point features like fountains, statues), way (roads, paths, area outlines), relation (complex features like national parks, city boundaries), or all. Returns name, coordinates or centroid, place type, and all OSM tags. Useful for locating specific landmarks or verifying a place exists in a region.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overpass.named_place"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Name or partial name to search for (case-insensitive regex). E.g. \"Central Park\", \"Baker Street\", \"Eiffel\".",
+                    "minLength": 2,
+                    "maxLength": 200
+                  },
+                  "feature_type": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "node",
+                      "way",
+                      "relation"
+                    ],
+                    "description": "OSM element type to search: \"node\" (points), \"way\" (roads/areas), \"relation\" (complex features), \"all\" (default)."
+                  },
+                  "lat_min": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "description": "Optional southern boundary latitude to constrain the search area."
+                  },
+                  "lon_min": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "Optional western boundary longitude to constrain the search area."
+                  },
+                  "lat_max": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "description": "Optional northern boundary latitude to constrain the search area."
+                  },
+                  "lon_max": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "Optional eastern boundary longitude to constrain the search area."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "description": "Maximum number of results to return (1–30, default 10)."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/overpass.public_transport/call": {
+      "post": {
+        "operationId": "overpass_public_transport",
+        "summary": "Find Public Transport Stops",
+        "description": "Find public transport infrastructure within a geographic bounding box. Supports bus stops, railway stations, subway/metro stations, tram stops, and ferry terminals. Returns stop name, transport type, coordinates, network/operator name, route reference, and wheelchair accessibility. Filter by transport type or fetch all transit infrastructure in the area. Data sourced from OpenStreetMap via Overpass API — especially comprehensive for European cities. Useful for trip planning, accessibility analysis, and finding the nearest metro or train station.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overpass.public_transport"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lat_min": {
+                    "type": "number",
+                    "description": "Southern boundary latitude of the search bounding box.",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon_min": {
+                    "type": "number",
+                    "description": "Western boundary longitude of the search bounding box.",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "lat_max": {
+                    "type": "number",
+                    "description": "Northern boundary latitude of the search bounding box.",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon_max": {
+                    "type": "number",
+                    "description": "Eastern boundary longitude of the search bounding box.",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "transport_type": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "bus",
+                      "train",
+                      "subway",
+                      "tram",
+                      "ferry"
+                    ],
+                    "description": "Type of public transport to find: \"bus\" (bus stops), \"train\" (railway stations), \"subway\" (metro stations), \"tram\" (tram stops), \"ferry\" (ferry terminals), \"all\" (all types, default)."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Maximum number of results to return (1–50, default 20)."
+                  }
+                },
+                "required": [
+                  "lat_min",
+                  "lon_min",
+                  "lat_max",
+                  "lon_max"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
     "/api/v1/tools/zenodo.search/call": {
       "post": {
         "operationId": "zenodo_search",
@@ -93814,6 +94089,544 @@
                   }
                 },
                 "description": "Query the Mexico INPC (Índice Nacional de Precios al Consumidor) consumer price index. Omit dates for the latest monthly reading; supply both for a historical range."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/bea.gdp/call": {
+      "post": {
+        "operationId": "bea_gdp",
+        "summary": "BEA — US Real GDP Growth",
+        "description": "Retrieve US Real GDP growth rates from BEA NIPA Table T10101 (Fisher Quantity Index, percent change at annual rate). Returns quarterly or annual percent-change series for total GDP, personal consumption expenditures, gross private investment, exports, imports, and government spending. Official US national accounts data from the Bureau of Economic Analysis. Use for macro analysis, economic forecasting, and recession detection.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bea.gdp"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "Q",
+                      "M",
+                      "A,Q",
+                      "A,Q,M"
+                    ],
+                    "description": "Data frequency: A=Annual, Q=Quarterly, M=Monthly. Multiple values comma-separated (e.g. \"A,Q\"). Defaults to A."
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "Year(s) to retrieve. Single year (e.g. \"2023\"), comma-separated list (\"2021,2022,2023\"), \"LAST5\" for latest 5 years, \"LAST10\" for latest 10, or \"X\"/\"ALL\" for all years. Defaults to LAST5."
+                  }
+                },
+                "description": "Retrieve US Real GDP growth rates from BEA NIPA Table T10101. Returns percent-change series for GDP, personal consumption, investment, exports, imports, and government spending."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/bea.personal_income/call": {
+      "post": {
+        "operationId": "bea_personal_income",
+        "summary": "BEA — US Personal Income & Outlays",
+        "description": "Retrieve US Personal Income and Outlays from BEA NIPA Table T20100 (millions of dollars). Covers total personal income, compensation of employees, proprietors income, rental income, personal interest income, dividends, personal taxes, disposable personal income, and personal savings. Annual or quarterly frequency, covering all years since 1929. Essential for consumer spending analysis and household financial health tracking.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bea.personal_income"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "Q",
+                      "M",
+                      "A,Q",
+                      "A,Q,M"
+                    ],
+                    "description": "Data frequency: A=Annual, Q=Quarterly, M=Monthly. Multiple values comma-separated (e.g. \"A,Q\"). Defaults to A."
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "Year(s) to retrieve. Single year (e.g. \"2023\"), comma-separated list (\"2021,2022,2023\"), \"LAST5\" for latest 5 years, \"LAST10\" for latest 10, or \"X\"/\"ALL\" for all years. Defaults to LAST5."
+                  }
+                },
+                "description": "Retrieve US Personal Income and Outlays from BEA NIPA Table T20100. Includes compensation, proprietors income, dividends, interest, personal taxes, and disposable personal income (millions of dollars)."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/bea.trade_balance/call": {
+      "post": {
+        "operationId": "bea_trade_balance",
+        "summary": "BEA — US International Trade Balance",
+        "description": "Retrieve US international trade balance data from the BEA International Transactions Accounts (ITA) dataset. Covers balance on goods and services, current account balance, goods imports/exports, services imports/exports, and 800+ additional ITA indicators. Filter by country (China, Canada, Mexico, EU, etc.) or use AllCountries for world totals. Values in millions of USD. Annual or quarterly frequency. Official BEA government data.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bea.trade_balance"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "indicator": {
+                    "type": "string",
+                    "description": "BEA ITA indicator code. Common values: \"BalGdsServ\" (balance on goods and services, default), \"BalGds\" (goods only), \"BalServ\" (services only), \"BalCurrAcct\" (current account balance), \"ExpGds\" (goods exports), \"ImpGds\" (goods imports). See BEA ITA documentation for all 889 available indicators."
+                  },
+                  "area_or_country": {
+                    "type": "string",
+                    "description": "Country or area filter. \"AllCountries\" (default) for world totals, or a specific country name such as \"China\", \"Canada\", \"Mexico\", \"Germany\", \"Japan\". Use \"AreaAll\" for regional groupings."
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "Q"
+                    ],
+                    "description": "Data frequency: A=Annual (default), Q=Quarterly."
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "Year(s) to retrieve. Single year (e.g. \"2023\"), comma-separated list (\"2021,2022,2023\"), \"LAST5\" for latest 5 years, \"LAST10\" for latest 10, or \"X\"/\"ALL\" for all years. Defaults to LAST5."
+                  }
+                },
+                "description": "Retrieve US international trade balance data from the BEA International Transactions Accounts (ITA) dataset. Covers balance on goods, services, current account, and 800+ individual ITA indicators by country or region (millions of dollars, annual/quarterly)."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/bea.state_gdp/call": {
+      "post": {
+        "operationId": "bea_state_gdp",
+        "summary": "BEA — US State GDP by Industry",
+        "description": "Retrieve real GDP by US state from the BEA Regional Economic Accounts (CAGDP2 table). Returns GDP in thousands of dollars for all 50 states + DC + US total by year and industry component (agriculture, mining, manufacturing, finance, real estate, government, etc.). Use for state-level economic analysis, regional comparisons, and industry cluster research. GeoFips parameter supports individual state FIPS codes, all states, MSAs, or counties.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bea.state_gdp"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "geo_fips": {
+                    "type": "string",
+                    "description": "Geographic FIPS code(s) to retrieve. \"STATE\" (default) returns all 50 US states + DC, \"COUNTY\" for all counties, \"MSA\" for metro areas, or a specific 5-digit FIPS code (e.g. \"06000\" for California, \"36000\" for New York). Comma-separate multiple codes (e.g. \"06000,36000,48000\")."
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "Year(s) to retrieve. Single year (e.g. \"2023\"), comma-separated list (\"2021,2022,2023\"), \"LAST5\" for latest 5 years, \"LAST10\" for latest 10, or \"X\"/\"ALL\" for all years. Defaults to LAST5."
+                  },
+                  "line_code": {
+                    "type": "integer",
+                    "description": "CAGDP2 line code for the GDP component. 1=All industry total (default), 2=Private industries, 3=Agriculture/forestry/fishing, 6=Mining, 10=Utilities, 11=Construction, 34=Manufacturing, 50=Wholesale trade, 55=Retail trade, 60=Transportation, 75=Information, 82=Finance/insurance, 100=Real estate, 300=Government."
+                  }
+                },
+                "description": "Retrieve real GDP by US state from BEA Regional CAGDP2 table. Returns GDP in thousands of dollars by state, year, and industry component. Data covers all 50 states plus DC and US total, sourced from BEA Regional Economic Accounts."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/bea.industry_gdp/call": {
+      "post": {
+        "operationId": "bea_industry_gdp",
+        "summary": "BEA — GDP Value Added by Industry",
+        "description": "Retrieve value added by NAICS industry sector from the BEA GDP by Industry dataset (Table 1, billions of dollars). Shows how much each industry contributes to total US GDP. Covers all major NAICS sectors: agriculture, mining, utilities, construction, manufacturing, wholesale/retail, information, finance, real estate, healthcare, and government. Annual or quarterly frequency. Use for industry-level economic analysis and sector benchmarking.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bea.industry_gdp"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "industry": {
+                    "type": "string",
+                    "description": "Industry NAICS code(s) to retrieve. \"ALL\" (default) returns all industries. Common codes: \"11\"=Agriculture, \"21\"=Mining, \"22\"=Utilities, \"23\"=Construction, \"31-33\"=Manufacturing, \"42\"=Wholesale, \"44-45\"=Retail, \"51\"=Information, \"52\"=Finance, \"53\"=Real estate, \"54\"=Professional services, \"62\"=Health care, \"92\"=Government. Comma-separate multiple codes (e.g. \"11,21,22\")."
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "Q"
+                    ],
+                    "description": "Data frequency: A=Annual (default), Q=Quarterly."
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "Year(s) to retrieve. Single year (e.g. \"2023\"), comma-separated list (\"2021,2022,2023\"), \"LAST5\" for latest 5 years, \"LAST10\" for latest 10, or \"X\"/\"ALL\" for all years. Defaults to LAST5."
+                  }
+                },
+                "description": "Retrieve value added by industry (GDP contribution) from BEA GDP by Industry table. Returns value added in billions of dollars for each NAICS industry sector, showing how much each industry contributes to total US GDP. Annual or quarterly frequency."
               }
             }
           }

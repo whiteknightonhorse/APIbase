@@ -102,6 +102,11 @@
     "bdl.games": "healthy",
     "bdl.players": "healthy",
     "bdl.teams": "healthy",
+    "bea.gdp": "healthy",
+    "bea.industry_gdp": "healthy",
+    "bea.personal_income": "healthy",
+    "bea.state_gdp": "healthy",
+    "bea.trade_balance": "healthy",
     "bible.books": "healthy",
     "bible.commentaries": "healthy",
     "bible.passage": "healthy",
@@ -571,9 +576,6 @@
     "lmpr.dairy_product_prices": "healthy",
     "lmpr.hog_slaughter_prices": "healthy",
     "lmpr.lamb_carcass_cutout": "healthy",
-    "loc.collections": "healthy",
-    "loc.item": "healthy",
-    "loc.search": "healthy",
     "macrostrat.columns_search": "healthy",
     "macrostrat.fossils_search": "healthy",
     "macrostrat.geologic_map_units": "healthy",
@@ -745,6 +747,10 @@
     "osv.batch_query": "healthy",
     "osv.get": "healthy",
     "osv.query": "healthy",
+    "overpass.amenities": "healthy",
+    "overpass.named_place": "healthy",
+    "overpass.pois_nearby": "healthy",
+    "overpass.public_transport": "healthy",
     "p2pquake.quake_history": "healthy",
     "p2pquake.recent_quakes": "healthy",
     "p2pquake.tsunami_warnings": "healthy",
@@ -1186,7 +1192,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 391,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1220,7 +1226,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1325,
+      "count": 1331,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1234,6 +1240,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1348,
+  "tools_count": 1354,
   "version": "2.3.0"
 }
