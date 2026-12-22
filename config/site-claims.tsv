@@ -199,3 +199,6 @@ static/llms.txt	https://apibase.pro/llms.txt	must-contain	UNKNOWN_TOOL_ID with a
 static/llms.txt	https://apibase.pro/llms.txt	must-not-contain	healthy tools	-	T-1078
 static/catalog.html	https://apibase.pro/catalog	must-not-contain	healthy tools	-	T-1078
 static/pricing.html	https://apibase.pro/pricing	must-not-contain	AIpush reports	-	T-1097
+static/llms.txt	https://apibase.pro/llms.txt	must-contain	compare before you sign	-	T-1079
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	payment is being confirmed	-	T-1079
+README.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/README.md	must-contain	policy/test-wallets.json	-	T-1079

@@ -68,6 +68,7 @@ news, podcasts, search, social, space, travel, weather, world
 - Token: USDC on Base mainnet (x402) or Tempo (MPP)
 - Prices: $0.0005–$29.99 per call (p90 $0.003)
 - Details: https://apibase.pro/.well-known/x402-payment.json
+- Recipient check: the x402 offer of every tool-call 402 asks for payment to the payTo and network published at https://apibase.pro/.well-known/x402-payment.json; compare before you sign (a shop order pays the shop's wallet named in its quote)
 - Receipts: https://apibase.pro/r/<receipt_id>.json, a public immutable receipt for each on-chain billed call
 - Receipt → result for 24 h (retrieve_url, signed by the paying wallet), free
 - Payment identifier / idempotency: https://apibase.pro/integrator/agent-guide, persist the intent before you send; re-send the same id, never re-sign
