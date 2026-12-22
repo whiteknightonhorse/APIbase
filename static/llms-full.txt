@@ -35,7 +35,7 @@ Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTT
   intent/category/max_price_usd — free ($0), ranked by relevance then quality then price,
   returns pricing/payment rails/availability/quality per match (ZZ-03-05)
 - Discover tools (REST, no auth): GET https://apibase.pro/api/v1/discover?intent=&category=&max_price_usd=&limit=
-- Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 (1370 healthy tools; degraded ones are listed with status; JSON schemas)
+- Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 (1370 tools listed, healthy or degraded, each row carries its status; JSON schemas)
 - Default tool list: GET https://apibase.pro/api/v1/tools or GET https://apibase.pro/api/tools with no parameter answers the compact page: 100 rows of id, name, category, price_usd, summary, with total, truncated and the cursor; parameters: view=compact|full, limit, cursor, category; view=full returns the full items (limit up to 2000)
 - OpenAPI spec: GET https://apibase.pro/.well-known/openapi.json
 

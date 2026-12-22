@@ -1254,7 +1254,7 @@
       "min_usd": 0.01
     }
   },
-  "tiers_counted_over": "healthy tools = rows of scripts/discovery-snapshot.tsv",
+  "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
   "tools_count": 1370,
   "version": "2.3.0"
 }

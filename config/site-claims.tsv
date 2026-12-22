@@ -44,7 +44,7 @@ static/ai.txt	https://apibase.pro/ai.txt	must-contain	apibase.discover	-	APIBASE
 static/.well-known/ai-capabilities.json	https://apibase.pro/.well-known/ai-capabilities.json	must-contain	apibase.discover	-	APIBASE-012
 static/.well-known/mcp.json	https://apibase.pro/.well-known/mcp.json	must-contain	apibase.discover	-	APIBASE-012
 static/.well-known/mcp/server-card.json	https://apibase.pro/.well-known/mcp/server-card.json	must-contain	{{mcp_prompts}}	-	APIBASE-013
-static/llms.txt	https://apibase.pro/llms.txt	regex-equals	\((\d+) healthy tools	{{tools_count}}	APIBASE-014
+static/llms.txt	https://apibase.pro/llms.txt	regex-equals	\((\d+) tools listed, healthy or degraded	{{tools_count}}	APIBASE-014
 static/catalog.html	https://apibase.pro/catalog	must-not-contain	and the MCP <code>tools/list</code> served	-	APIBASE-014
 static/pricing.html	https://apibase.pro/pricing	regex-equals	Standard</strong>[^\n]*?\((\d+) of the tools	{{tiers.standard.count}}	APIBASE-015
 static/pricing.html	https://apibase.pro/pricing	regex-equals	Premium</strong>[^\n]*?\((\d+) of the tools	{{tiers.premium.count}}	APIBASE-015
@@ -196,3 +196,5 @@ static/partners.html	https://apibase.pro/partners	must-contain	A seller with man
 static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	A stop removes nothing from the store	-	T-1042
 src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	Up to 3 submissions per contact email	-	ONBOARD-1207
 static/llms.txt	https://apibase.pro/llms.txt	must-contain	UNKNOWN_TOOL_ID with a next_step; REST answers 404 not_found	-	T-1059
+static/llms.txt	https://apibase.pro/llms.txt	must-not-contain	healthy tools	-	T-1078
+static/catalog.html	https://apibase.pro/catalog	must-not-contain	healthy tools	-	T-1078

@@ -323,7 +323,8 @@ async function build(): Promise<string> {
         min_usd: lo(tiers.standard),
       },
     },
-    tiers_counted_over: 'healthy tools = rows of scripts/discovery-snapshot.tsv',
+    tiers_counted_over:
+      'listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv',
     tools_count: mcp.tools_count,
     version: pkg.version,
   };
