@@ -249,7 +249,12 @@
     "docs_url": "internal",
     "limit_proof": "Internal service-to-service on same server, no rate limits",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "retired": {
+      "since": "2026-12-22",
+      "task": "T-1097",
+      "reason": "operator decision 2026-12-22: the nine AIpush tools are withdrawn, mip-worker is stopped and disabled; retire"
+    }
   },
   "diffbot": {
     "display_name": "Diffbot AI Extraction",

@@ -80,7 +80,7 @@ def token_values():
     t, rl = d["tiers"], d["rate_limits"]
     tiers = (
         "<strong>Micro</strong> (%d of the tools, under $0.01). <strong>Standard</strong> (%d of the tools, $0.01\u2013$0.99). "
-        "<strong>Premium</strong> (%d of the tools, $1 and above: domain registration and two AIpush reports)."
+        "<strong>Premium</strong> (%d of the tools, $1 and above)."
         % (t["micro"]["count"], t["standard"]["count"], t["premium"]["count"])
     )
     limits = "; ".join(
@@ -121,7 +121,7 @@ TOKEN_RE = re.compile(
 # .html files keep the <!--token--> markers (a browser hides them). render replaces the group; check
 # fails when a row matches zero or more than once (the anchor was edited away).
 MD_ANCHORS = [
-    ("static/pricing.md", "tiers", r"(?m)^(Micro \(\d+ of the tools, under .*?AIpush reports\)\.)$"),
+    ("static/pricing.md", "tiers", r"(?m)^(Micro \(\d+ of the tools, under .*?\$1 and above\)\.)$"),
     ("static/pricing.md", "cache-ttl", r"cached per its own TTL \((.+?)\)"),
     ("static/pricing.md", "rate-limits", r"(?m)^Rate limits: (free: .*?)\.$"),
     ("static/llms.txt", "tiers:premium", r"tier=premium +# (.+)$"),
