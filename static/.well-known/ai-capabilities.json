@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-22T00:00:00Z",
-  "tools_count": 1358,
-  "providers_count": 393,
+  "tools_count": 1349,
+  "providers_count": 392,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1358 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1349 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -140,12 +140,6 @@
       "examples": "Call apibase.discover with category=\"news\" for the current tool list and descriptions."
     },
     {
-      "name": "marketing",
-      "tools": 13,
-      "providers": "Aipush, Diffbot",
-      "examples": "Call apibase.discover with category=\"marketing\" for the current tool list and descriptions."
-    },
-    {
       "name": "search",
       "tools": 13,
       "providers": "Duckduckgo, Exa, Serper, Spider, Tavily",
@@ -162,6 +156,12 @@
       "tools": 7,
       "providers": "17track, Dhl, Shipengine",
       "examples": "Call apibase.discover with category=\"logistics\" for the current tool list and descriptions."
+    },
+    {
+      "name": "marketing",
+      "tools": 4,
+      "providers": "Diffbot",
+      "examples": "Call apibase.discover with category=\"marketing\" for the current tool list and descriptions."
     },
     {
       "name": "podcasts",

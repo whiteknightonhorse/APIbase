@@ -16,7 +16,7 @@ x402 (USDC on Base) and MPP (USDC.e on Tempo). Use one per request. How they dif
 
 ## What does a call cost?
 
-Every tool has a fixed published price: $0.0005–$29.99 per call (p90 $0.003). There is no plan, no included quota and no overage fee. Free tools cost $0. Tiers and per-tool prices: [/pricing](/pricing).
+Every tool has a fixed published price: $0.0005–$23.00 per call (p90 $0.003). There is no plan, no included quota and no overage fee. Free tools cost $0. Tiers and per-tool prices: [/pricing](/pricing).
 
 ## How do I know what I was charged?
 

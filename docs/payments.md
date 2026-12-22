@@ -11,7 +11,7 @@ Q3) so integration detail lives with the rest of the docs, not in the ten-second
 | Protocol | **x402** (HTTP 402 Payment Required) |
 | Token | USDC on Base |
 | Wallet | `0x50EbDa9dA5dC19c302Ca059d7B9E06e264936480` |
-| Price range | $0.0005–$29.99 per call (p90 $0.003) |
+| Price range | $0.0005–$23.00 per call (p90 $0.003) |
 | SDK | `@x402/core`, `@x402/evm`, `@x402/extensions` 2.32 (spec v2, V1 payloads accepted) |
 | Settlement | **Self-hosted on-chain facilitator** is the primary path; PayAI fallback: see the paragraph below. See [`x402-facilitator.md`](x402-facilitator.md). |
 
@@ -79,7 +79,7 @@ MPP exists only on `POST /api/v1/tools/{tool_id}/call` and `POST /api/v1/shop/qu
 | SDK | `mppx` (npm) |
 | Agent setup | [wallet.tempo.xyz](https://wallet.tempo.xyz) |
 | Discovery | [mpp.dev/services](https://mpp.dev/services) |
-| Price range | $0.0005–$29.99 per call (p90 $0.003) |
+| Price range | $0.0005–$23.00 per call (p90 $0.003) |
 
 No subscriptions, no minimums. Paid tools are set at or above the provider's cost where the cost is known; tools whose provider is free carry no upstream cost (see [pricing](https://apibase.pro/pricing)). On x402 a failed provider call is not settled; on MPP the payment is already settled when the call runs, so a failure leaves a refund owed to you, paid out automatically in the weekly batch (see [Refunds owed by APIbase](#refunds-owed-by-apibase) and [pricing](https://apibase.pro/pricing#refunds)).
 

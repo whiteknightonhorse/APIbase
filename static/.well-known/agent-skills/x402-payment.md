@@ -67,14 +67,14 @@ timeout. Without it only the payment nonce protects you. The ledger is append-on
 
 ## Prices
 
-Per-call cost ranges from **$0.0005 to $29.99** depending on upstream cost.
+Per-call cost ranges from **$0.0005 to $23** depending on upstream cost.
 Exact price per tool: `x-payment-info` in the OpenAPI spec
 (<https://apibase.pro/.well-known/openapi.json>).
 
 ## Free tier
 
 Tools that wrap free upstream APIs (government data, CC0 datasets) are priced
-from $0.0005 per call; 11 platform tools are free ($0). Paid tools are paid per call with x402 or MPP;
+from $0.0005 per call; 10 platform tools are free ($0). Paid tools are paid per call with x402 or MPP;
 there is no self-service top-up and no free-trial credit (see <https://apibase.pro/pricing>).
 
 ## SDK hints

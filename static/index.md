@@ -1,16 +1,16 @@
 # APIbase.pro
 
-> The API Hub for AI Agents: 1358 tools from 393 providers via one MCP endpoint.
+> The API Hub for AI Agents: 1349 tools from 392 providers via one MCP endpoint.
 
 ## What this is
 
-APIbase aggregates 1358 tools from 393 providers into a single
+APIbase aggregates 1349 tools from 392 providers into a single
 Model Context Protocol (MCP) endpoint. Any AI agent can discover, call, and pay
 for tools through one entry point, with no provider-by-provider signup, no API-key
 juggling, no per-provider billing.
 
 - **MCP endpoint:** `POST https://apibase.pro/mcp` (Streamable HTTP)
-- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1358 tools with JSON schemas)
+- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1349 tools with JSON schemas)
 - **OpenAPI 3.1 spec:** `GET https://apibase.pro/.well-known/openapi.json`
 - **Health:** `GET https://apibase.pro/health/ready`
 
@@ -18,7 +18,7 @@ juggling, no per-provider billing.
 
 Sell to AI agents. One link on your site, and a buyer's agent places and pays the order by itself. USDC settles to your wallet. 0% fee during the pilot.
 
-Merchants connected so far: 14. Listed in the public shop index (/shops): 1.
+Merchants connected so far: 15. Listed in the public shop index (/shops): 1.
 
 - Connect AI payment: <https://apibase.pro/integrator>
 - Demo shop: <https://apibase.pro/m/apibase-demo>
@@ -51,7 +51,7 @@ their wallet.
 | x402 | HTTP 402 (x402 Foundation) | USDC | Base mainnet | `X-PAYMENT` |
 | MPP | Machine Payments Protocol (Stripe/Tempo) | USDC.e | Tempo mainnet | `Authorization: Payment` |
 
-Tool prices: **$0.0005–$29.99 per call (p90 $0.003)**, depending on upstream cost.
+Tool prices: **$0.0005–$23.00 per call (p90 $0.003)**, depending on upstream cost.
 
 Full payment metadata: <https://apibase.pro/.well-known/x402-payment.json>
 

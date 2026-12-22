@@ -2,7 +2,7 @@
 
 Pay per call over the x402 protocol or MPP. No subscription, no seat fees, no monthly minimum. HTML version: https://apibase.pro/pricing
 
-- Price: $0.0005–$29.99 per call (p90 $0.003)
+- Price: $0.0005–$23.00 per call (p90 $0.003)
 - Rails: x402 / MPP (balance: refund credit)
 - Minimum: $0
 
@@ -16,7 +16,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 | Standard | $0.01 – $0.99 | Most tools — weather, finance, geocoding, entertainment, e-commerce lookups |
 | Premium | $1 and above | Domain registration |
 
-Micro (1330 of the tools, under $0.01). Standard (25 of the tools, $0.01–$0.99). Premium (3 of the tools, $1 and above).
+Micro (1326 of the tools, under $0.01). Standard (22 of the tools, $0.01–$0.99). Premium (1 of the tools, $1 and above).
 
 Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. Defaults and parameters: [/llms.txt](/llms.txt).
 

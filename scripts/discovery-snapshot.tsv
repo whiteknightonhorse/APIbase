@@ -24,15 +24,6 @@ africa.countries.signals	africa	0.002
 africa.data.indicator	africa	0.002
 africa.markets.fx_rates	africa	0.002
 africa.politics.elections	africa	0.001
-aipush.check_visibility	aipush	0.1
-aipush.generate_page	aipush	0.05
-aipush.list_pages	aipush	0.002
-aipush.market_report	aipush	29.99
-aipush.market_report_status	aipush	0
-aipush.page_content	aipush	0.003
-aipush.setup_website	aipush	1
-aipush.website_profile	aipush	0.01
-aipush.website_status	aipush	0.002
 airnow.current_latlng	airnow	0.001
 airnow.current_zip	airnow	0.001
 airnow.forecast_latlng	airnow	0.002

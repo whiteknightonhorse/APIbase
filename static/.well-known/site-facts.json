@@ -51,15 +51,6 @@
     "adzuna.categories": "healthy",
     "adzuna.salary": "healthy",
     "adzuna.search": "healthy",
-    "aipush.check_visibility": "healthy",
-    "aipush.generate_page": "healthy",
-    "aipush.list_pages": "healthy",
-    "aipush.market_report": "healthy",
-    "aipush.market_report_status": "healthy",
-    "aipush.page_content": "healthy",
-    "aipush.setup_website": "healthy",
-    "aipush.website_profile": "healthy",
-    "aipush.website_status": "healthy",
     "airnow.current_latlng": "healthy",
     "airnow.current_zip": "healthy",
     "airnow.forecast_latlng": "healthy",
@@ -1079,7 +1070,7 @@
     "fallback": "PayAI",
     "primary": "self-hosted"
   },
-  "free_tools_count": 11,
+  "free_tools_count": 10,
   "genlayer": {
     "chain_id": 4221,
     "contract_address": "0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E",
@@ -1183,10 +1174,10 @@
   ],
   "price_p90_usd": 0.003,
   "price_range_usd": {
-    "max": 29.99,
+    "max": 23,
     "min": 0.0005,
     "p90": 0.003,
-    "text": "$0.0005–$29.99 per call (p90 $0.003)"
+    "text": "$0.0005–$23.00 per call (p90 $0.003)"
   },
   "protocol_versions": [
     "2025-11-25",
@@ -1195,7 +1186,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 393,
+  "providers_count": 392,
   "rails": [
     "x402",
     "mpp",
@@ -1229,20 +1220,20 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1330,
+      "count": 1326,
       "max_usd": 0.0091
     },
     "premium": {
-      "count": 3,
-      "min_usd": 1
+      "count": 1,
+      "min_usd": 23
     },
     "standard": {
-      "count": 25,
+      "count": 22,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1358,
+  "tools_count": 1349,
   "version": "2.3.0"
 }
