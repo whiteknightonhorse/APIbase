@@ -100,12 +100,12 @@ cli "$PROMPT_A" "${BASE[@]}" --system-prompt "SYS-marker text" --tools ""
 R1="$(lastreq)"; H1="${R1%.json}.hdr"
 [ "$RC" = 0 ] && ok "(a) text call rc 0" || bad "(a) text call rc=$RC err=$(cat "$T/e")"
 [ "$(sed -n 1p "$H1")" = "$KEY" ] && [ "$(sed -n 2p "$H1")" = 2026-10-21 ] && [ "$(sed -n 3p "$H1")" = /v1/messages ] && ok "(a) endpoint saw the fixture key, the pinned version and the path" || bad "(a) headers"
-[ "$(jq -r .model "$R1")" = claude-sonnet-5-5 ] && [ "$(jq -r .system "$R1")" = "SYS-marker text" ] && [ "$(jq -r '.messages[0].content[-1].text' "$R1")" = "$PROMPT_A" ] && [ "$(jq -r .max_tokens "$R1")" = 16000 ] && ok "(a) mapped model, system prompt and stdin in the request" || bad "(a) request body"
+[ "$(jq -r .model "$R1")" = claude-sonnet-5-6 ] && [ "$(jq -r .system "$R1")" = "SYS-marker text" ] && [ "$(jq -r '.messages[0].content[-1].text' "$R1")" = "$PROMPT_A" ] && [ "$(jq -r .max_tokens "$R1")" = 16000 ] && ok "(a) mapped model, system prompt and stdin in the request" || bad "(a) request body"
 [ "$(jq -r '[has("tools"),has("thinking"),has("stream")]|any' "$R1")" = false ] && ok "(a) no tools, thinking or stream in the request" || bad "(a) extra request keys"
 jq -e 'type=="object" and (keys==["duration_api_ms","duration_ms","is_error","num_turns","result","session_id","stop_reason","subtype","total_cost_usd","type","usage"]) and .type=="result" and .subtype=="success" and .is_error==false and .result=="pong" and .session_id=="msg_test1" and .num_turns==1 and .stop_reason=="end_turn" and (.usage|keys==["cache_creation_input_tokens","cache_read_input_tokens","input_tokens","output_tokens"]) and .usage.input_tokens==100000 and .usage.output_tokens==50000' "$T/o" >/dev/null && ok "(a) stdout is one envelope with the keys of the factory" || bad "(a) envelope: $(cat "$T/o")"
 # hand computed: sonnet 100000 x $2 + 50000 x $10 per MTok = 0.2 + 0.5
 [ "$(jq -r .cost_usd "$LED")" = 0.7 ] && [ "$(jq -r .total_cost_usd "$T/o")" = 0.7 ] && ok "(a) ledger cost 0.7 equals the hand computed number" || bad "(a) cost $(cat "$LED")"
-jq -e '.kind=="door" and .lane=="course-video" and .model=="claude-sonnet-5-5" and .tenant=="apibase" and .input_tokens==100000 and .output_tokens==50000 and .cache_read==0 and .cache_write==0 and .request_id=="msg_test1" and (has("unpriced")|not) and (.ts|test("^2026-11-20T12:00:00Z$"))' "$LED" >/dev/null && ok "(a) ledger row shape (kind door)" || bad "(a) row shape: $(cat "$LED")"
+jq -e '.kind=="door" and .lane=="course-video" and .model=="claude-sonnet-5-6" and .tenant=="apibase" and .input_tokens==100000 and .output_tokens==50000 and .cache_read==0 and .cache_write==0 and .request_id=="msg_test1" and (has("unpriced")|not) and (.ts|test("^2026-11-20T12:00:00Z$"))' "$LED" >/dev/null && ok "(a) ledger row shape (kind door)" || bad "(a) row shape: $(cat "$LED")"
 # (m) api-spend after (a)
 HOME="$T/home/apibase" API_CREDITS_CONFIG="$CFG" API_LEDGER_DIR="$LD" API_CREDITS_NOW="$NOW" "$R/api-spend" > "$T/spend" 2>&1
 grep -q 'course-video .*0\.70 / \$150' "$T/spend" && ok "(m) api-spend prints the course-video line with that cost" || bad "(m) api-spend: $(cat "$T/spend")"
@@ -126,7 +126,7 @@ echo '{"ts":"2026-11-10T00:00:00Z","lane":"course-video","cost_usd":150}' > "$LE
 setcfg '.video_door.daily_cap=10'
 echo '{"ts":"2026-11-20T01:00:00Z","lane":"course-video","cost_usd":9.95}' > "$LED"; refused "(c) today's lane total at the daily cap" "daily cap"; rm -f "$LED"; setcfg '.'
 echo '{"ts":"2026-11-10T00:00:00Z","lane":"overflow","cost_usd":162}' > "$LED"; refused "(c) ledger total 162" "total ledger"; rm -f "$LED"
-setcfg '.pricing["claude-sonnet-5-5"].output=200'; refused "(c) estimate over 2" "per-call cap"; setcfg '.'
+setcfg '.pricing["claude-sonnet-5-6"].output=200'; refused "(c) estimate over 2" "per-call cap"; setcfg '.'
 chmod 644 "$KEYFILE"; refused "(c) key file mode 0644" "0600"; chmod 600 "$KEYFILE"
 mv "$KEYFILE" "$KEYFILE.x"; refused "(c) key file missing" "key file missing"; mv "$KEYFILE.x" "$KEYFILE"
 setcfg '.video_door.max_prompt_chars=1'; refused "(c) prompt over max_prompt_chars" "prompt over"; setcfg '.'
@@ -189,17 +189,25 @@ n0=$(nreq); cli "Look at everything" "${FULL[@]}"
 reset
 
 # (g) pricing fallback and an unknown model
-setcfg 'del(.pricing["claude-opus-5-5"])'
+setcfg 'del(.pricing["claude-opus-5-6"])'
 echo '{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}' > "$F/usage.json"
 cli "hi" --print --output-format json --model opus --tools ""
 # hand computed at the highest row (fable 5.2: 10 / 50): 1000 x 10 + 500 x 50 = 0.035
-[ "$RC" = 0 ] && [ "$(jq -r '[.model,.cost_usd,.unpriced]|join(" ")' "$LED")" = "claude-opus-5-5 0.035 true" ] && ok "(g) a model with no pricing row: priced by the highest row, unpriced true" || bad "(g) fallback rc=$RC row=$(cat "$LED" 2>/dev/null) err=$(cat "$T/e")"
+[ "$RC" = 0 ] && [ "$(jq -r '[.model,.cost_usd,.unpriced]|join(" ")' "$LED")" = "claude-opus-5-6 0.035 true" ] && ok "(g) a model with no pricing row: priced by the highest row, unpriced true" || bad "(g) fallback rc=$RC row=$(cat "$LED" 2>/dev/null) err=$(cat "$T/e")"
 n0=$(nreq); cli "hi" --print --output-format json --model gpt-9 --tools ""
 [ "$RC" = 2 ] && [ "$(nreq)" = "$n0" ] && ok "(g) an unknown model name: rc 2, no request" || bad "(g) unknown model rc=$RC"
 reset
 echo '{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}' > "$F/usage.json"
 cli "hi" --print --output-format json --model claude-haiku-5-5 --tools ""
 [ "$RC" = 0 ] && [ "$(jq -r .model "$(lastreq)")" = claude-haiku-5-5 ] && [ "$(jq -r .cost_usd "$LED")" = 0.00035 ] && [ "$(jq -r 'has("unpriced")' "$LED")" = false ] && ok "(g) a full model id is accepted; haiku priced at the full rate 0.00035" || bad "(g) haiku row $(cat "$LED")"
+reset
+
+# (N2) MODEL56: the 5-5 full id is no longer a map value; the 5-6 id is accepted and priced by its own row
+echo '{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}' > "$F/usage.json"
+n0=$(nreq); cli "hi" --print --output-format json --model claude-sonnet-5-5 --tools ""
+[ "$RC" = 2 ] && [ "$(nreq)" = "$n0" ] && [ "$(rows)" = 0 ] && grep -q "video-door: unsupported argument --model" "$T/e" && ok "(N2) --model claude-sonnet-5-5 refused: rc 2, no request" || bad "(N2) 5-5 rc=$RC err=$(cat "$T/e")"
+cli "hi" --print --output-format json --model claude-sonnet-5-6 --tools ""
+[ "$RC" = 0 ] && jq -e '.model=="claude-sonnet-5-6" and .cost_usd==0.007 and (has("unpriced")|not)' "$LED" >/dev/null && ok "(N2) claude-sonnet-5-6 accepted, priced 0.007, not unpriced" || bad "(N2) 5-6 rc=$RC row=$(cat "$LED" 2>/dev/null)"
 reset
 
 # (h) retries and a final failure
@@ -223,7 +231,7 @@ reset
 # (k) api-call never runs the lane
 printf '#!/usr/bin/env bash\ntouch "%s/claude-ran"\necho {}\n' "$T" > "$T/bin/claude"; chmod +x "$T/bin/claude"
 ( unset API_CALL_CLAUDE_BIN; export PATH="$T/bin:$PATH" HOME="$T/home/apibase" API_CREDITS_CONFIG="$CFG" API_LEDGER_DIR="$LD" API_KEY_FILE="$KEYFILE" API_CREDITS_NOW="$NOW"
-  "$R/api-call" --lane course-video --model claude-sonnet-5-5 --max-turns 1 > "$T/k.o" 2> "$T/k.e" ); krc=$?
+  "$R/api-call" --lane course-video --model claude-sonnet-5-6 --max-turns 1 > "$T/k.o" 2> "$T/k.e" ); krc=$?
 [ "$krc" = 75 ] && [ ! -e "$T/claude-ran" ] && grep -q allowlist "$T/k.e" && ok "(k) api-call --lane course-video: rc 75, the fake claude was not started" || bad "(k) api-call rc=$krc $(cat "$T/k.e")"
 
 # (l) no daemon, wrong server
@@ -237,5 +245,5 @@ cli "hi" "${BASE[@]}" --tools ""; [ "$RC" = 0 ] && ok "(l) control: the right se
 # (j) the key and the prompt text occur nowhere
 if grep -rqF "$KEY" "$LD" "$T/all.txt" "$T/door.log" "$T/k.o" "$T/k.e" "$T/spend"; then bad "(j) the fixture key leaked"; else ok "(j) the fixture key is in no stdout, stderr, daemon log or ledger line"; fi
 if grep -rq "QQQ-stdin-marker\|SYS-marker" "$LD" "$T/door.log"; then bad "(j) prompt text in the ledger or the log"; else ok "(j) no prompt text in the ledger or the daemon log"; fi
-grep -q 'model=claude-sonnet-5-5 rc=0 cost=' "$T/door.log" && ok "daemon logs one line per call: ts, model, rc, cost" || bad "daemon log line"
+grep -q 'model=claude-sonnet-5-6 rc=0 cost=' "$T/door.log" && ok "daemon logs one line per call: ts, model, rc, cost" || bad "daemon log line"
 exit $FAIL

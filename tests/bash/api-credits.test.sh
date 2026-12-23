@@ -66,12 +66,14 @@ echo '{"ts":"2026-11-10T00:00:00Z","lane":"batch","cost_usd":40}
 {"ts":"2026-11-10T00:00:00Z","lane":"demo","cost_usd":19}
 {"ts":"2026-11-10T00:00:00Z","lane":"overflow","cost_usd":20}
 {"ts":"2026-11-10T00:00:00Z","lane":"batch","cost_usd":44}' > "$LEDGER"
-expect_rc 75 "demo at total 163 refused" "$D/api-call" --lane demo --model claude-sonnet-5-5 --max-turns 1 -- claude -p x
+expect_rc 75 "demo at total 163 refused" "$D/api-call" --lane demo --model claude-sonnet-5-6 --max-turns 1 -- claude -p x
 expect_rc 0 "overflow at total 163 proceeds" "$D/api-call" --lane overflow --model claude-fable-5-2 --max-turns 1 -- claude -p x
 
 # 5. other guards
 rm -f "$LEDGER"
 expect_rc 75 "model off allowlist" "$D/api-call" --lane demo --model claude-haiku-5-5 --max-turns 1 -- claude -p x
+expect_rc 75 "(N1) the 5-5 sonnet id is off the demo allowlist" "$D/api-call" --lane demo --model claude-sonnet-5-5 --max-turns 1 -- claude -p x
+grep -q 'model not on the demo allowlist' "$T/err" && ok "(N1) refusal names the allowlist" || bad "(N1) text: $(cat "$T/err")"
 expect_rc 75 "unknown lane" "$D/api-call" --lane foo --model claude-haiku-5-5 --max-turns 1 -- claude -p x
 expect_rc 75 "max-turns missing (batch)" "$D/api-call" --lane batch --model claude-haiku-5-5 -- claude -p x
 API_CREDITS_NOW="2026-12-06T00:00:00Z" expect_rc 75 "after cycle end" "${CALL[@]}"
@@ -133,31 +135,31 @@ for _ in $(seq 50); do [ -s "$T/port" ] && break; sleep 0.1; done
 export API_BATCH_BASE_URL="http://127.0.0.1:$(cat "$T/port")"
 printf '%s\n' '{"custom_id":"item-alpha","params":{"max_tokens":100000,"messages":[{"role":"user","content":"summarise the secret prompt text one"}]}}' \
   '{"custom_id":"item-beta","params":{"max_tokens":100000,"messages":[{"role":"user","content":"summarise the secret prompt text two"}]}}' > "$T/jobs.jsonl"
-BATCH=("$D/api-batch" submit --lane batch --model claude-sonnet-5-5 --jobs "$T/jobs.jsonl")
-expect_rc 0 "api-batch estimate" "$D/api-batch" estimate --lane batch --model claude-sonnet-5-5 --jobs "$T/jobs.jsonl"
+BATCH=("$D/api-batch" submit --lane batch --model claude-sonnet-5-6 --jobs "$T/jobs.jsonl")
+expect_rc 0 "api-batch estimate" "$D/api-batch" estimate --lane batch --model claude-sonnet-5-6 --jobs "$T/jobs.jsonl"
 expect_rc 0 "api-batch submit" "${BATCH[@]}"
 [ "$(cat "$T/out")" = msgbatch_test1 ] && ok "submit prints the batch id" || bad "submit output"
 grep -q 'POST /v1/messages/batches keyok=True ver=2026-10-21' "$T/srvlog" && ok "fake endpoint saw key header and pinned version" || bad "fake endpoint request"
 [ "$(jq -r '[.kind,.lane,.batch_id,.n_requests]|join(" ")' "$LEDGER")" = "estimate batch msgbatch_test1 2" ] && ok "submit wrote the estimate row" || bad "estimate row"
 "$D/api-spend" > "$T/spend1"; grep '^batch' "$T/spend1"
 grep -q 'batch .*1\.00 / \$35' "$T/spend1" && ok "api-spend counts the estimate before collect" || bad "spend before collect"
-expect_rc 0 "api-batch poll" "$D/api-batch" poll --lane batch --model claude-sonnet-5-5 --batch-id msgbatch_test1
+expect_rc 0 "api-batch poll" "$D/api-batch" poll --lane batch --model claude-sonnet-5-6 --batch-id msgbatch_test1
 [ "$(cat "$T/out")" = in_progress ] && ok "poll prints processing status" || bad "poll output"
-expect_rc 3 "collect before the batch ended" "$D/api-batch" collect --lane batch --model claude-sonnet-5-5 --batch-id msgbatch_test1 --out "$T/res.jsonl"
+expect_rc 3 "collect before the batch ended" "$D/api-batch" collect --lane batch --model claude-sonnet-5-6 --batch-id msgbatch_test1 --out "$T/res.jsonl"
 touch "$T/srvstate.ended"
-expect_rc 0 "api-batch collect" "$D/api-batch" collect --lane batch --model claude-sonnet-5-5 --batch-id msgbatch_test1 --out "$T/res.jsonl"
+expect_rc 0 "api-batch collect" "$D/api-batch" collect --lane batch --model claude-sonnet-5-6 --batch-id msgbatch_test1 --out "$T/res.jsonl"
 [ "$(wc -l < "$T/res.jsonl")" = 2 ] && jq -r .custom_id "$T/res.jsonl" | grep -qx item-alpha && ok "results written to --out with custom_id" || bad "results file"
 ACT="$(jq -s -c 'map(select(.kind=="actual"))[0]' "$LEDGER")"
 [ "$(echo "$ACT" | jq -r '[.cost_usd,.n_results,.input_tokens,.output_tokens]|join(" ")')" = "2.5 2 1500000 200000" ] && ok "actual row: usage summed, cost at batch price" || bad "actual row: $ACT"
 "$D/api-spend" > "$T/spend2"; grep '^batch' "$T/spend2"
 grep -q 'batch .*2\.50 / \$35' "$T/spend2" && ok "api-spend counts only the actual after collect" || bad "spend after collect"
-"$D/api-batch" collect --lane batch --model claude-sonnet-5-5 --batch-id msgbatch_test1 --out "$T/res2.jsonl" >/dev/null 2>&1
+"$D/api-batch" collect --lane batch --model claude-sonnet-5-6 --batch-id msgbatch_test1 --out "$T/res2.jsonl" >/dev/null 2>&1
 [ "$(jq -s 'map(select(.kind=="actual"))|length' "$LEDGER")" = 1 ] && ok "second collect adds no second actual row" || bad "double actual"
 grep -q 'item-\|secret prompt' "$LEDGER" && bad "custom_id or prompt in ledger" || ok "no custom_id or prompt text in ledger"
 grep -rq "$FAKEVAL" "$API_LEDGER_DIR" "$T/out" "$T/err" "$T/res.jsonl" "$T/spend1" "$T/spend2" && bad "key value leaked (batch)" || ok "no key value in ledger/stdout/stderr/--out (batch)"
 # estimate over the $5 cap: exit 75 and no outbound request
 echo '{"custom_id":"big","params":{"max_tokens":1000000,"messages":[{"role":"user","content":"x"}]}}' > "$T/big.jsonl"
-BIG=("$D/api-batch" submit --lane batch --model claude-sonnet-5-5 --jobs "$T/big.jsonl")
+BIG=("$D/api-batch" submit --lane batch --model claude-sonnet-5-6 --jobs "$T/big.jsonl")
 N0="$(wc -l < "$T/srvlog")"
 if command -v strace >/dev/null && strace -V >/dev/null 2>&1; then
   strace -f -e trace=connect -o "$T/strace2" "${BIG[@]}" >"$T/out" 2>"$T/err"; rc=$?
@@ -173,7 +175,7 @@ touch "$API_LEDGER_DIR/HALT"; expect_rc 75 "api-batch: HALT" "${BATCH[@]}"; rm -
 touch "$API_LEDGER_DIR/HALT-fleet-total"; expect_rc 75 "api-batch: HALT-fleet-total" "${BATCH[@]}"; rm -f "$API_LEDGER_DIR/HALT-fleet-total"
 echo '{"ts":"2026-11-10T00:00:00Z","lane":"batch","cost_usd":55}' >> "$LEDGER"; expect_rc 75 "api-batch: lane cap" "${BATCH[@]}"
 expect_rc 75 "api-batch: wrong model" "$D/api-batch" submit --lane batch --model claude-fable-5-2 --jobs "$T/jobs.jsonl"
-expect_rc 75 "api-batch: lane demo refused" "$D/api-batch" submit --lane demo --model claude-sonnet-5-5 --jobs "$T/jobs.jsonl"
+expect_rc 75 "api-batch: lane demo refused" "$D/api-batch" submit --lane demo --model claude-sonnet-5-6 --jobs "$T/jobs.jsonl"
 rm -f "$LEDGER"
 
 # 8. fleet view, fleet total guard, DRIFT, rollover (fixture tenants under $T/fl/home)

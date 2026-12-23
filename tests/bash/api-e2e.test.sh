@@ -95,6 +95,14 @@ mkdir -p "$T/none"; expect_rc 0 "record a run with no usage" "$E" record --lane 
 jq -e '.model == "none" and .cost_usd == 0 and .n_messages == 0' "$LEDGER" >/dev/null && ok "no usage -> one row, model none, cost 0" || bad "none row: $(cat "$LEDGER")"
 rm -f "$LEDGER"
 
+# (N3) MODEL56: equal token counts on the 5-5 and 5-6 sonnet give two rows with the same cost, both priced
+mkdir -p "$T/n3"
+{ line n1 $S 1000000 100000 1000000 100000; line n2 claude-sonnet-5-6 1000000 100000 1000000 100000; } > "$T/n3/t.jsonl"
+expect_rc 0 "(N3) record 5-5 and 5-6" "$E" record --lane course-e2e --run runN3 --dir "$T/n3"
+# each: 2.00 + 1.00 + 0.10 + 0.25 = 3.35
+jq -s -e 'map(.model) == ["claude-sonnet-5-5","claude-sonnet-5-6"] and all(.[]; .cost_usd == 3.35 and (has("unpriced")|not))' "$LEDGER" >/dev/null && ok "(N3) two rows, same cost 3.35, neither unpriced" || bad "(N3) rows: $(cat "$LEDGER")"
+rm -f "$LEDGER"
+
 # (h) api-call must refuse the lane and never start claude
 printf '#!/usr/bin/env bash\ntouch "%s/claude-started"\necho {}\n' "$T" > "$T/claude"; chmod +x "$T/claude"
 printf 'ANTHROPIC_API%s=%s\n' _KEY fixture-value-not-a-key > "$T/keyfile"; chmod 600 "$T/keyfile"

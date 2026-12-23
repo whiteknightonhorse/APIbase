@@ -1,5 +1,5 @@
 {
-  "_comment": "API-CREDITS-1108 caps, one file; the lane caps 100/20/35/25, overflow_daily_cap 15, per_unit_caps.overflow 15, default_max_turns.overflow 40, max_turns_limit and call_budget_usd come from API-FALLBACK-1115 ruling-1. Lane caps are per cycle in USD; total_soft is the sum of the lane caps; alerts are total-spend thresholds. Changing a number here needs a Fable ruling. Pricing is USD per MTok, copied from pricing_source on pricing_as_of; batch rate = price x batch_discount. course-e2e is a meter lane (COURSE-E2E-LANE-1216 ruling-1), written by api-e2e, never called through api-call. course-video is a door lane (COURSE-VIDEO-LANE-1216 ruling-1), written by video-door, never called through api-call. course-e2e lane cap 150 per cycle: operator decision 2026-12-16, COURSE-LAPTOP-1215 ruling-17 and ruling-28.",
+  "_comment": "API-CREDITS-1108 caps, one file; the lane caps 100/20/35/25, overflow_daily_cap 15, per_unit_caps.overflow 15, default_max_turns.overflow 40, max_turns_limit and call_budget_usd come from API-FALLBACK-1115 ruling-1. Lane caps are per cycle in USD; total_soft is the sum of the lane caps; alerts are total-spend thresholds. Changing a number here needs a Fable ruling. Pricing is USD per MTok, copied from pricing_source on pricing_as_of; batch rate = price x batch_discount. course-e2e is a meter lane (COURSE-E2E-LANE-1216 ruling-1), written by api-e2e, never called through api-call. course-video is a door lane (COURSE-VIDEO-LANE-1216 ruling-1), written by video-door, never called through api-call. course-e2e lane cap 150 per cycle: operator decision 2026-12-16, COURSE-LAPTOP-1215 ruling-17 and ruling-28. The 5-6 rows and allow-lists come from MODEL56-FLEET-1222 ruling-1; the 5-5 price rows stay for history.",
   "lane_caps": {"overflow": 100, "demo": 20, "batch": 35, "sweep": 25, "course-e2e": 150, "course-video": 150},
   "per_unit_caps": {"overflow": 15, "demo": 1.5, "batch": 5, "sweep": 5, "course-e2e": 25, "course-video": 2},
   "total_soft": 480,
@@ -11,9 +11,9 @@
   "non_overflow_total_stop": 162,
   "lane_models": {
     "overflow": ["claude-fable-5-2"],
-    "demo": ["claude-sonnet-5-5"],
-    "batch": ["claude-haiku-5-5", "claude-sonnet-5-5"],
-    "sweep": ["claude-haiku-5-5", "claude-sonnet-5-5"]
+    "demo": ["claude-sonnet-5-6"],
+    "batch": ["claude-haiku-5-5", "claude-sonnet-5-6"],
+    "sweep": ["claude-haiku-5-5", "claude-sonnet-5-6"]
   },
   "default_max_turns": {"overflow": 40, "demo": 12},
   "max_turns_limit": {"overflow": 60, "demo": 12},
@@ -24,12 +24,14 @@
   "batch_discount": 0.5,
   "long_prompt_tokens": 100000,
   "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "pricing_as_of": "2026-11-09",
-  "video_door": {"lane": "course-video", "client_user": "course", "socket": "apibase-course-video-door", "key_file": "~/.config/course-e2e/anthropic.key", "daily_cap": 150, "max_parallel": 2, "max_tokens": 16000, "timeout_s": 600, "max_prompt_chars": 400000, "max_images": 20, "max_image_bytes": 5000000, "models": {"sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5", "opus": "claude-opus-5-5"}},
+  "pricing_as_of": "2026-12-22",
+  "video_door": {"lane": "course-video", "client_user": "course", "socket": "apibase-course-video-door", "key_file": "~/.config/course-e2e/anthropic.key", "daily_cap": 150, "max_parallel": 2, "max_tokens": 16000, "timeout_s": 600, "max_prompt_chars": 400000, "max_images": 20, "max_image_bytes": 5000000, "models": {"sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5", "opus": "claude-opus-5-6"}},
   "pricing": {
     "claude-fable-5-2": {"input": 10, "output": 50, "cache_read": 0.25, "cache_write": 12.5},
     "claude-opus-5-5": {"input": 4, "output": 20, "cache_read": 0.2, "cache_write": 5},
+    "claude-opus-5-6": {"input": 4, "output": 20, "cache_read": 0.2, "cache_write": 5},
     "claude-sonnet-5-5": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write": 2.5},
+    "claude-sonnet-5-6": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write": 2.5},
     "claude-haiku-5-5": {"input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write": 0.125,
       "long": {"input": 0.5, "output": 2.5, "cache_read": 0.05, "cache_write": 0.625}}
   }
