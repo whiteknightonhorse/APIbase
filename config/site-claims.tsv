@@ -201,3 +201,5 @@ static/catalog.html	https://apibase.pro/catalog	must-not-contain	healthy tools	-
 static/pricing.html	https://apibase.pro/pricing	must-not-contain	AIpush reports	-	T-1097
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	payment is being confirmed	-	T-1079
 README.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/README.md	must-contain	policy/test-wallets.json	-	T-1079
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	accounts of another service sold or shared for use are never listed	-	T-1089
+static/partners.html	https://apibase.pro/partners	must-contain	the right to offer the API	-	T-1089
