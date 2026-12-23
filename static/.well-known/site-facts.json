@@ -864,7 +864,6 @@
     "ssbnorway.population": "healthy",
     "ssbnorway.query": "healthy",
     "ssbnorway.search": "healthy",
-    "stability.generate": "healthy",
     "statbel.datasource_detail": "healthy",
     "statbel.list_datasources": "healthy",
     "statbel.list_views": "healthy",
@@ -1166,7 +1165,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 389,
+  "providers_count": 388,
   "rails": [
     "x402",
     "mpp",
@@ -1208,12 +1207,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 23,
+      "count": 22,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1324,
+  "tools_count": 1323,
   "version": "2.3.0"
 }
