@@ -1,16 +1,16 @@
 # APIbase.pro
 
-> The API Hub for AI Agents: 1350 tools from 391 providers via one MCP endpoint.
+> The API Hub for AI Agents: 1324 tools from 389 providers via one MCP endpoint.
 
 ## What this is
 
-APIbase aggregates 1350 tools from 391 providers into a single
+APIbase aggregates 1324 tools from 389 providers into a single
 Model Context Protocol (MCP) endpoint. Any AI agent can discover, call, and pay
 for tools through one entry point, with no provider-by-provider signup, no API-key
 juggling, no per-provider billing.
 
 - **MCP endpoint:** `POST https://apibase.pro/mcp` (Streamable HTTP)
-- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1350 tools with JSON schemas)
+- **Tool catalog:** `GET https://apibase.pro/api/v1/tools?view=full&limit=2000` (all 1324 tools with JSON schemas)
 - **OpenAPI 3.1 spec:** `GET https://apibase.pro/.well-known/openapi.json`
 - **Health:** `GET https://apibase.pro/health/ready`
 
@@ -51,7 +51,7 @@ their wallet.
 | x402 | HTTP 402 (x402 Foundation) | USDC | Base mainnet | `X-PAYMENT` |
 | MPP | Machine Payments Protocol (Stripe/Tempo) | USDC.e | Tempo mainnet | `Authorization: Payment` |
 
-Tool prices: **$0.0005–$23.00 per call (p90 $0.003)**, depending on upstream cost.
+Tool prices: **$0.0005–$0.25 per call (p90 $0.003)**, depending on upstream cost.
 
 Full payment metadata: <https://apibase.pro/.well-known/x402-payment.json>
 

@@ -29,7 +29,7 @@
   },
   "price_range": {
     "min_usd": "0.0005",
-    "max_usd": "23"
+    "max_usd": "0.25"
   },
   "testnet": false,
   "dual_rail": {

@@ -8,7 +8,7 @@ Source: https://apibase.pro/llms.txt
 
 # APIbase: Universal API Hub for AI Agents
 
-> One MCP + REST endpoint to 1350 tools from 391 providers. No signup, no subscription, no API key to start. Pay per call in USDC (x402 on Base or MPP on Tempo).
+> One MCP + REST endpoint to 1324 tools from 389 providers. No signup, no subscription, no API key to start. Pay per call in USDC (x402 on Base or MPP on Tempo).
 
 Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTTP).
 
@@ -35,12 +35,12 @@ Site: https://apibase.pro. MCP endpoint: https://apibase.pro/mcp (Streamable HTT
   intent/category/max_price_usd — free ($0), ranked by relevance then quality then price,
   returns pricing/payment rails/availability/quality per match (ZZ-03-05)
 - Discover tools (REST, no auth): GET https://apibase.pro/api/v1/discover?intent=&category=&max_price_usd=&limit=
-- Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 (1350 tools listed, healthy or degraded, each row carries its status; JSON schemas)
+- Full catalog: GET https://apibase.pro/api/v1/tools?view=full&limit=2000 (1324 tools listed, healthy or degraded, each row carries its status; JSON schemas)
 - Default tool list: GET https://apibase.pro/api/v1/tools or GET https://apibase.pro/api/tools with no parameter answers the compact page: 100 rows of id, name, category, price_usd, summary, with total, truncated and the cursor; parameters: view=compact|full, limit, cursor, category; view=full returns the full items (limit up to 2000)
 - OpenAPI spec: GET https://apibase.pro/.well-known/openapi.json
 
 ## Progressive Disclosure
-1350 tools across 24 categories (TOOL_DEFINITIONS[].category — the single source of truth
+1324 tools across 24 categories (TOOL_DEFINITIONS[].category — the single source of truth
 shared by MCP apibase.discover, the REST ?category= filter, and this file, ZZ-03-01). Call
 apibase.discover (or GET /api/v1/discover) to find relevant tools:
 - No args → best/most-relevant matches across the whole catalog
@@ -66,7 +66,7 @@ news, podcasts, search, social, space, travel, weather, world
 - x402 over MCP: X-Payment header OR params._meta["x402/payment"] (x402 MCP transport v2); the 402 tool result carries the payment requirements in _meta
 - Dedup window (x402): an identical repeated lookup of a cacheable tool by the same wallet within 2 minutes is answered from cache and not charged; the response carries X-APIbase-Charged: false and the original receipt. Not applied to MPP, balance or shop.* tools
 - Token: USDC on Base mainnet (x402) or Tempo (MPP)
-- Prices: $0.0005–$23.00 per call (p90 $0.003)
+- Prices: $0.0005–$0.25 per call (p90 $0.003)
 - Details: https://apibase.pro/.well-known/x402-payment.json
 - Receipts: https://apibase.pro/r/<receipt_id>.json, a public immutable receipt for each on-chain billed call
 - Receipt → result for 24 h (retrieve_url, signed by the paying wallet), free
@@ -87,7 +87,7 @@ news, podcasts, search, social, space, travel, weather, world
      GET /api/v1/tools?max_price=0.01     # only tools ≤ $0.01
      GET /api/v1/tools?tier=micro         # < $0.01
      GET /api/v1/tools?tier=standard      # $0.01–$0.99
-     GET /api/v1/tools?tier=premium       # $1+ (1 tools)
+     GET /api/v1/tools?tier=premium       # $1+ (0 tools)
 2. Each tool entry includes:
      pricing.price_usd:      sticker price per call
      pricing.cache_hit_price_usd: balance tier only; balances are credited by refunds
@@ -197,7 +197,7 @@ Source: https://apibase.pro/pricing.md
 
 Pay per call over the x402 protocol or MPP. No subscription, no seat fees, no monthly minimum. HTML version: https://apibase.pro/pricing
 
-- Price: $0.0005–$23.00 per call (p90 $0.003)
+- Price: $0.0005–$0.25 per call (p90 $0.003)
 - Rails: x402 / MPP (balance: refund credit)
 - Minimum: $0
 
@@ -211,7 +211,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 | Standard | $0.01 – $0.99 | Most tools — weather, finance, geocoding, entertainment, e-commerce lookups |
 | Premium | $1 and above | Domain registration |
 
-Micro (1327 of the tools, under $0.01). Standard (22 of the tools, $0.01–$0.99). Premium (1 of the tools, $1 and above).
+Micro (1301 of the tools, under $0.01). Standard (23 of the tools, $0.01–$0.99). Premium (0 of the tools, $1 and above).
 
 Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. Defaults and parameters: [/llms.txt](/llms.txt).
 
@@ -273,7 +273,7 @@ x402 (USDC on Base) and MPP (USDC.e on Tempo). Use one per request. How they dif
 
 ## What does a call cost?
 
-Every tool has a fixed published price: $0.0005–$23.00 per call (p90 $0.003). There is no plan, no included quota and no overage fee. Free tools cost $0. Tiers and per-tool prices: [/pricing](/pricing).
+Every tool has a fixed published price: $0.0005–$0.25 per call (p90 $0.003). There is no plan, no included quota and no overage fee. Free tools cost $0. Tiers and per-tool prices: [/pricing](/pricing).
 
 ## How do I know what I was charged?
 

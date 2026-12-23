@@ -67,7 +67,7 @@ timeout. Without it only the payment nonce protects you. The ledger is append-on
 
 ## Prices
 
-Per-call cost ranges from **$0.0005 to $23** depending on upstream cost.
+Per-call cost ranges from **$0.0005 to $0.25** depending on upstream cost.
 Exact price per tool: `x-payment-info` in the OpenAPI spec
 (<https://apibase.pro/.well-known/openapi.json>).
 
