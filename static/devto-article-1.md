@@ -82,7 +82,6 @@ This is where it gets interesting. Before calling the upstream provider, we lock
 | `finnhub.quote` | $0.001 | Escrow $0.001 USDC |
 | `serper.web_search` | $0.002 | Escrow $0.002 USDC |
 | `sabre.search_flights` | $0.01 | Escrow $0.01 USDC |
-| `stability.generate` | $0.070 | Escrow $0.070 USDC |
 
 The USDC is reserved from the agent's balance in a PostgreSQL transaction. If the provider call fails, Stage 10 automatically refunds.
 
