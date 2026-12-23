@@ -17680,4 +17680,23 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'weather',
     annotations: READ_ONLY,
   },
+  // Edge Signals and Pathmint (T-0934, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'edgesignals.token_verdict',
+    mcpName: 'edgesignals.crypto.token_verdict',
+    title: 'Edge Signals Token Verdict',
+    description:
+      "The provider returns its own verdict band for one ERC-20 token contract on Base, Ethereum, BSC, Arbitrum, Optimism or Polygon. The verdict is the provider's assessment, not APIbase's. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Edge Signals.",
+    category: 'crypto',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'pathmint.listing_check',
+    mcpName: 'pathmint.x402.listing_check',
+    title: 'Pathmint Listing Check',
+    description:
+      "The provider checks one x402 resource URL, comparing its listed price with the live 402 answer, and returns its own findings. The findings are the provider's, not APIbase's. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Pathmint.",
+    category: 'developer',
+    annotations: READ_ONLY,
+  },
 ];

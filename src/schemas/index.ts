@@ -431,6 +431,40 @@ const inferrailSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-0934: Edge Signals and Pathmint (upstream-paid, GET; the adapter forwards each field as a query
+// parameter). `.strip()` drops the provider's `address` / `contract` aliases and any other key. The
+// seller states no format or max length for `token` and no max length for `url`: 0x + 40 hex (42
+// characters) and 2048 are APIbase's own bounds. `chain` has no default here: when it is absent
+// nothing is sent and the provider applies its own default (base).
+const edgeReportSchemas: Record<string, ZodSchema> = {
+  'edgesignals.token_verdict': z
+    .object({
+      token: z
+        .string()
+        .regex(/^0x[0-9a-fA-F]{40}$/)
+        .describe(
+          'ERC-20 token contract address: 0x followed by 40 hex characters (e.g. "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")',
+        ),
+      chain: z
+        .enum(['base', 'ethereum', 'bsc', 'arbitrum', 'optimism', 'polygon'])
+        .optional()
+        .describe('Chain of the token contract; when omitted the provider uses base'),
+    })
+    .strip(),
+  'pathmint.listing_check': z
+    .object({
+      url: z
+        .string()
+        .url()
+        .max(2048)
+        .regex(/^https:\/\//)
+        .describe(
+          'https URL of the x402 resource whose listed price is compared with its live 402 (e.g. "https://api.exa.ai/search")',
+        ),
+    })
+    .strip(),
+};
+
 // T-1071: ClawFetch.ai (upstream-paid, POST JSON body). `.strip()` drops the provider's optional
 // `headers` / `type` body fields, so they are never forwarded. The extract host rule is APIbase's
 // own (ONBOARD-1207 ruling-3): exact hostnames, no substring or suffix match.
@@ -966,4 +1000,5 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...inferrailSchemas,
   ...clawfetchSchemas,
   ...dutchOpenDataSchemas,
+  ...edgeReportSchemas,
 };
