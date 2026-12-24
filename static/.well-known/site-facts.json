@@ -479,9 +479,6 @@
     "igdb.game_media": "healthy",
     "igdb.game_search": "healthy",
     "igdb.platform_info": "healthy",
-    "ilostat.data": "healthy",
-    "ilostat.dataflows": "healthy",
-    "ilostat.structure": "healthy",
     "imf.current_account": "healthy",
     "imf.fiscal_balance": "healthy",
     "imf.gdp_growth": "healthy",
@@ -1165,7 +1162,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 388,
+  "providers_count": 387,
   "rails": [
     "x402",
     "mpp",
@@ -1199,7 +1196,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1301,
+      "count": 1298,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1213,6 +1210,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1323,
+  "tools_count": 1320,
   "version": "2.3.0"
 }

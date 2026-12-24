@@ -585,9 +585,6 @@ igdb.game_details	igdb	0.001
 igdb.game_media	igdb	0.001
 igdb.game_search	igdb	0.001
 igdb.platform_info	igdb	0.001
-ilostat.data	ilostat	0.002
-ilostat.dataflows	ilostat	0.001
-ilostat.structure	ilostat	0.001
 imf.current_account	imf	0.001
 imf.fiscal_balance	imf	0.001
 imf.gdp_growth	imf	0.001
