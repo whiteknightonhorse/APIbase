@@ -131890,30 +131890,30 @@
         ]
       }
     },
-    "/api/v1/tools/au-data-gov.dataset_search/call": {
+    "/api/v1/tools/ilostat.dataflows/call": {
       "post": {
-        "operationId": "au-data-gov_dataset_search",
-        "summary": "Australia Open Data Search",
-        "description": "Search the Australian Government open data catalog (data.gov.au) by free text and/or publishing agency, returning dataset id, title, notes, organization, and modified date. Use au-data-gov.organization_search to find valid agency filter slugs. Data: data.gov.au CKAN Action API, no auth required.",
+        "operationId": "ilostat_dataflows",
+        "summary": "ILOSTAT Dataflows",
+        "description": "Search or list ILOSTAT labor-statistics dataflows — ~1200 official series from the International Labour Organization covering employment, unemployment, wages, working time, labour force participation, informality, and child labour. Filter by name/id with query, or omit to list all (capped to 200 results). Use the returned dataflow_id with ilostat.structure and ilostat.data. Data: sdmx.ilo.org (ILOSTAT SDMX public REST API), no auth required.",
         "x-payment-info": {
           "protocols": [
             "x402",
             "mpp"
           ],
           "pricingMode": "fixed",
-          "price": "0.002000",
+          "price": "0.001000",
           "offers": [
             {
               "method": "tempo",
               "intent": "charge",
-              "amount": "2000",
+              "amount": "1000",
               "currency": "0x20C000000000000000000000b9537d11c60E8b50",
               "chainId": 4217
             },
             {
               "method": "evm",
               "intent": "charge",
-              "amount": "2000",
+              "amount": "1000",
               "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
               "chainId": 8453
             }
@@ -131928,7 +131928,7 @@
             "schema": {
               "type": "string",
               "enum": [
-                "au-data-gov.dataset_search"
+                "ilostat.dataflows"
               ]
             }
           }
@@ -131942,17 +131942,7 @@
                 "properties": {
                   "query": {
                     "type": "string",
-                    "description": "Free-text search across dataset title/description (e.g. \"rainfall\")"
-                  },
-                  "organization": {
-                    "type": "string",
-                    "description": "Publishing agency slug to filter by (e.g. \"aihw\") — see au-data-gov.organization_search"
-                  },
-                  "rows": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 20,
-                    "description": "Number of datasets to return (1-20, default 10)"
+                    "description": "Filter dataflows by name or id substring, case-insensitive (e.g. \"unemployment\", \"wages\", \"child labour\"). Omit to list all ~1200 available dataflows (capped to 200 results)."
                   }
                 }
               }
@@ -131995,30 +131985,30 @@
         ]
       }
     },
-    "/api/v1/tools/au-data-gov.dataset_detail/call": {
+    "/api/v1/tools/ilostat.structure/call": {
       "post": {
-        "operationId": "au-data-gov_dataset_detail",
-        "summary": "Australia Open Data Dataset Detail",
-        "description": "Get full metadata for one Australian Government open dataset by id: title, notes, organization, tags, license, and the full resource list (name, format, download URL, size) for that dataset. Data: data.gov.au CKAN Action API, no auth required.",
+        "operationId": "ilostat_structure",
+        "summary": "ILOSTAT Dataflow Structure",
+        "description": "Get the dimensions and valid codes for an ILOSTAT dataflow (dataflow_id from ilostat.dataflows, e.g. \"DF_EMP_TEMP_SEX_AGE_NB\" for employment by sex and age) — reference area, frequency, measure, sex, and age dimensions each with their code list. Use this to interpret the dimension labels returned by ilostat.data, or to build a narrower key filter. Data: sdmx.ilo.org (ILOSTAT SDMX public REST API), no auth required.",
         "x-payment-info": {
           "protocols": [
             "x402",
             "mpp"
           ],
           "pricingMode": "fixed",
-          "price": "0.002000",
+          "price": "0.001000",
           "offers": [
             {
               "method": "tempo",
               "intent": "charge",
-              "amount": "2000",
+              "amount": "1000",
               "currency": "0x20C000000000000000000000b9537d11c60E8b50",
               "chainId": 4217
             },
             {
               "method": "evm",
               "intent": "charge",
-              "amount": "2000",
+              "amount": "1000",
               "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
               "chainId": 8453
             }
@@ -132033,7 +132023,7 @@
             "schema": {
               "type": "string",
               "enum": [
-                "au-data-gov.dataset_detail"
+                "ilostat.structure"
               ]
             }
           }
@@ -132045,14 +132035,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "id": {
+                  "dataflow_id": {
                     "type": "string",
-                    "description": "au-data-gov dataset UUID or URL slug (e.g. from dataset_search results)",
+                    "description": "ILOSTAT dataflow id, from ilostat.dataflows (e.g. \"DF_EMP_TEMP_SEX_AGE_NB\" for employment by sex and age). Returns the dimension list (e.g. REF_AREA, FREQ, MEASURE, SEX, AGE) with each dimension's valid codes — needed to interpret ilostat.data results and build a key filter.",
                     "minLength": 1
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Dataflow version, from ilostat.dataflows (e.g. \"1.0\"). Omit to use the latest version."
                   }
                 },
                 "required": [
-                  "id"
+                  "dataflow_id"
                 ]
               }
             }
@@ -132094,30 +132088,30 @@
         ]
       }
     },
-    "/api/v1/tools/au-data-gov.subject_list/call": {
+    "/api/v1/tools/ilostat.data/call": {
       "post": {
-        "operationId": "au-data-gov_subject_list",
-        "summary": "Australia Open Data Subject List",
-        "description": "List the Australian Government open data AGIFT subject taxonomy (e.g. \"health_and_safety\", \"nature_and_environment\") with the current dataset count per subject, optionally filtered by a substring. Browse-only reference (not usable as a dataset_search filter on this portal). Data: data.gov.au CKAN Action API, no auth required.",
+        "operationId": "ilostat_data",
+        "summary": "ILOSTAT Dataflow Data",
+        "description": "Get observation values for an ILOSTAT dataflow (dataflow_id from ilostat.dataflows). Use key (from ilostat.structure) to filter by country/frequency/measure/sex/age, e.g. \"USA.A.....\" for United States annual data, all other dimensions unfiltered. Control the time range with start_period/end_period or last_n_observations. Data: sdmx.ilo.org (ILOSTAT SDMX public REST API), no auth required.",
         "x-payment-info": {
           "protocols": [
             "x402",
             "mpp"
           ],
           "pricingMode": "fixed",
-          "price": "0.001000",
+          "price": "0.002000",
           "offers": [
             {
               "method": "tempo",
               "intent": "charge",
-              "amount": "1000",
+              "amount": "2000",
               "currency": "0x20C000000000000000000000b9537d11c60E8b50",
               "chainId": 4217
             },
             {
               "method": "evm",
               "intent": "charge",
-              "amount": "1000",
+              "amount": "2000",
               "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
               "chainId": 8453
             }
@@ -132132,7 +132126,7 @@
             "schema": {
               "type": "string",
               "enum": [
-                "au-data-gov.subject_list"
+                "ilostat.data"
               ]
             }
           }
@@ -132144,112 +132138,33 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "query": {
+                  "dataflow_id": {
                     "type": "string",
-                    "description": "Substring filter on subject slug (e.g. \"health\")"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tool execution result"
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Unauthorized — missing or invalid API key"
-          },
-          "402": {
-            "description": "Payment Required"
-          },
-          "404": {
-            "description": "Tool not found"
-          },
-          "429": {
-            "description": "Rate limit exceeded"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "502": {
-            "description": "Provider unavailable"
-          }
-        },
-        "security": [
-          {
-            "x402Payment": []
-          },
-          {
-            "mppPayment": []
-          }
-        ]
-      }
-    },
-    "/api/v1/tools/au-data-gov.organization_search/call": {
-      "post": {
-        "operationId": "au-data-gov_organization_search",
-        "summary": "Australia Open Data Organization Search",
-        "description": "Look up Australian federal/state/territory agencies and organizations publishing on the open data portal by name, returning id, slug, and title. Use the returned slug as the `organization` filter for au-data-gov.dataset_search. Data: data.gov.au CKAN Action API, no auth required.",
-        "x-payment-info": {
-          "protocols": [
-            "x402",
-            "mpp"
-          ],
-          "pricingMode": "fixed",
-          "price": "0.001000",
-          "offers": [
-            {
-              "method": "tempo",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
-              "chainId": 4217
-            },
-            {
-              "method": "evm",
-              "intent": "charge",
-              "amount": "1000",
-              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "chainId": 8453
-            }
-          ]
-        },
-        "x-payment-required": true,
-        "parameters": [
-          {
-            "name": "toolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "au-data-gov.organization_search"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "description": "Free-text search on organization name/title (e.g. \"health\")"
+                    "description": "ILOSTAT dataflow id, from ilostat.dataflows (e.g. \"DF_EMP_TEMP_SEX_AGE_NB\" for employment by sex and age).",
+                    "minLength": 1
                   },
-                  "limit": {
+                  "key": {
+                    "type": "string",
+                    "description": "SDMX dot-separated dimension filter key in dimension position order (e.g. \"USA.A.....\" for a country restricted to United States, all other dimensions unfiltered). Use \"all\" (default) to fetch every series unfiltered — combine with ilostat.structure to build a narrower key and avoid oversized responses."
+                  },
+                  "start_period": {
+                    "type": "string",
+                    "description": "Start of period range, e.g. \"2020\" (annual) or \"2020-01\" (monthly). Takes precedence over last_n_observations when set."
+                  },
+                  "end_period": {
+                    "type": "string",
+                    "description": "End of period range, e.g. \"2024\" (annual) or \"2024-12\" (monthly). Takes precedence over last_n_observations when set."
+                  },
+                  "last_n_observations": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 50,
-                    "description": "Max organizations to return (1-50, default 20)"
+                    "maximum": 100,
+                    "description": "Return only the most recent N observations per series (max 100, default 10). Ignored if start_period or end_period is set."
                   }
-                }
+                },
+                "required": [
+                  "dataflow_id"
+                ]
               }
             }
           }

@@ -479,6 +479,9 @@
     "igdb.game_media": "healthy",
     "igdb.game_search": "healthy",
     "igdb.platform_info": "healthy",
+    "ilostat.data": "healthy",
+    "ilostat.dataflows": "healthy",
+    "ilostat.structure": "healthy",
     "imf.current_account": "healthy",
     "imf.fiscal_balance": "healthy",
     "imf.gdp_growth": "healthy",
@@ -1196,7 +1199,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1298,
+      "count": 1297,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1210,6 +1213,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1320,
+  "tools_count": 1319,
   "version": "2.3.0"
 }
