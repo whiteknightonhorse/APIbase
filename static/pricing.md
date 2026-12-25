@@ -16,7 +16,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 | Standard | $0.01 – $0.99 | Most tools — weather, finance, geocoding, entertainment, e-commerce lookups |
 | Premium | $1 and above | Domain registration |
 
-Micro (1290 of the tools, under $0.01). Standard (22 of the tools, $0.01–$0.99). Premium (0 of the tools, $1 and above).
+Micro (1294 of the tools, under $0.01). Standard (22 of the tools, $0.01–$0.99). Premium (0 of the tools, $1 and above).
 
 Exact per-tool prices: full JSON catalog at https://apibase.pro/api/v1/tools (filter with `?tier=micro|standard|premium` or `?max_price=N`) or the human-readable catalog page https://apibase.pro/catalog. Defaults and parameters: [/llms.txt](/llms.txt).
 
