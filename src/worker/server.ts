@@ -182,9 +182,7 @@ registerJob({
   name: 'dispute-verdicts',
   cron: '*/10 * * * *',
   expect_every_s: 30 * 60,
-  run: async () => {
-    await runDisputeVerdictsSafe();
-  },
+  run: () => runDisputeVerdictsSafe(),
 });
 // Key-mismatch guard and crash recovery at boot.
 setTimeout(() => {

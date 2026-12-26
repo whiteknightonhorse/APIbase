@@ -122,6 +122,8 @@ export interface RunSummary {
   released: number;
   confirmed: number;
   filed: number;
+  /** Set only when the pass failed. */
+  error?: string;
 }
 
 const emptySummary = (): RunSummary => ({
@@ -393,9 +395,8 @@ export async function runDisputeVerdicts(deps: WorkerDeps): Promise<RunSummary> 
       await deps.store.markOverdueAlerted(id);
     }
   } catch (e) {
-    deps.log('error', 'dispute verdict pass failed', {
-      err: String((e as Error)?.message ?? e).slice(0, 200),
-    });
+    sum.error = String((e as Error)?.message ?? e).slice(0, 200);
+    deps.log('error', 'dispute verdict pass failed', { err: sum.error });
   }
   return sum;
 }

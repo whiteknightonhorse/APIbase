@@ -39,6 +39,9 @@ import { recordRefundOwed } from '../services/refund-ledger.service';
 
 const LOCK_KEY = 'dispute:verdicts:run';
 const LOCK_TTL_S = 600;
+const FAIL_STREAK_KEY = 'dispute:verdicts:fail_streak';
+const FAIL_STREAK_TTL_S = 24 * 3600;
+const FAIL_STREAK_ALERT_AT = 3;
 /** A billed 5xx receipt is flagged only once it is this old (the settle has had time to land). */
 const FLAG_MIN_AGE_MIN = 10;
 const FLAG_LOOKBACK_DAYS = 30;
@@ -313,6 +316,27 @@ export async function flagPaymentWithoutReceipt(tx: string, flagLine: string): P
   );
 }
 
+/** T-1094: count failed passes in a row; the third one writes the alert, later ones are silent. */
+async function trackFailStreak(
+  redis: Awaited<ReturnType<typeof ensureRedisConnected>>,
+  store: WorkerStore,
+  error: string | undefined,
+): Promise<void> {
+  if (error === undefined) {
+    await redis.del(FAIL_STREAK_KEY);
+    return;
+  }
+  const passes = await redis.incr(FAIL_STREAK_KEY);
+  await redis.expire(FAIL_STREAK_KEY, FAIL_STREAK_TTL_S);
+  if (passes === FAIL_STREAK_ALERT_AT) {
+    await store.alert('dispute_lane_unreachable', { severity: 'warning', passes, error });
+  }
+}
+
+/**
+ * One locked run. null = lane off or another run holds the lock. Throws when the pass failed or
+ * could not run, so the job runner records the run as failed.
+ */
 export async function runDisputeVerdictsSafe(): Promise<RunSummary | null> {
   const cfg = disputeCfgFromEnv();
   if (!cfg.receiptContract && !cfg.paymentContract) {
@@ -320,29 +344,40 @@ export async function runDisputeVerdictsSafe(): Promise<RunSummary | null> {
     return null;
   }
   let redis;
+  let got;
   try {
     redis = await ensureRedisConnected();
+    got = await redis.set(LOCK_KEY, String(process.pid), 'EX', LOCK_TTL_S, 'NX');
   } catch (e) {
-    logger.warn({ err: String(e) }, 'dispute verdicts: redis unavailable, run skipped');
-    return null;
+    throw new Error(`dispute verdicts: redis unavailable, run skipped: ${String(e)}`);
   }
-  const got = await redis.set(LOCK_KEY, String(process.pid), 'EX', LOCK_TTL_S, 'NX');
   if (got !== 'OK') return null;
+  let summary: RunSummary | null = null;
+  let failure: string | undefined;
   try {
-    const deps: WorkerDeps = {
-      cfg,
-      gl: makePort(),
-      facts: makeFacts(),
-      store: makePrismaStore(),
-      log: (level, msg, extra) => logger[level](extra ?? {}, msg),
-    };
-    const summary = await runDisputeVerdicts(deps);
-    logger.info({ ...summary }, 'dispute verdict pass done');
-    return summary;
-  } catch (e) {
-    logger.error({ err: String(e) }, 'dispute verdict run failed');
-    return null;
+    const store = makePrismaStore();
+    try {
+      const deps: WorkerDeps = {
+        cfg,
+        gl: makePort(),
+        facts: makeFacts(),
+        store,
+        log: (level, msg, extra) => logger[level](extra ?? {}, msg),
+      };
+      summary = await runDisputeVerdicts(deps);
+      failure = summary.error;
+    } catch (e) {
+      logger.error({ err: String(e) }, 'dispute verdict run failed');
+      failure = String((e as Error)?.message ?? e).slice(0, 200);
+    }
+    if (failure === undefined) logger.info({ ...summary }, 'dispute verdict pass done');
+    // A streak write that fails must not replace the result of the pass itself.
+    await trackFailStreak(redis, store, failure).catch((e) =>
+      logger.warn({ err: String(e) }, 'dispute verdicts: fail streak write failed'),
+    );
   } finally {
     await redis.del(LOCK_KEY).catch(() => undefined);
   }
+  if (failure !== undefined) throw new Error(`dispute verdict pass failed: ${failure}`);
+  return summary;
 }

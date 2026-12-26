@@ -437,3 +437,22 @@ describe('filing lane', () => {
     expect(r.alerts).toHaveLength(2);
   });
 });
+
+describe('T-1094: a failed pass is reported in the summary', () => {
+  it('a: resolves with the error (at most 200 characters) and logs the failure once', async () => {
+    const r = rig({});
+    r.deps.gl.call = async () => {
+      throw new Error('x'.repeat(500));
+    };
+    const log = jest.fn();
+    r.deps.log = log;
+    const s = await runDisputeVerdicts(r.deps);
+    expect(s).toHaveProperty('error', 'x'.repeat(200));
+    expect(log.mock.calls.filter((c) => c[1] === 'dispute verdict pass failed')).toHaveLength(1);
+  });
+
+  it('b: a healthy pass has no error key', async () => {
+    const r = rig({ [D1]: rec() }, { receipts: { [RID]: receiptBody() } });
+    expect(await runDisputeVerdicts(r.deps)).not.toHaveProperty('error');
+  });
+});
