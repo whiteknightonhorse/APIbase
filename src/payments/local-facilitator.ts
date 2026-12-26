@@ -8,14 +8,7 @@ import type {
   SettleResponse,
   SupportedResponse,
 } from '@x402/core/types';
-import {
-  encodeFunctionData,
-  getAddress,
-  multicall3Abi,
-  parseAbi,
-  parseSignature,
-  type Hex,
-} from 'viem';
+import { encodeFunctionData, getAddress, parseAbi, parseSignature, type Hex } from 'viem';
 import { getOperatorWallet } from './operator-signer';
 import { withOperatorLock } from './operator-lock';
 
@@ -53,6 +46,36 @@ const usdcTransferAbi = parseAbi([
   'function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)',
   'function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, bytes signature)',
 ]);
+
+/** Multicall3.sol (github.com/mds1/multicall): `aggregate3(Call3[] calldata calls) public payable`. */
+const aggregate3Abi = [
+  {
+    type: 'function',
+    name: 'aggregate3',
+    stateMutability: 'payable',
+    inputs: [
+      {
+        name: 'calls',
+        type: 'tuple[]',
+        components: [
+          { name: 'target', type: 'address' },
+          { name: 'allowFailure', type: 'bool' },
+          { name: 'callData', type: 'bytes' },
+        ],
+      },
+    ],
+    outputs: [
+      {
+        name: 'returnData',
+        type: 'tuple[]',
+        components: [
+          { name: 'success', type: 'bool' },
+          { name: 'returnData', type: 'bytes' },
+        ],
+      },
+    ],
+  },
+] as const;
 
 /** Receipt wait for the Multicall3 settle; on expiry the result is `transaction: ""` (as the SDK). */
 const FEE_SPLIT_RECEIPT_TIMEOUT_MS = 30_000;
@@ -184,7 +207,7 @@ export class LocalFacilitatorClient implements FacilitatorClient {
     const tx = await withOperatorLock(this.operatorAddress, async () => {
       const hash = await signer.writeContract({
         address: multicall,
-        abi: multicall3Abi,
+        abi: aggregate3Abi,
         functionName: 'aggregate3',
         args: [
           [
