@@ -213,3 +213,4 @@ docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbas
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	the tool is not run a second time	-	T-1105
 static/llms.txt	https://apibase.pro/llms.txt	must-contain	a new payment is a new call	-	T-1105
 README.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/README.md	must-contain	Retrying a tool that sends, creates or orders	-	T-1105
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	apibase/idempotent_replay	-	T-1104

@@ -165,6 +165,11 @@ export async function finalizePipelineIdempotency(
     await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
     return;
   }
+  // T-1104: a 402 challenge is not a result; the paid retry with the same key must run.
+  if (responseStatus === 402) {
+    await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
+    return;
+  }
   await finalizeIdempotency(
     ctx.agentId,
     ctx.idempotencyKey,

@@ -22,6 +22,7 @@ import {
   x402SettleStatus,
 } from '../services/public-receipt.service';
 import { NO_RECEIPT, recordDedupAfterCharge } from '../services/cache.service';
+import { finalizePipelineIdempotency } from '../services/idempotency.service';
 import { disputeUrl, receiptUrl } from '../services/public-receipt.service';
 import { getDefinitionSha256 } from './tool-fingerprint';
 import { servedToolDefinitions } from './served-tools';
@@ -42,6 +43,7 @@ export { TOOL_DEFINITIONS } from './tool-definitions';
 
 const MCP_IDEMPOTENCY_KEY_META_KEY = 'apibase/idempotency_key';
 const MCP_CHARGED_META_KEY = 'apibase/charged';
+const MCP_REPLAY_META_KEY = 'apibase/idempotent_replay';
 const MCP_SETTLE_META_KEY = 'apibase/settle';
 
 /**
@@ -185,6 +187,14 @@ export function registerTools(
         }
 
         const result = await runPipeline(ctx);
+        // T-1104: the IDEMPOTENCY stage answers a repeat with the stored status and body.
+        const replay =
+          !result.ok && result.error.error === 'idempotency_hit'
+            ? {
+                ok: result.error.code >= 200 && result.error.code < 300,
+                text: result.error.message,
+              }
+            : undefined;
 
         // T-0795: internal counters; never throws into or delays the tool call.
         try {
@@ -198,6 +208,8 @@ export function registerTools(
             } else {
               outcome = 'ok_unpaid';
             }
+          } else if (replay?.ok) {
+            outcome = 'ok_unpaid';
           } else {
             outcome = result.error.code === 402 ? 'payment_required' : 'error';
           }
@@ -223,6 +235,8 @@ export function registerTools(
                 }
               : undefined;
           const responseText = JSON.stringify(result.value.responseBody);
+          // T-1104: complete the idempotency record, so a repeat returns this result.
+          await finalizePipelineIdempotency(result.value, 'SUCCESS', 200, responseText);
           // A-GA-01: public receipt of a billed on-chain call. Planned here (id + canonical body),
           // announced in `_meta`, written on the next tick -- decoupled from the returned result;
           // a failed write is only logged.
@@ -288,6 +302,33 @@ export function registerTools(
           };
         }
 
+        if (replay) {
+          const text = replay.text;
+          return replay.ok
+            ? {
+                content: [{ type: 'text' as const, text }],
+                structuredContent: { result: JSON.parse(text) as unknown },
+                _meta: { [MCP_REPLAY_META_KEY]: true, [MCP_CHARGED_META_KEY]: false },
+              }
+            : {
+                isError: true,
+                content: [{ type: 'text' as const, text }],
+                _meta: { [MCP_REPLAY_META_KEY]: true },
+              };
+        }
+
+        const errorText = JSON.stringify({
+          error: result.error.error,
+          message: result.error.message,
+          request_id: requestId,
+          // T-1104: REST already sends retry_after with a conflict.
+          ...(result.error.error === 'conflict' && result.error.retryAfter
+            ? { retry_after: result.error.retryAfter }
+            : {}),
+          ...(result.error.extra ?? {}),
+        });
+        await finalizePipelineIdempotency(ctx, 'FAILED', result.error.code || 500, errorText);
+
         // T-0429: x402 MCP transport v2. A 402 keeps isError + the JSON text as before and ALSO
         // carries the PaymentRequired object (the same body the HTTP 402 returns) in `_meta`, plus
         // in structuredContent where @x402/mcp clients look first.
@@ -303,17 +344,7 @@ export function registerTools(
           );
           return {
             isError: true,
-            content: [
-              {
-                type: 'text' as const,
-                text: JSON.stringify({
-                  error: result.error.error,
-                  message: result.error.message,
-                  request_id: requestId,
-                  ...(result.error.extra ?? {}),
-                }),
-              },
-            ],
+            content: [{ type: 'text' as const, text: errorText }],
             structuredContent: required,
             _meta: { [MCP_PAYMENT_REQUIRED_META_KEY]: required },
           };
@@ -321,17 +352,7 @@ export function registerTools(
 
         return {
           isError: true,
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify({
-                error: result.error.error,
-                message: result.error.message,
-                request_id: requestId,
-                ...(result.error.extra ?? {}),
-              }),
-            },
-          ],
+          content: [{ type: 'text' as const, text: errorText }],
         };
       },
     );

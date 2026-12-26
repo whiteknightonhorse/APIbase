@@ -96,10 +96,11 @@ export async function runPipeline(
   const carryDisconnect = (): void => {
     if (input.clientDisconnected) ctx.clientDisconnected = input.clientDisconnected;
   };
-  // A stopped call that lost its client hands the caller the live context (agentId, executionId,
-  // billing state), so the idempotency record can be dropped.
-  const handBackIfDisconnected = (): void => {
-    if (ctx.clientDisconnected) Object.assign(input, ctx);
+  // A stopped call that carries an idempotency key, or lost its client, hands the caller the live
+  // context (agentId, executionId, billing state), so the idempotency record can be completed
+  // (T-1104) or dropped (T-1103).
+  const handBackToCaller = (): void => {
+    if (ctx.idempotencyKey || ctx.clientDisconnected) Object.assign(input, ctx);
   };
 
   for (const stage of PIPELINE_STAGES) {
@@ -206,7 +207,7 @@ export async function runPipeline(
         if (ctx.isLockOwner && ctx.cacheKey) {
           await releaseLock(ctx.cacheKey).catch(() => {});
         }
-        handBackIfDisconnected();
+        handBackToCaller();
         return result;
       }
 
@@ -225,7 +226,7 @@ export async function runPipeline(
 
       carryDisconnect();
       await recordMppRefundIfOwed(ctx, stage.name, { code: 500, error: 'internal_error' }, true);
-      handBackIfDisconnected();
+      handBackToCaller();
 
       // Release single-flight lock if owned (prevents 30s hang on uncaught errors)
       if (ctx.isLockOwner && ctx.cacheKey) {

@@ -16,7 +16,7 @@ jest.mock('../../src/config/logger', () => ({
   logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
 
-// Minimal fake Redis: only get/set are used by idempotency.service.ts.
+// Minimal fake Redis: only get/set/del are used by idempotency.service.ts.
 function createFakeRedis() {
   const store = new Map<string, string>();
   return {
@@ -26,6 +26,9 @@ function createFakeRedis() {
     async set(key: string, value: string, ..._args: unknown[]): Promise<'OK'> {
       store.set(key, value);
       return 'OK';
+    },
+    async del(key: string): Promise<number> {
+      return store.delete(key) ? 1 : 0;
     },
   };
 }
@@ -82,8 +85,8 @@ describe('idempotency replay semantics', () => {
     await finalizePipelineIdempotency(
       { idempotencyKey: key, agentId, executionId, currentStage: 'ESCROW' },
       'FAILED',
-      402,
-      JSON.stringify({ error: 'payment_required' }),
+      422,
+      JSON.stringify({ error: 'provider_rejected' }),
     );
 
     const replay = await checkIdempotency(agentId, key);
@@ -91,7 +94,7 @@ describe('idempotency replay semantics', () => {
     // forever within the TTL. It must instead resolve to the cached outcome.
     expect(replay.action).toBe('return_cached');
     if (replay.action === 'return_cached') {
-      expect(replay.statusCode).toBe(402);
+      expect(replay.statusCode).toBe(422);
     }
   });
 
@@ -122,6 +125,19 @@ describe('idempotency replay semantics', () => {
       expect(replay.statusCode).toBe(200);
       expect(JSON.parse(replay.body)).toEqual({ result: 'prior' });
     }
+  });
+
+  it('a 402 is never stored: the PENDING record is dropped and the retry proceeds', async () => {
+    const key = 'key-402';
+    await setPending(agentId, key, 'exec-402');
+    await finalizePipelineIdempotency(
+      { idempotencyKey: key, agentId, executionId: 'exec-402', currentStage: 'ESCROW' },
+      'FAILED',
+      402,
+      JSON.stringify({ error: 'payment_required' }),
+    );
+
+    expect((await checkIdempotency(agentId, key)).action).toBe('proceed');
   });
 
   it('no-ops when there is no idempotency key at all', async () => {
