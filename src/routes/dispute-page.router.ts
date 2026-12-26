@@ -28,8 +28,8 @@ import { escAttr, metaTags, SITE_FOOTER, SITE_NAV, SITE_NAV_CSS } from '../shop/
  */
 
 /** Published refund policy file (static/policy/refunds.json); a test pins both values to the file. */
-export const POLICY_VERSION = '2026-11-09.1';
-export const POLICY_SHA256 = '0bb0d0c9aef195a349a48c44dc497b9620b3e4fee07989cf41b6931aeef1e3fb';
+export const POLICY_VERSION = '2026-12-26.1';
+export const POLICY_SHA256 = '7b670b0a62fe1a81c4e379421a1fbec5989287db369395bfa42a0bf64c94799d';
 export const RECEIPT_DISPUTE_CONTRACT = '0xe4e75ac47bf8350Ff705a552b7453Cf7726eF893';
 export const PAYMENT_DISPUTE_CONTRACT = '0x34e8335b70546fb37c9f2c06d472208b13b8f168';
 export const STORE_TIMEOUT_MS = 5000;

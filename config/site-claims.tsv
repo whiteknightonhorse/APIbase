@@ -205,3 +205,4 @@ docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbas
 static/partners.html	https://apibase.pro/partners	must-contain	the right to offer the API	-	T-1089
 static/attest/index.html	https://apibase.pro/attest/	must-contain	Attesting on GenLayer is switched off	-	T-1093
 static/attest/index.html	https://apibase.pro/attest/	must-not-contain	read directly from the Bradbury RPC	-	T-1093
+static/policy/refunds.json	https://apibase.pro/policy/refunds.json	must-contain	"status": "unreachable"	-	T-1095

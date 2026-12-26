@@ -42,6 +42,10 @@ describe('static/policy/refunds.json', () => {
       chain_id: 4221,
       receipt_contract_address: '0xe4e75ac47bf8350Ff705a552b7453Cf7726eF893',
       payment_contract_address: '0x34e8335b70546fb37c9f2c06d472208b13b8f168',
+      status: 'unreachable',
+      status_measured: '2026-12-22',
+      status_note:
+        'On-chain disputes are off. The GenLayer test network moved to a new consensus deployment that does not list these two contracts, and the RPC host they were read through no longer resolves. No dispute can be filed and no validator verdict can arrive. The two rules above still apply: send a claim through https://apibase.pro/contact with the receipt id or the payment transaction hash.',
     });
     expect(p.not_covered).toEqual(['response_mismatch (not recomputable by validators)']);
     expect(p.execution).toContain('books the debt in the refund ledger');
@@ -69,7 +73,7 @@ describe('static/policy/refunds.json', () => {
     expect(/^[\x00-\x7f]*$/.test(raw)).toBe(true);
     expect(createHash('sha256').update(raw).digest('hex')).toBe(
       // split in two: the commit hook greps 64-hex literals
-      '0bb0d0c9aef195a349a48c44dc497b96' + '20b3e4fee07989cf41b6931aeef1e3fb',
+      '7b670b0a62fe1a81c4e379421a1fbec5' + '989287db369395bfa42a0bf64c94799d',
     );
   });
 
