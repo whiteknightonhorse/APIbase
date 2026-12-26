@@ -25,6 +25,7 @@ import { STAGE_NAMES } from '../src/pipeline/types';
 import * as H from '../src/config/http-headers';
 import { LEGAL_DOC_IDS, readLegalFile } from '../src/shop/legal/legal-docs';
 import { CHAIN_ID, CONTRACT_ADDRESS, EXPLORER_BASE, RPC_URL } from './attest/attest-view';
+import { GENLAYER_STATE } from '../src/genlayer/gen-state';
 
 const ROOT = resolve(__dirname, '..');
 const SRC_ROOT = process.env.SITE_FACTS_ROOT ? resolve(process.env.SITE_FACTS_ROOT) : ROOT;
@@ -291,6 +292,8 @@ async function build(): Promise<string> {
       contract_address: CONTRACT_ADDRESS,
       explorer_host: new URL(EXPLORER_BASE).host,
       rpc_host: new URL(RPC_URL).host,
+      live: GENLAYER_STATE.live,
+      state_measured: GENLAYER_STATE.measured,
     },
     headers,
     integrator: mcp.integrator,

@@ -1058,7 +1058,9 @@
     "chain_id": 4221,
     "contract_address": "0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E",
     "explorer_host": "scan.bradbury.genlayer.com",
-    "rpc_host": "rpc-bradbury.genlayer.com"
+    "live": false,
+    "rpc_host": "rpc-bradbury.genlayer.com",
+    "state_measured": "2026-12-22"
   },
   "headers": {
     "PAYMENT_SIGNATURE": "payment-signature",

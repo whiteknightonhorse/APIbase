@@ -13,7 +13,7 @@ export const RPC_URL = 'https://rpc-bradbury.genlayer.com';
 export const EXPLORER_BASE = 'https://scan.bradbury.genlayer.com';
 export const RESET_DATE = '2026-10-24';
 export const NETWORK_NOTE =
-  'Records before the 2026-10-24 reset were not carried over; only attestations on Bradbury Phase 2 are shown.';
+  'Records before the 2026-10-24 reset were not carried over to Bradbury Phase 2.';
 export const FEE_NOTE = 'Bradbury is a test network; the fee is test GEN, not money.';
 /** A read that gets no answer in this long is shown as "network did not answer" instead of hanging. */
 export const RPC_TIMEOUT_MS = 10000;

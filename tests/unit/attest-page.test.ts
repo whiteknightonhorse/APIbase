@@ -225,7 +225,7 @@ describe('wallet-less state', () => {
     expect(attestBlockReason(true, null)).toMatch(/receipt id/);
     expect(attestBlockReason(true, ID)).toBeNull();
     const html = readFileSync(join(ROOT, 'static/attest/index.html'), 'utf-8');
-    expect(html).toMatch(/<button id="attest-btn"[^>]* disabled>/);
+    expect(html).not.toContain('attest-btn');
     expect(html).toContain('id="attestations"');
   });
 });
@@ -239,7 +239,6 @@ describe('page and pins', () => {
       'Attestations are produced by GenLayer validators, each of which fetches this receipt and the USDC transfer on Base independently; APIbase cannot alter the result.',
     );
     expect(html).toMatch(/only x402 calls settled on Base, and only billed calls/);
-    expect(html).toContain('testnet-faucet.genlayer.foundation');
     expect(html).toContain('chain 4221');
   });
 
@@ -285,7 +284,6 @@ describe('Bradbury Phase 2 pins and fee quote', () => {
     expect(bundle).toContain(CONTRACT_ADDRESS);
     expect(readme).toContain(`${EXPLORER_BASE}/address/${CONTRACT_ADDRESS}`);
     expect(html).toContain('Bradbury Phase 2');
-    expect(html).toContain(FEE_NOTE);
   });
 
   it('quotes the fee in GEN before signing', () => {

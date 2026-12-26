@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import rateLimit from 'express-rate-limit';
 import { logger } from '../config/logger';
 import { isInternalWallet } from '../config/internal-wallets';
+import { GENLAYER_STATE, type GenlayerState } from '../genlayer/gen-state';
 import { judgeReceipt, isTxHash, type RuleOutcome } from '../payments/dispute-rules';
 import { receiptIndexForTx, type ReceiptIndex } from '../services/receipt-index.service';
 import {
@@ -21,6 +22,9 @@ import { escAttr, metaTags, SITE_FOOTER, SITE_NAV, SITE_NAV_CSS } from '../shop/
  * The HTML is built from the receipt store / the by-tx index only. No chain RPC is awaited here (the
  * browser script reads GenLayer and Base itself), and each store read has a 5 s hard timeout that
  * turns into the `not_measured` state instead of a hang or an invented answer.
+ *
+ * T-1093: while GENLAYER_STATE.live is false the claim pages carry no wallet block and no script, so
+ * the browser sends no GenLayer request.
  */
 
 /** Published refund policy file (static/policy/refunds.json); a test pins both values to the file. */
@@ -180,15 +184,31 @@ ${SITE_FOOTER}
 </html>`;
 }
 
-const policyBlock = (): string =>
-  `<p class="note info">Rule version <code>${esc(POLICY_VERSION)}</code>, sha256 <code>${esc(POLICY_SHA256)}</code> of <a href="/policy/refunds.json">/policy/refunds.json</a>. Validators decide; a REFUND verdict is executed by APIbase only after it recomputes the same rule.</p>`;
+const policyBlock = (state: GenlayerState): string => {
+  const who = state.live
+    ? 'Validators decide; a REFUND verdict is executed by APIbase only after it recomputes the same rule.'
+    : "The preview is APIbase's own computation of that rule. No validator verdict can be requested while on-chain disputes are switched off.";
+  return `<p class="note info">Rule version <code>${esc(POLICY_VERSION)}</code>, sha256 <code>${esc(POLICY_SHA256)}</code> of <a href="/policy/refunds.json">/policy/refunds.json</a>. ${who}</p>`;
+};
 
-function previewBlock(p: Preview): string {
+function previewBlock(p: Preview, state: GenlayerState): string {
   const tone = p.verdict === 'REFUND' ? '' : ' warn';
   return `<h2>Preview of the rule</h2>
 <div class="card" id="preview" data-verdict="${escAttr(p.verdict)}"><span class="badge">${esc(p.verdict)}</span>
 <p id="preview-sentence" class="note${tone}">${esc(p.sentence)}</p></div>
-${policyBlock()}`;
+${policyBlock(state)}`;
+}
+
+/** T-1093: what the claim pages say instead of the wallet block while the switch is off. */
+function offBlock(claim: 'receipt' | 'payment', subject: string): string {
+  const refundState =
+    claim === 'receipt'
+      ? ` The refund state of this receipt is at <a href="/r/${esc(subject)}.refund.json">/r/${esc(subject)}.refund.json</a>.`
+      : '';
+  return `<h2>On-chain disputes are switched off</h2>
+<p class="note warn">Measured on 2026-12-22: the GenLayer test network moved to a new consensus deployment that does not list the dispute contracts, and the RPC host this page read from no longer resolves. No dispute can be filed here and no validator verdict can arrive. This page sends no request to GenLayer.</p>
+<h2>What you can do now</h2>
+<p>Send the claim through <a href="/contact">the contact form</a> and quote <code>${esc(subject)}</code>. The published rule still applies, and the preview above is what it decides for this case.${refundState}</p>`;
 }
 
 /** The wallet section: the visible text is server-rendered, dispute.js wires the button. */
@@ -211,22 +231,31 @@ function pairs(rows: Array<[string, string]>): string {
   return `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
-export function renderDisputeForm(): string {
+export function renderDisputeForm(state: GenlayerState = GENLAYER_STATE): string {
+  const offNote = state.live
+    ? ''
+    : '\n<p class="note warn">On-chain disputes are switched off (measured 2026-12-22). The preview below still shows what the published rule decides; send a claim through <a href="/contact">the contact form</a>.</p>';
   return page({
     title: 'Dispute an APIbase payment or receipt',
-    description:
-      'Ask GenLayer validators to judge an APIbase receipt or a payment that has no receipt, with a preview of the rule before you sign.',
+    description: state.live
+      ? 'Ask GenLayer validators to judge an APIbase receipt or a payment that has no receipt, with a preview of the rule before you sign.'
+      : 'Preview what the published APIbase refund rule decides for a receipt or for a payment that has no receipt. On-chain filing is switched off.',
     path: '/dispute/',
     body: `<h1>Dispute an APIbase payment or receipt</h1>
-<p>Two closed claims exist: a billed call whose upstream answered 5xx, and a USDC payment to APIbase that has no receipt. Open <code>/dispute/?r=&lt;receipt id&gt;</code> or paste a Base payment transaction hash below.</p>
+<p>Two closed claims exist: a billed call whose upstream answered 5xx, and a USDC payment to APIbase that has no receipt. Open <code>/dispute/?r=&lt;receipt id&gt;</code> or paste a Base payment transaction hash below.</p>${offNote}
 <form method="get" action="/dispute/"><label for="tx">Payment transaction (Base)</label>
 <input id="tx" name="tx" type="text" pattern="0x[0-9a-fA-F]{64}" placeholder="0x..." required>
 <button type="submit">Preview the rule</button></form>
-${policyBlock()}`,
+${policyBlock(state)}`,
   });
 }
 
-export function renderDisputeReceipt(id: string, body: string | null, measured: boolean): string {
+export function renderDisputeReceipt(
+  id: string,
+  body: string | null,
+  measured: boolean,
+  state: GenlayerState = GENLAYER_STATE,
+): string {
   if (body === null && measured) {
     return page({
       title: 'No such APIbase receipt',
@@ -245,18 +274,23 @@ export function renderDisputeReceipt(id: string, body: string | null, measured: 
       : previewReceipt(body);
   return page({
     title: `Dispute APIbase receipt ${id}`,
-    description:
-      'Preview what GenLayer validators would decide for this APIbase receipt, then file the dispute with your wallet.',
+    description: state.live
+      ? 'Preview what GenLayer validators would decide for this APIbase receipt, then file the dispute with your wallet.'
+      : 'Preview what the published refund rule decides for this APIbase receipt. On-chain filing is switched off.',
     path: `/dispute/?r=${id}`,
-    script: true,
+    script: state.live,
     body: `<h1>Dispute this receipt</h1>
 <p>Receipt <a href="/r/${esc(id)}">${esc(id)}</a> (<a href="/r/${esc(id)}.json">JSON</a>). Claim: <code>upstream_failed_but_billed</code>.</p>
-${previewBlock(preview)}
-${walletBlock('receipt', id)}`,
+${previewBlock(preview, state)}
+${state.live ? walletBlock('receipt', id) : offBlock('receipt', id)}`,
   });
 }
 
-export function renderDisputeTx(tx: string, ix: ReceiptIndex | null): string {
+export function renderDisputeTx(
+  tx: string,
+  ix: ReceiptIndex | null,
+  state: GenlayerState = GENLAYER_STATE,
+): string {
   const preview: Preview = ix
     ? previewPayment(ix)
     : {
@@ -266,14 +300,15 @@ export function renderDisputeTx(tx: string, ix: ReceiptIndex | null): string {
       };
   return page({
     title: `Dispute APIbase payment ${tx.slice(0, 10)}`,
-    description:
-      'Preview what GenLayer validators would decide for a USDC payment to APIbase that has no receipt, then file with your wallet.',
+    description: state.live
+      ? 'Preview what GenLayer validators would decide for a USDC payment to APIbase that has no receipt, then file with your wallet.'
+      : 'Preview what the published refund rule decides for a USDC payment to APIbase that has no receipt. On-chain filing is switched off.',
     path: `/dispute/?tx=${tx}`,
-    script: true,
+    script: state.live,
     body: `<h1>Paid but no receipt?</h1>
 <p>Payment transaction <code>${esc(tx)}</code> on Base. Claim: <code>paid_without_receipt</code>.</p>
-${previewBlock(preview)}
-${walletBlock('payment', tx)}`,
+${previewBlock(preview, state)}
+${state.live ? walletBlock('payment', tx) : offBlock('payment', tx)}`,
   });
 }
 

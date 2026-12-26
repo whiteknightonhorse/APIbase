@@ -24,14 +24,11 @@ import {
   type Observed,
   type TxFound,
 } from './attest-view';
-import {
-  connectWallet,
-  hasWallet,
-  quoteAttest,
-  readTransaction,
-  readView,
-  sendAttest,
-} from './chain';
+import { GENLAYER_STATE } from '../../src/genlayer/gen-state';
+
+// T-1093: the chain module is loaded only on the live path (main below), so the off state builds no
+// GenLayer client. Every function that reads `chain` is reached from that path alone.
+let chain: typeof import('./chain');
 
 const POLL_MS = 4000;
 
@@ -151,7 +148,7 @@ async function loadAttestations(receiptId: string): Promise<AttestationCard[]> {
   const list = $('attestations');
   let idList;
   try {
-    idList = parseIdList(await readView('list_by_receipt', [receiptId]));
+    idList = parseIdList(await chain.readView('list_by_receipt', [receiptId]));
   } catch (e) {
     list.replaceChildren(
       el('p', `The list could not be read: ${readableError(e)}`, 'note warn'),
@@ -173,7 +170,7 @@ async function loadAttestations(receiptId: string): Promise<AttestationCard[]> {
   const cards: AttestationCard[] = [];
   for (const attestId of idList.ids) {
     try {
-      const card = attestationCard(attestId, await readView('get_attestation', [attestId]));
+      const card = attestationCard(attestId, await chain.readView('get_attestation', [attestId]));
       if (card.ok) {
         cards.push(card);
         nodes.push(attestationNode(card));
@@ -224,7 +221,7 @@ function track(hash: string, receiptId: string): void {
   const tick = async (): Promise<void> => {
     let read;
     try {
-      read = summariseTx(await readTransaction(hash));
+      read = summariseTx(await chain.readTransaction(hash));
     } catch (e) {
       read = { ok: false as const, why: readableError(e) };
     }
@@ -267,22 +264,35 @@ function track(hash: string, receiptId: string): void {
 
 // ---- boot --------------------------------------------------------------------------------
 
+const BAD_ID_NOTE = 'The receipt id in the address is not 32 lowercase hex characters.';
+
+/** T-1093: the off state -- the receipt and the dispute link only; no wallet, no chain request. */
+function showOffState(raw: string | null, receiptId: string | null): void {
+  $('contract-link').textContent = CONTRACT_ADDRESS;
+  if (receiptId === null) {
+    if (raw !== null) setNote('receipt-error', BAD_ID_NOTE, 'warn');
+    return;
+  }
+  ($('dispute-link') as HTMLAnchorElement).href = `/dispute/?r=${receiptId}`;
+  void showReceipt(receiptId);
+}
+
 async function main(): Promise<void> {
-  $('contract-link').replaceChildren(link(explorerAddressUrl(CONTRACT_ADDRESS), CONTRACT_ADDRESS));
   const raw = receiptFromQuery(window.location.search);
   const receiptId = parseReceiptId(raw);
+  if (!GENLAYER_STATE.live) {
+    showOffState(raw, receiptId);
+    return;
+  }
+  chain = await import('./chain');
+  $('contract-link').replaceChildren(link(explorerAddressUrl(CONTRACT_ADDRESS), CONTRACT_ADDRESS));
   const btn = $('attest-btn') as HTMLButtonElement;
-  const reason = attestBlockReason(hasWallet(), receiptId);
+  const reason = attestBlockReason(chain.hasWallet(), receiptId);
   btn.disabled = reason !== null;
   setNote('attest-reason', reason ?? '', 'info');
 
   if (receiptId === null) {
-    if (raw !== null)
-      setNote(
-        'receipt-error',
-        'The receipt id in the address is not 32 lowercase hex characters.',
-        'warn',
-      );
+    if (raw !== null) setNote('receipt-error', BAD_ID_NOTE, 'warn');
     return;
   }
   ($('dispute-link') as HTMLAnchorElement).href = `/dispute/?r=${receiptId}`;
@@ -293,17 +303,17 @@ async function main(): Promise<void> {
     btn.disabled = true;
     try {
       setNote('attest-reason', 'Connect the wallet and confirm the transaction there...', 'info');
-      const account = await connectWallet();
+      const account = await chain.connectWallet();
       let quote;
       try {
-        quote = await quoteAttest(account, receiptId);
+        quote = await chain.quoteAttest(account, receiptId);
       } catch (e) {
         setNote('attest-reason', estimateErrorText(e), 'warn');
         btn.disabled = false;
         return;
       }
       setNote('attest-reason', `${feeQuoteText(quote.feeValue)} Confirm in your wallet...`, 'info');
-      const hash = await sendAttest(account, receiptId, quote);
+      const hash = await chain.sendAttest(account, receiptId, quote);
       setNote(
         'attest-reason',
         'Transaction sent. Validators are now checking the receipt.',

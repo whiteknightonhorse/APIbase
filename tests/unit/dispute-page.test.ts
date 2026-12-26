@@ -17,6 +17,7 @@ import {
   createDisputePageRouter,
   previewPayment,
   previewReceipt,
+  renderDisputeReceipt,
 } from '../../src/routes/dispute-page.router';
 import { judgePayment } from '../../src/payments/dispute-rules';
 import {
@@ -133,7 +134,11 @@ describe('HTTP handlers', () => {
     expect(html).toContain(POLICY_VERSION);
     expect(html).toContain(POLICY_SHA256);
     expect(html).toContain('/policy/refunds.json');
-    expect(html).toContain('Bradbury is a test network; the fee is test GEN, not money.');
+    // T-1093: the wallet text exists only in the live state.
+    const live = { live: true, measured: '2026-12-22' };
+    expect(renderDisputeReceipt(ID, receipt({}), true, live)).toContain(
+      'Bradbury is a test network; the fee is test GEN, not money.',
+    );
     await s.close();
   });
 
@@ -141,7 +146,8 @@ describe('HTTP handlers', () => {
     const src = readFileSync(join(ROOT, 'src/routes/dispute-page.router.ts'), 'utf8');
     const imports = src
       .split('\n')
-      .filter((l) => /^import /.test(l))
+      // T-1093: the on/off switch is the one allowed import from src/genlayer; it imports nothing.
+      .filter((l) => /^import /.test(l) && !l.includes("'../genlayer/gen-state'"))
       .join('\n');
     expect(imports).not.toMatch(/genlayer|gen-call|viem|gen-client/);
   });
