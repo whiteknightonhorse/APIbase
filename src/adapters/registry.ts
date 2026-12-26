@@ -115,7 +115,6 @@ import { CompaniesHouseAdapter } from './companies-house';
 import { GleifAdapter } from './gleif';
 import { AssemblyAIAdapter } from './assemblyai';
 import { VatcomplyAdapter } from './vatcomply';
-import { CloudflareAdapter } from './cloudflare';
 import { NameSiloAdapter } from './namesilo';
 import { TelegramAdapter } from './telegram';
 import { BrowserbaseAdapter } from './browserbase';
@@ -923,12 +922,6 @@ export function resolveAdapter(toolId: string): BaseAdapter | undefined {
       const nsKey = (config as Record<string, unknown>).PROVIDER_KEY_NAMESILO as string | undefined;
       if (!nsKey) return undefined;
       return getOrCreate('namesilo', () => new NameSiloAdapter(nsKey));
-    }
-    case 'cloudflare': {
-      const cfKey = (config as Record<string, unknown>).CLOUDFLARE_API_KEY as string | undefined;
-      const cfEmail = (config as Record<string, unknown>).CLOUDFLARE_EMAIL as string | undefined;
-      if (!cfKey || !cfEmail) return undefined;
-      return getOrCreate('cloudflare', () => new CloudflareAdapter(cfKey, cfEmail));
     }
     case 'vatcomply':
       return getOrCreate('vatcomply', () => new VatcomplyAdapter());

@@ -6,7 +6,6 @@ jest.mock('../../../src/services/redis.service', () => ({
   getSharedRedis: () => ({}),
 }));
 
-import { CloudflareAdapter } from '../../../src/adapters/cloudflare';
 import { GleifAdapter } from '../../../src/adapters/gleif';
 import { BlueskyAdapter } from '../../../src/adapters/bluesky';
 import { IqairAdapter } from '../../../src/adapters/iqair';
@@ -34,14 +33,6 @@ interface Case {
 }
 
 const cases: Case[] = [
-  {
-    name: 'cloudflare',
-    adapter: new CloudflareAdapter('k', 'e@example.com'),
-    tool: 'cloudflare.zones_list',
-    upstream: { success: true, result: [{ id: 'z1', name: 'example.com' }], result_info: {} },
-    key: 'zones',
-    errUpstream: { success: false, errors: [{ message: 'bad', code: 1 }] },
-  },
   {
     name: 'gleif',
     adapter: new GleifAdapter(),

@@ -98,7 +98,6 @@ import { companiesHouseSchemas } from './companies-house.schema';
 import { gleifSchemas } from './gleif.schema';
 import { assemblyaiSchemas } from './assemblyai.schema';
 import { vatcomplySchemas } from './vatcomply.schema';
-import { cloudflareSchemas } from './cloudflare.schema';
 import { namesiloSchemas } from './namesilo.schema';
 import { clinicaltrialsSchemas } from './clinicaltrials.schema';
 import { absSchemas } from './abs.schema';
@@ -679,7 +678,6 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...gleifSchemas,
   ...assemblyaiSchemas,
   ...vatcomplySchemas,
-  ...cloudflareSchemas,
   ...namesiloSchemas,
   ...clinicaltrialsSchemas,
   ...absSchemas,

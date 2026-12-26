@@ -49,3 +49,7 @@ To keep the old response: connect to `https://apibase.pro/mcp?tools=all` for the
 ## Polymarket account tools removed (T-1109, 2026-12-23)
 
 `polymarket.trading.place_order`, `polymarket.trading.cancel_order`, `polymarket.trading.open_orders`, `polymarket.trading.history` and `polymarket.account.balance` are removed from MCP `tools/list` and from REST; they went off sale on 2026-12-23. They acted on an account held by APIbase and not on the caller's; the six Polymarket market-data tools are unchanged.
+
+## Cloudflare tools removed (T-1110, 2026-12-23)
+
+`infra.cloudflare.zones_list`, `infra.cloudflare.dns_list`, `infra.cloudflare.dns_create`, `infra.cloudflare.dns_delete`, `infra.cloudflare.zone_analytics` and `infra.cloudflare.purge_cache` are removed from MCP `tools/list` and from REST; they went off sale on 2026-12-23. They acted on the Cloudflare account held by APIbase and not on the caller's.

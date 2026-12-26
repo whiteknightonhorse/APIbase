@@ -316,10 +316,10 @@ autodev.vin_decode,vehicle.autodev.vin_decode,vehicle.autodev.vin_decode,vehicle
 pexels.search_photos,media.pexels.search_photos,media.pexels.search_photos,media,pexels,search_photos,mcpname_reuse
 pexels.search_videos,media.pexels.search_videos,media.pexels.search_videos,media,pexels,search_videos,mcpname_reuse
 pexels.curated,media.pexels.curated,media.pexels.curated,media,pexels,curated,mcpname_reuse
-browser.create_session,infra.browser.create_session,infra.browser.create_session,infra,browser,create_session,mcpname_reuse
-browser.session_status,infra.browser.session_status,infra.browser.session_status,infra,browser,session_status,mcpname_reuse
-browser.session_content,infra.browser.session_content,infra.browser.session_content,infra,browser,session_content,mcpname_reuse
-browser.list_sessions,infra.browser.list_sessions,infra.browser.list_sessions,infra,browser,list_sessions,mcpname_reuse
+browser.create_session,infra.browser.create_session,infrastructure.browser.create_session,infrastructure,browser,create_session,category_fallback
+browser.session_status,infra.browser.session_status,infrastructure.browser.session_status,infrastructure,browser,session_status,category_fallback
+browser.session_content,infra.browser.session_content,infrastructure.browser.session_content,infrastructure,browser,session_content,category_fallback
+browser.list_sessions,infra.browser.list_sessions,infrastructure.browser.list_sessions,infrastructure,browser,list_sessions,category_fallback
 telegram.send_message,messaging.telegram.send_message,messaging.telegram.send_message,messaging,telegram,send_message,category_fallback
 telegram.send_photo,messaging.telegram.send_photo,messaging.telegram.send_photo,messaging,telegram,send_photo,category_fallback
 telegram.send_document,messaging.telegram.send_document,messaging.telegram.send_document,messaging,telegram,send_document,category_fallback
@@ -332,12 +332,6 @@ namesilo.domain_register,domain.namesilo.register,infrastructure.namesilo.domain
 namesilo.domain_list,domain.namesilo.list,infrastructure.namesilo.domain_list,infrastructure,namesilo,domain_list,category_fallback
 namesilo.domain_info,domain.namesilo.info,infrastructure.namesilo.domain_info,infrastructure,namesilo,domain_info,category_fallback
 namesilo.get_prices,domain.namesilo.prices,infrastructure.namesilo.get_prices,infrastructure,namesilo,get_prices,category_fallback
-cloudflare.zones_list,infra.cloudflare.zones_list,infra.cloudflare.zones_list,infra,cloudflare,zones_list,mcpname_reuse
-cloudflare.dns_list,infra.cloudflare.dns_list,infra.cloudflare.dns_list,infra,cloudflare,dns_list,mcpname_reuse
-cloudflare.dns_create,infra.cloudflare.dns_create,infra.cloudflare.dns_create,infra,cloudflare,dns_create,mcpname_reuse
-cloudflare.dns_delete,infra.cloudflare.dns_delete,infra.cloudflare.dns_delete,infra,cloudflare,dns_delete,mcpname_reuse
-cloudflare.zone_analytics,infra.cloudflare.zone_analytics,infra.cloudflare.zone_analytics,infra,cloudflare,zone_analytics,mcpname_reuse
-cloudflare.purge_cache,infra.cloudflare.purge_cache,infra.cloudflare.purge_cache,infra,cloudflare,purge_cache,mcpname_reuse
 vatcomply.validate,tax.vatcomply.validate,world.vatcomply.validate,world,vatcomply,validate,category_fallback
 vatcomply.rates,tax.vatcomply.rates,world.vatcomply.rates,world,vatcomply,rates,category_fallback
 vatcomply.currencies,tax.vatcomply.currencies,world.vatcomply.currencies,world,vatcomply,currencies,category_fallback
