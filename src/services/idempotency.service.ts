@@ -149,6 +149,7 @@ export async function finalizePipelineIdempotency(
     clientDisconnected?: boolean;
     billingStatus?: string;
     mppRefundRecorded?: boolean;
+    providerCalled?: boolean;
   },
   status: 'SUCCESS' | 'FAILED',
   responseStatus: number,
@@ -165,8 +166,10 @@ export async function finalizePipelineIdempotency(
     await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
     return;
   }
-  // T-1104: a 402 challenge is not a result; the paid retry with the same key must run.
-  if (responseStatus === 402) {
+  // T-1104: a 402 challenge, or a 429/502/503 given before the tool was called, is not a result;
+  // the retry with the same key must run.
+  const refusedBeforeCall = [429, 502, 503].includes(responseStatus) && ctx.providerCalled !== true;
+  if (responseStatus === 402 || refusedBeforeCall) {
     await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
     return;
   }

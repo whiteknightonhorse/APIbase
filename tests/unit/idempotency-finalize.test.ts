@@ -140,6 +140,45 @@ describe('idempotency replay semantics', () => {
     expect((await checkIdempotency(agentId, key)).action).toBe('proceed');
   });
 
+  it.each([429, 502, 503])(
+    'a %i given before the tool was called is not stored: the retry proceeds',
+    async (status) => {
+      const key = `key-refused-${status}`;
+      await setPending(agentId, key, 'exec-refused');
+      await finalizePipelineIdempotency(
+        { idempotencyKey: key, agentId, executionId: 'exec-refused', currentStage: 'RATE_LIMIT' },
+        'FAILED',
+        status,
+        JSON.stringify({ error: 'refused' }),
+      );
+
+      expect(await fakeRedis.get(`idempotency:${agentId}:${key}`)).toBeNull();
+      expect((await checkIdempotency(agentId, key)).action).toBe('proceed');
+    },
+  );
+
+  it('a 502 after the tool was called is stored', async () => {
+    const key = 'key-called-502';
+    await setPending(agentId, key, 'exec-called');
+    await finalizePipelineIdempotency(
+      {
+        idempotencyKey: key,
+        agentId,
+        executionId: 'exec-called',
+        currentStage: 'PROVIDER_CALL',
+        providerCalled: true,
+      },
+      'FAILED',
+      502,
+      JSON.stringify({ error: 'bad_gateway' }),
+    );
+
+    expect(await checkIdempotency(agentId, key)).toMatchObject({
+      action: 'return_cached',
+      statusCode: 502,
+    });
+  });
+
   it('no-ops when there is no idempotency key at all', async () => {
     // Must not throw even with agentId/executionId absent.
     await expect(finalizePipelineIdempotency({}, 'SUCCESS', 200, '{}')).resolves.toBeUndefined();

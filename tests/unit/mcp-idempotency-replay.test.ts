@@ -134,9 +134,10 @@ jest.mock('../../src/pipeline/stages/moderation.stage', () => ({
 jest.mock('../../src/pipeline/stages/provider-call.stage', () => ({
   providerCallStage: {
     name: 'PROVIDER_CALL',
-    execute: async (c: object) => {
+    execute: async (c: PipelineContext) => {
       mockSeen.provider += 1;
       await mockPlan.gate;
+      c.providerCalled = true;
       return mockPlan.providerFail
         ? { ok: false, error: { code: 422, error: 'provider_rejected', message: 'bad input' } }
         : { ok: true, value: c };
@@ -329,7 +330,17 @@ describe('REST keyed call (T-1104)', () => {
   it('a failed call is stored and the repeat does not run the tool', async () => {
     mockPlan.providerFail = true;
     expect((await post()).status).toBe(422);
-    expect((await post()).status).toBe(422);
+    const repeat = await post();
+    expect(repeat.status).toBe(422);
+    expect(await repeat.json()).toMatchObject({ error: 'idempotency_hit', cached: true });
     expect(mockSeen.provider).toBe(1);
+  });
+
+  it('h: a 429 before ESCROW is not stored: the repeat with the same key runs', async () => {
+    mockPlan.rateLimited = true;
+    expect((await post()).status).toBe(429);
+    mockPlan.rateLimited = false;
+    expect((await post()).status).toBe(200);
+    expect(mockSeen).toEqual({ escrow: 1, provider: 1, settle: 1 });
   });
 });
