@@ -2239,6 +2239,10 @@
     "docs_url": "https://www.eia.gov/opendata",
     "pricing_url": "https://www.eia.gov/opendata/documentation.php",
     "limit_proof": "https://www.eia.gov/opendata/documentation.php 2026-10-14: programs \"must throttle the number of the requests they make per second and per hour\"; exceeding the limit temporarily suspends the key; thresholds not stated on the page; JSON responses return at most 5,000 rows (a row cap, not a request quota); free_limit=0 means no numeric quota is documented",
+    "probe": {
+      "method": "GET",
+      "expect_status": [200]
+    },
     "moderation_class": "data",
     "moderation_class_reviewed": true
   },
