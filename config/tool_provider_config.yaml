@@ -198,42 +198,6 @@ tools:
     upstream_cost_usd: "0"
     cache_ttl: 30
 
-  # Polymarket Phase 2 — Trading (UC-001 §3-§8)
-  - tool_id: polymarket.place_order
-    name: Polymarket Place Order
-    provider: polymarket
-    price_usd: "0.001"
-    upstream_cost_usd: "0"
-    cache_ttl: 0
-
-  - tool_id: polymarket.cancel_order
-    name: Polymarket Cancel Order
-    provider: polymarket
-    price_usd: "0.001"
-    upstream_cost_usd: "0"
-    cache_ttl: 0
-
-  - tool_id: polymarket.open_orders
-    name: Polymarket Open Orders
-    provider: polymarket
-    price_usd: "0.0005"
-    upstream_cost_usd: "0"
-    cache_ttl: 0
-
-  - tool_id: polymarket.trade_history
-    name: Polymarket Trade History
-    provider: polymarket
-    price_usd: "0.0005"
-    upstream_cost_usd: "0"
-    cache_ttl: 5
-
-  - tool_id: polymarket.balance
-    name: Polymarket Balance
-    provider: polymarket
-    price_usd: "0.0005"
-    upstream_cost_usd: "0"
-    cache_ttl: 5
-
   # polymarket.leaderboard — removed (Data API endpoint discontinued 2025+)
 
   # --- UC-002: Aviasales ---

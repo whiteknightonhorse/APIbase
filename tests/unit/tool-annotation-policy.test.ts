@@ -84,12 +84,6 @@ const EXPECTED: Record<string, Hints> = {
   'device.registry.command': { readOnlyHint: false, destructiveHint: true },
   'apibase.tools.call': { readOnlyHint: false, destructiveHint: true },
   'platform.batch.call': { readOnlyHint: false, destructiveHint: true },
-  'polymarket.trading.place_order': {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: false,
-    openWorldHint: true,
-  },
   'audio.transcribe.submit': {
     readOnlyHint: false,
     destructiveHint: false,

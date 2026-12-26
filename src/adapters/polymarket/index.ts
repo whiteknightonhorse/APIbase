@@ -12,7 +12,6 @@ import type {
   ClobOrderbookResponse,
   ClobPriceHistoryResponse,
 } from './types';
-import { isTradingTool, executeTradingCall } from './trading';
 
 // ---------------------------------------------------------------------------
 // Base URLs for Polymarket services
@@ -41,17 +40,6 @@ export class PolymarketAdapter extends BaseAdapter {
       provider: 'polymarket',
       baseUrl: GAMMA_BASE,
     });
-  }
-
-  /**
-   * Override call() to route trading tools through the ClobClient SDK.
-   * Read-only tools continue using the base adapter's raw fetch().
-   */
-  async call(req: ProviderRequest): Promise<ProviderRawResponse> {
-    if (isTradingTool(req.toolId)) {
-      return executeTradingCall(req);
-    }
-    return super.call(req);
   }
 
   protected buildRequest(req: ProviderRequest): {
@@ -250,7 +238,6 @@ export class PolymarketAdapter extends BaseAdapter {
       headers: {},
     };
   }
-
 }
 
 // ---------------------------------------------------------------------------

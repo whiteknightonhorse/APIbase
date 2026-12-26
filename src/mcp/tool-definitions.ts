@@ -176,7 +176,7 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     annotations: READ_ONLY,
   },
 
-  // Polymarket (11: 6 read-only + 5 trading)
+  // Polymarket (6 read-only)
   {
     toolId: 'polymarket.search',
     mcpName: 'polymarket.market.search',
@@ -222,46 +222,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     mcpName: 'polymarket.market.trending',
     title: 'Get Trending Markets',
     description: 'Get trending prediction markets',
-    category: 'crypto',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'polymarket.place_order',
-    mcpName: 'polymarket.trading.place_order',
-    title: 'Place Order',
-    description: 'Place a limit order on Polymarket',
-    category: 'crypto',
-    annotations: TRADING,
-  },
-  {
-    toolId: 'polymarket.cancel_order',
-    mcpName: 'polymarket.trading.cancel_order',
-    title: 'Cancel Order',
-    description: 'Cancel an open order on Polymarket',
-    category: 'crypto',
-    annotations: CANCEL,
-  },
-  {
-    toolId: 'polymarket.open_orders',
-    mcpName: 'polymarket.trading.open_orders',
-    title: 'Get Open Orders',
-    description: 'Get open orders on Polymarket',
-    category: 'crypto',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'polymarket.trade_history',
-    mcpName: 'polymarket.trading.history',
-    title: 'Get Trade History',
-    description: 'Get trade history on Polymarket',
-    category: 'crypto',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'polymarket.balance',
-    mcpName: 'polymarket.account.balance',
-    title: 'Get Balance',
-    description: 'Get balance/allowance on Polymarket',
     category: 'crypto',
     annotations: READ_ONLY,
   },
