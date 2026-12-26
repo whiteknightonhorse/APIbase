@@ -267,10 +267,6 @@ data-europa.theme_list	data-europa	0.001
 data-usa.cubes	data-usa	0.001
 data-usa.members	data-usa	0.001
 data-usa.query	data-usa	0.003
-datacite.client.search	datacite	0.001
-datacite.doi.lookup	datacite	0.001
-datacite.doi.search	datacite	0.001
-datacite.works.stats	datacite	0.002
 dblp.author	dblp	0.001
 dblp.search	dblp	0.001
 dbnomics.datasets	dbnomics	0.001
