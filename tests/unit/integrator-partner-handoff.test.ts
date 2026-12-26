@@ -436,7 +436,7 @@ dbDescribe('T-0739 partner handoff', () => {
       );
       expect(grant).toContain('<h1>Allow Soukbase to sell for your store</h1>');
       expect(grant).toContain(
-        '<p class="lp-sub">Soukbase will upload and import your catalog, register its own webhook endpoint and receive your order events, and read the outcome of each quote for your products, never who the buyer is. It gets no access to payouts, keys, orders or refunds. You can stop Soukbase any time at <a href="/integrator/permissions?partner=soukbase">apibase.pro/integrator/permissions</a>.</p>', // T-0943 (was: You can revoke it any time.)
+        '<p class="lp-sub">Soukbase will upload and import your catalog, register its own webhook endpoint and receive your order events, and read the outcome of each quote for your products, never who the buyer is. It gets no access to payouts, keys, orders or refunds. If Soukbase already has this permission, nothing new is given. You can stop Soukbase any time at <a href="/integrator/permissions?partner=soukbase">apibase.pro/integrator/permissions</a>.</p>', // T-0943 (was: You can revoke it any time.)
       );
       expect(grant).toContain(
         '<b>Allow Soukbase to sell for you</b><span>Uploads your catalog and receives your orders.</span>', // T-0943: the lead names where to stop it (was: Revocable any time.)
@@ -448,6 +448,49 @@ dbDescribe('T-0739 partner handoff', () => {
         expect(
           grantVariant(tpl, 'Soukbase', { mode: 'grant', grant_requested: false, scopes }),
         ).toBe(today);
+    });
+
+    it('T-1099: only the mode-grant page without scopes says that a permission already held gives nothing new; #pt carries data-back', async () => {
+      const SENT = 'If Soukbase already has this permission, nothing new is given.';
+      // the inline script holds its own text for every page; only the markup differs per page
+      const markup = (h: string) => h.replace(/<script>[\s\S]*?<\/script>/g, '');
+      const at = async (body: Row) =>
+        page(`?from=soukbase&handoff=${(await newHandoff(body)).handoff_id}`);
+      const grant = markup(await at({ mode: 'grant' }));
+      expect(grant.split(SENT)).toHaveLength(2);
+      expect(grant).toContain(`${SENT} You can stop Soukbase any time at `);
+      for (const body of [
+        { mode: 'grant', scopes: ['quotes:read'] },
+        {},
+        { grant_requested: true },
+      ] as Row[])
+        expect(markup(await at(body))).not.toContain('nothing new is given');
+      expect(
+        grantVariant(CONNECT_HTML, 'Soukbase', { mode: 'register', grant_requested: false }),
+      ).toBe(CONNECT_HTML);
+
+      const back = (h: string) => /<a id="pt"[^>]* data-back="([^"]*)"/.exec(h)?.[1];
+      expect(back(grant)).toBe('https://soukbase.com'); // no manage_url, no back_url: the site
+      const live = partners().find((p) => p.id === 'soukbase') as Partner;
+      const bare = noManage().find((p) => p.id === 'soukbase') as Partner;
+      const h = await newHandoff({ mode: 'grant' });
+      for (const [p, want] of [
+        [live, 'https://soukbase.com/manage'],
+        [
+          { ...bare, back_url: 'https://soukbase.com/b?x=1&y="2"' },
+          'https://soukbase.com/b?x=1&amp;y=&quot;2&quot;',
+        ],
+      ] as Array<[Partner, string]>) {
+        const app = express();
+        app.use(createIntegratorRouter({ limit: 10_000, db: prisma as never, partners: [p] }));
+        const srv = app.listen(0);
+        try {
+          const u = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/integrator/connect?from=soukbase&handoff=${h.handoff_id}`;
+          expect(back(await (await fetch(u)).text())).toBe(want);
+        } finally {
+          srv.close();
+        }
+      }
     });
 
     it('T-0867: mode grant never puts the prefill e-mail on the page', async () => {

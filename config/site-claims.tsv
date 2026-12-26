@@ -206,3 +206,5 @@ static/partners.html	https://apibase.pro/partners	must-contain	the right to offe
 static/attest/index.html	https://apibase.pro/attest/	must-contain	Attesting on GenLayer is switched off	-	T-1093
 static/attest/index.html	https://apibase.pro/attest/	must-not-contain	read directly from the Bradbury RPC	-	T-1093
 static/policy/refunds.json	https://apibase.pro/policy/refunds.json	must-contain	"status": "unreachable"	-	T-1095
+static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	plus `unchanged: true`	-	T-1099 a plain handoff completes on a live partner-mode grant
+static/integrator/connect.md	https://apibase.pro/integrator/connect.md	must-contain	nothing new is given and you return to it	-	T-1099 a marketplace that already has the permission

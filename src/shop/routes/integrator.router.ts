@@ -219,7 +219,7 @@ export function grantVariant(
       '<p class="lp-sub">Three steps, about five minutes. It costs nothing.</p>',
       add
         ? `<p class="lp-sub">${pn} already sells for your store. This adds one thing: it may ${add.join('; ')}. Nothing else changes. ${stop}</p>`
-        : `<p class="lp-sub">${pn} will ${W['catalog:write']}, ${W['webhooks:write']}, and read the outcome of each quote for your products, never who the buyer is. It gets no access to payouts, keys, orders or refunds. ${stop}</p>`,
+        : `<p class="lp-sub">${pn} will ${W['catalog:write']}, ${W['webhooks:write']}, and read the outcome of each quote for your products, never who the buyer is. It gets no access to payouts, keys, orders or refunds. If ${pn} already has this permission, nothing new is given. ${stop}</p>`,
     );
     b = swap(b, '<ol class="cn-bar" id="bar">', '<ol class="cn-bar" id="bar" hidden>');
     b = swap(b, '<b>3 free signatures</b>', '<b>1 free signature</b>');
@@ -446,8 +446,9 @@ export function createIntegratorRouter(opts: IntegratorRouterOptions = {}): Rout
     ).join('');
     const from: unknown = req.query.from;
     const partner = typeof from === 'string' ? REG.find((p) => p.id === from) : undefined;
+    // T-1099: data-back = where the error box of a handoff page sends the seller back to the partner
     let partnerHtml = partner
-      ? `<input type="hidden" name="partner" value="${esc(partner.id)}" form="f"><a id="pt" class="lp-cta" data-return="${esc(partner.return_url)}" target="_self" hidden>Continue on ${esc(partner.name)}</a>`
+      ? `<input type="hidden" name="partner" value="${esc(partner.id)}" form="f"><a id="pt" class="lp-cta" data-return="${esc(partner.return_url)}" data-back="${esc(partner.manage_url ?? backUrlOf(partner))}" target="_self" hidden>Continue on ${esc(partner.name)}</a>`
       : '';
     // T-0739: a handoff link of a known partner. Live -> prefill; anything else -> one hint line, no echo.
     let hint = '';

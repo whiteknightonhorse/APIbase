@@ -249,7 +249,7 @@ window.addEventListener('eip6963:announceProvider', (e) => {
 });
 window.dispatchEvent(new Event('eip6963:requestProvider'));
 const done = async (r, slug, k) => {
-  if (!k) return back(slug, false); // T-0869: a grant alone shows no keys: straight back to the partner
+  if (!k) return back(slug, false, r.unchanged === true); // T-0869: a grant alone shows no keys: straight back to the partner
   const key = (t, v, h) => { const d = document.createElement('div'), c = el('div', 'cn-key'), b = el('button', 'lp-cta', 'Copy'); b.type = 'button'; b.dataset.copy = v; c.append(el('code', '', v), b); d.append(el('label', '', t), c, el('small', 'hint', h)); return d; };
   const td = (u, t, x) => { const li = document.createElement('li'), a = el('a', '', t), d = document.createElement('div'); a.href = u; d.append(a, el('small', '', x)); li.append(d); return li; };
   const pg = el('p', '', 'Page: '), pa = el('a', '', 'apibase.pro/m/' + slug), W = el('div', 'cn-warnbox'), AG = '/integrator/agent-guide#', gs = GR;
@@ -263,8 +263,8 @@ const done = async (r, slug, k) => {
 };
 const fin = (kd, su) => { $('out').replaceChildren(...kd); f.hidden = true; $('bar').hidden = true; $('hd').hidden = true; if ($('ft')) $('ft').hidden = true; $('out').hidden = false; try { sessionStorage.removeItem('apibase_connect'); } catch (e) {} if (su) T('sign_up', { method: 'wallet' }); };
 const ru = (slug, pt = $('pt')) => pt.dataset.return + '?apibase_slug=' + encodeURIComponent(slug) + (F.handoff ? '&handoff=' + encodeURIComponent(F.handoff.value) : '');
-// T-0869: no keys to show (T-0801 seller_keys hidden, or a grant alone): one line, then the browser goes back at once
-const back = (slug, su) => { const pt = $('pt'), p = el('p'); pt.href = ru(slug); pt.className = ''; pt.hidden = false; pt.textContent = 'Returning to ' + PT + '...'; p.append(pt); fin([p], su); pt.click(); };
+// T-0869: no keys to show (T-0801 seller_keys hidden, or a grant alone): one line, then the browser goes back at once; T-1099: had = the partner already had this permission
+const back = (slug, su, had) => { const pt = $('pt'), p = el('p'); pt.href = ru(slug); pt.className = ''; pt.hidden = false; pt.textContent = 'Returning to ' + PT + '...'; p.append(...(had ? [PT + ' already has this permission. Nothing new was given. '] : []), pt); fin([p], su); pt.click(); };
 const ret = (slug) => { // T-0801: with keys on the page only Continue returns, once the box is ticked
   const pt = $('pt'), st = el('p', 'hint'), row = el('div', 'btn-row'), box = el('div', 'cn-ret'), cb = el('input'), lb = el('label', 'cn-check');
   st.setAttribute('role', 'status'); row.append(pt); box.append(row, st); pt.hidden = false; pt.textContent = 'Continue on ' + PT;
@@ -272,8 +272,7 @@ const ret = (slug) => { // T-0801: with keys on the page only Continue returns, 
   cb.type = 'checkbox'; cb.onchange = () => go(cb.checked); lb.append(cb, ' ', el('span', '', 'I saved both keys. They are shown only once.')); go(false);
   return [lb, box];
 };
-let sg = 0;
-const mark = (n, c) => [...$('sig').children].forEach((li, j) => { li.className = GR && n ? c : j + 1 < n ? 'done' : j + 1 === n ? c : ''; }); // T-0802: one signature carries every row
+let sg = 0; const mark = (n, c) => [...$('sig').children].forEach((li, j) => { li.className = GR && n ? c : j + 1 < n ? 'done' : j + 1 === n ? c : ''; }); // T-0802: one signature carries every row
 // T-0870: the line names the account and the wallet; until the wallet has the request it says only that the signature is prepared
 const P = (n) => { sg = n; mark(n, 'now'); $('wtn').textContent = n; $('wp').textContent = 'Preparing signature ' + n + ' of ' + N + '. Your wallet has not been asked yet.'; const a = $('wta'); a.replaceChildren(); if (CA) a.append('Signing with ', adr(CA), ' in ' + wn(AP) + '.'); $('wtc').replaceChildren(); ph('prepare'); $('er').hidden = true; };
 const el = (t, c, x) => Object.assign(document.createElement(t), { className: c || '', textContent: x || '' });
@@ -283,17 +282,18 @@ const fail = (err) => {
   const to = !!(err && err.code === 'apibase_silent'), rej = !to && err && (err.code === 4001 || err.code === 'ACTION_REJECTED' || /reject|denied/i.test(err.message || '')), er = $('er'), nm = sg && !GR ? $('sig').children[sg - 1].querySelector('b').textContent : '';
   $('wt').hidden = true; $('wtc').replaceChildren(); er.className = 'cn-box cn-error'; if (/wallet_registered/.test(err.message)) return have();
   if (/merchant_not_found/.test(err.message)) { const a = el('a', '', 'Connect your store'); a.href = '/integrator/connect'; er.replaceChildren(el('b', '', 'This wallet has no store on APIbase yet'), document.createTextNode(' '), a); er.hidden = false; mark(0, ''); return; } if (/slug_taken/i.test(err.message)) { if (OP) row('slug').hidden = false; else show(0); F.slug.classList.add('bad'); f.querySelector('[data-for=slug]').textContent = 'This address is taken — try ' + F.slug.value + '-shop'; return; } if (rej && sg) mark(sg, 'rej');
+  // T-1099: a server refusal on a page a partner opened: a plain box with one link back where trying again cannot help; any other box keeps Try again and gains the link
+  const sv = !!F.handoff && !to && !rej, em = String(err.message), code = em.split(': ')[0], bl = () => Object.assign(el('a', 'lp-cta', 'Back to ' + PT), { href: $('pt').dataset.back, target: '_self' }), end = !sv ? null : code === 'grant_exists' ? [PT + ' already has permission for this store', em.slice(code.length + 2)] : code === 'not_found' ? ['This store has not allowed ' + PT + ' yet', 'Nothing was changed. Go back to ' + PT + ' and start the connection again there.'] : code === 'merchant_unavailable' ? ['This store is not active on APIbase', 'No partner can be allowed for it now and nothing was changed. ' + PT + ' cannot change this; the owner of the store settles it with APIbase.'] : null; if (end) { er.replaceChildren(el('b', '', end[0]), el('small', '', end[1]), bl()); er.hidden = false; $('nx').hidden = true; mark(0, ''); return; }
   const msg = sg === 0 ? 'Wallet connection was not approved. Nothing was charged. Press Try again and approve the connection in your wallet.' : sg === 3 && !G ? 'Signature 3 of ' + N + ' (' + nm + ') was not approved. Your store is already registered; it only needs the documents accepted. Follow the accept-terms step in the agent guide: https://apibase.pro/integrator/agent-guide' : 'Signature ' + sg + ' of ' + N + (nm ? ' (' + nm + ')' : '') + ' was not approved. Nothing was charged. Press Try again and approve it in your wallet.', t = el('b', '', to ? 'APIbase did not answer' : rej ? (sg === 0 ? '⊗ Wallet connection rejected' : '⊗ Signature rejected') : 'Something went wrong'), m = el('small', '', to ? 'Your wallet was not asked. Press Try again.' : rej ? msg : err.message), b = el('button', 'lp-cta', 'Try again');
   b.type = 'button'; b.onclick = () => { er.hidden = true; mark(0, ''); if (sg > 3) AL(); else if (sg < 3) $('nx').click(); };
-  er.replaceChildren(t, m, b); er.hidden = false;
+  er.replaceChildren(t, m, b, ...(sv ? [' ', bl()] : [])); er.hidden = false;
 };
-let WA = '';
-const gb = async (w, h, sf = sign) => { const gn = await nonce(w, 'grant&partner=' + F.partner.value); return call('/api/v1/shop/merchants/me/grants', 'POST', { wallet: w, partner: F.partner.value, message: gn.message, signature: await sf(w, gn.message), handoff_id: h }); };
+let WA = ''; const gb = async (w, h, sf = sign) => { const gn = await nonce(w, 'grant&partner=' + F.partner.value); return call('/api/v1/shop/merchants/me/grants', 'POST', { wallet: w, partner: F.partner.value, message: gn.message, signature: await sf(w, gn.message), handoff_id: h }); };
 const AL = async () => { sg = 4; $('er').hidden = true; try { const g = await gb(WA, F.handoff.value); await done(g, g.slug, null); } catch (e) { fail(e); } };
 const have = () => {
   const er = $('er'), g = !!(F.handoff && GR), t = el('b', '', 'This wallet already has a store on APIbase' + (g ? '' : '.')), b = el('button', 'lp-cta', 'Allow ' + PT);
   b.type = 'button'; b.onclick = AL; mark(0, ''); er.className = g ? 'cn-wait' : 'cn-box cn-error'; $('nx').hidden = g;
-  er.replaceChildren(t, ...(g ? [el('small', '', 'Sign once to allow ' + PT + ' to sell for it. No new store and no new keys are created.'), b] : PT ? [el('small', '', 'Ask ' + PT + ' for a link that connects an existing store.')] : [])); er.hidden = false;
+  er.replaceChildren(t, ...(g ? [el('small', '', 'Sign once to allow ' + PT + ' to sell for it. No new store and no new keys are created. If ' + PT + ' already has this permission, nothing new is given.'), b] : PT ? [el('small', '', 'Ask ' + PT + ' for a link that connects an existing store.')] : [])); er.hidden = false;
 };
 const run = async (my) => {
   sg = 0; const e = cw(); if (!e) { pick = true; rw(); return; }

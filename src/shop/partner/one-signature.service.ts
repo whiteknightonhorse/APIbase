@@ -412,8 +412,7 @@ async function writeSigned(
       return { merchant_id: reg.merchant_id, grant: g.grant, api_key };
     })
     .catch((e: unknown) => {
-      if (/shop_partner_grants_active_uq/.test(String((e as Error)?.message)))
-        throw grantExists(p.id);
+      if (/shop_partner_grants_active_uq/.test(String((e as Error)?.message))) throw grantExists(p);
       throw e;
     });
   d.onRegistered?.(r.slug);

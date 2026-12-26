@@ -467,6 +467,7 @@ dbDescribe('T-0740 partner grants', () => {
       const h = await handoff({ mode: 'grant', scopes: ['quotes:read'] });
       const up = await grant(m.acct, h);
       expect([up.status, up.body.grant_id]).toEqual([200, g.body.grant_id]);
+      for (const b of [g.body, up.body]) expect(b).not.toHaveProperty('unchanged'); // T-1099: new, upgraded
       for (const read of [await readHandoff(h), await readHandoff(h)]) {
         expect(read).toMatchObject({ state: 'granted', slug: m.slug, merchant_id: m.id });
         expect(read.grant).toEqual({
@@ -481,6 +482,42 @@ dbDescribe('T-0740 partner grants', () => {
         h,
       );
       expect(row).toEqual({ grant_key_enc: null, grant_webhook_secret_enc: null });
+    });
+
+    it('T-1099 mode key: a live grant + a plain handoff is 409 naming the permissions page; no key again; a scopes handoff answers unchanged', async () => {
+      const g = await granted();
+      const keys = () =>
+        q(
+          `SELECT key_hash, revoked_at FROM shop_merchant_keys WHERE merchant_id = $1::uuid ORDER BY key_hash`,
+          g.id,
+        );
+      const before = await keys();
+      const h = await handoff({ mode: 'grant' });
+      const r = await grant(g.acct, h);
+      expect([r.status, r.body.error_code, r.body.message]).toEqual([
+        409,
+        'grant_exists',
+        'Soukbase already has permission for this store and nothing was changed. To give Soukbase a new key, stop it at https://apibase.pro/integrator/permissions?partner=soukbase, then start again on Soukbase.',
+      ]);
+      const [row] = await q(
+        `SELECT state, merchant_id, grant_id, grant_key_enc FROM shop_partner_handoffs WHERE handoff_id = $1::uuid`,
+        h,
+      );
+      expect(row).toEqual({
+        state: 'created',
+        merchant_id: null,
+        grant_id: null,
+        grant_key_enc: null,
+      });
+      expect(await keys()).toEqual(before);
+      // T-0873: the scope a scopes handoff asks for is held already
+      const held = await grant(g.acct, await handoff({ mode: 'grant', scopes: ['quotes:read'] }));
+      expect([held.status, held.body.grant_id, held.body.unchanged]).toEqual([
+        200,
+        g.grant_id,
+        true,
+      ]);
+      expect(await keys()).toEqual(before);
     });
 
     it('a bad signature is 401 and creates nothing', async () => {
@@ -1207,7 +1244,7 @@ dbDescribe('T-0740 partner grants', () => {
       const t = await page(await handoff({ mode: 'grant' }));
       expect(t).toContain('<h1>Allow Soukbase to sell for your store</h1>');
       expect(t).toContain(
-        'It gets no access to payouts, keys, orders or refunds. You can stop Soukbase any time at <a href="/integrator/permissions?partner=soukbase">apibase.pro/integrator/permissions</a>.', // T-0943 (was: You can revoke it any time.)
+        'It gets no access to payouts, keys, orders or refunds. If Soukbase already has this permission, nothing new is given. You can stop Soukbase any time at <a href="/integrator/permissions?partner=soukbase">apibase.pro/integrator/permissions</a>.', // T-0943 (was: You can revoke it any time.)
       );
       expect(t).toContain('<ol class="cn-bar" id="bar" hidden>');
       expect(t).toContain('<b>1 free signature</b>');

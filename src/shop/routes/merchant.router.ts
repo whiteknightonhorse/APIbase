@@ -649,8 +649,8 @@ export function createMerchantRouter(deps: ShopDeps = defaultShopDeps()): Router
     async (req: Request, res: Response) => {
       try {
         const { grant, existing } = await createGrant(deps, req.body);
-        // T-0825/T-0873: 200 when the live grant answers (it gained quotes:read, or already holds what a
-        // scopes handoff asks for), 201 for a new grant
+        // T-0825/T-0873/T-1099: 200 when the live grant answers (it gained quotes:read, or it stays as it is,
+        // `unchanged: true`, and completes the handoff), 201 for a new grant
         res.status(existing ? 200 : 201).json(grant);
       } catch (err) {
         send(res, err);

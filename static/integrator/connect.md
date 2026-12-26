@@ -38,6 +38,6 @@ The page shows your API key and your decryption key once. Shown once: save both 
 
 Arrived from a marketplace? Tick "I saved both keys. They are shown only once.": that enables "Continue on <marketplace>", and the page returns only when you press it. If the marketplace sells for you there is nothing else to do; otherwise the four steps are under "Set the store up yourself". A marketplace that adds your products for you may hide the keys (see /integrator/docs#shop-without-keys): after you allow it, the page shows no keys and your browser goes back to the marketplace at once (see /integrator/docs#partner-handoff, step 4).
 
-If your wallet already has a store, a marketplace link that asked to sell for you shows "Allow <marketplace>" (one signature, no new store, no new keys); without that request the page tells you to ask the marketplace for a link that connects an existing store.
+If your wallet already has a store, a marketplace link that asked to sell for you shows "Allow <marketplace>" (one signature, no new store, no new keys; if the marketplace already has this permission, nothing new is given and you return to it); without that request the page tells you to ask the marketplace for a link that connects an existing store.
 
 No wallet in the browser? Use your agent: see /integrator/agent-guide.

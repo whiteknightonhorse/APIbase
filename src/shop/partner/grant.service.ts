@@ -79,14 +79,17 @@ export interface GrantResult {
   scopes: string[];
   created_at: string;
   slug: string;
+  /** T-1099: only when the live grant answered and nothing in it changed; never on an upgrade or a new grant. */
+  unchanged?: true;
 }
 
 /**
  * POST /api/v1/shop/merchants/me/grants (no Bearer: the wallet signature is the credential).
  * One active grant per (merchant, partner). Key (mode key) or grant-owned endpoint (mode partner),
  * grant row and handoff binding in one transaction. The answer never carries a key or a secret.
- * `existing` (answered 200): the live grant row answered, upgraded (T-0825) or already holding every
- * scope a `scopes` handoff asks for (T-0873); false (201): a new grant.
+ * `existing` (answered 200): the live grant row answered, upgraded (T-0825), or unchanged (`unchanged:
+ * true`) because it holds every scope a `scopes` handoff asks for (T-0873) or is of mode partner and the
+ * handoff asks for the whole grant (T-1099); false (201): a new grant.
  */
 export async function createGrant(
   d: WebhookDeps,
@@ -144,18 +147,24 @@ export async function createGrant(
         if (ask) await bind(up);
         return { grant: up, existing: true };
       }
-      if (ask && ask.length > 0) {
-        // T-0873: a scopes handoff adds to a live grant; it never writes a new one
+      if (ask) {
         const live = await liveGrantRow(tx, m, p);
-        if (!live) {
+        // T-1099: a live grant of mode partner completes a plain handoff too (the partner gets a secret with
+        // rotate-secret); mode key cannot hand its key over again, so there only a scopes handoff completes
+        if (
+          live &&
+          (ask.length > 0 || live.mode === 'partner') &&
+          ask.every((s) => live.scopes.includes(s))
+        ) {
+          await bind(live);
+          return { grant: { ...live, unchanged: true }, existing: true };
+        }
+        // T-0873: a scopes handoff adds to a live grant; it never writes a new one
+        if (!live && ask.length > 0) {
           throw notFound(
             'not_found',
             `${m.slug} has not allowed ${p.name} yet; ask ${p.name} for a new link`,
           );
-        }
-        if (ask.every((s) => live.scopes.includes(s))) {
-          await bind(live);
-          return { grant: live, existing: true };
         }
       }
       const w = await writeGrant(d, tx, m, p, { handoff_id: hid, wallet });
@@ -163,8 +172,7 @@ export async function createGrant(
     });
   } catch (e) {
     // the partial unique index lost a race with a concurrent grant of the same partner
-    if (/shop_partner_grants_active_uq/.test(String((e as Error)?.message)))
-      throw grantExists(p.id);
+    if (/shop_partner_grants_active_uq/.test(String((e as Error)?.message))) throw grantExists(p);
     throw e;
   }
 }
@@ -305,13 +313,13 @@ export async function writeGrant(
 ): Promise<{ grant: GrantResult; handoff_bound: boolean }> {
   const hid = o.handoff_id;
   const wallet = o.wallet;
-  const dup = await tx.$queryRawUnsafe<unknown[]>(
-    `SELECT 1 FROM shop_partner_grants
+  const dup = await tx.$queryRawUnsafe<Array<{ mode: GrantMode }>>(
+    `SELECT mode FROM shop_partner_grants
           WHERE merchant_id = $1::uuid AND partner_id = $2 AND revoked_at IS NULL`,
     m.merchant_id,
     p.id,
   );
-  if (dup.length > 0) throw grantExists(p.id);
+  if (dup[0]) throw grantExists(p, dup[0].mode);
   const mode: GrantMode = p.grant_mode;
   // mode key: a per-store key; mode partner: none (key_hash NULL, the row CHECK pins it)
   const key =
@@ -372,11 +380,19 @@ export async function writeGrant(
   };
 }
 
-export const grantExists = (partner: string) =>
+/**
+ * 409 grant_exists in words for the seller (T-1099: the connect page shows this message). `mode` is the
+ * live grant's, when the caller knows it: a key cannot be handed over again, so mode key names the page
+ * where the seller stops the partner.
+ */
+export const grantExists = (p: { id: string; name: string }, mode?: GrantMode) =>
   new QuoteError(
     409,
     'grant_exists',
-    `${partner} already has an active grant for this store; revoke it first`,
+    `${p.name} already has permission for this store and nothing was changed. ` +
+      (mode === 'key'
+        ? `To give ${p.name} a new key, stop it at https://apibase.pro/integrator/permissions?partner=${p.id}, then start again on ${p.name}.`
+        : `Go back to ${p.name} and start again there.`),
     'fix_request',
     { documentation_url: DOC },
   );

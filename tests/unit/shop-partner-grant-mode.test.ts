@@ -632,6 +632,7 @@ dbDescribe('T-0747 partner-mode grants', () => {
       const up = await grant(g.acct, h);
       expect(up.status).toBe(200);
       expect(up.body).toMatchObject({ grant_id: g.grant_id, mode: 'partner', scopes: SCOPES3 });
+      expect(up.body).not.toHaveProperty('unchanged'); // T-1099: an upgrade changed the grant
       const rows = await grantRow(g.id);
       expect(rows).toHaveLength(1);
       expect([rows[0].grant_id, rows[0].scopes]).toEqual([g.grant_id, SCOPES3]);
@@ -664,6 +665,7 @@ dbDescribe('T-0747 partner-mode grants', () => {
         scopes: SCOPES3,
         created_at: expect.any(String),
         slug: g.slug,
+        unchanged: true, // T-1099
       });
       expect(await grantRow(g.id)).toEqual(before);
       expect(await handoffState(h)).toEqual({
@@ -702,12 +704,78 @@ dbDescribe('T-0747 partner-mode grants', () => {
       expect((await handoffState(h2)).grant_id).toBeNull();
     });
 
-    it('a mode-grant handoff without scopes on a three-scope grant: 409 grant_exists as before', async () => {
+    it.each([
+      ['mode grant', { mode: 'grant' }],
+      ['mode register with grant_requested', { mode: 'register', grant_requested: true }],
+    ] as Array<[string, Row]>)(
+      'T-1099: a plain handoff (%s) on a live three-scope grant: 200 unchanged, the handoff granted, the grant, its proof, endpoint and secret as before',
+      async (_name, body) => {
+        const g = await granted();
+        const before = await grantRow(g.id);
+        const epBefore = await q(epSql, g.id);
+        expect([before.length, epBefore.length]).toEqual([1, 1]);
+        const h = await handoff(body);
+        const r = await grant(g.acct, h);
+        expect(r.status).toBe(200);
+        expect(r.body).toEqual({
+          grant_id: g.grant_id,
+          partner: 'soukbase',
+          mode: 'partner',
+          scopes: SCOPES3,
+          created_at: expect.any(String),
+          slug: g.slug,
+          unchanged: true,
+        });
+        // one row in all, active, with the same id and proof; the same endpoint and secret hash
+        expect(await grantRow(g.id)).toEqual(before);
+        expect([before[0].grant_id, before[0].revoked_at]).toEqual([g.grant_id, null]);
+        expect(await q(epSql, g.id)).toEqual(epBefore);
+        expect(epBefore[0].endpoint_id).toBe(g.endpoint_id);
+        for (const read of [await readHandoff(h), await readHandoff(h)]) {
+          expect(read).toMatchObject({ state: 'granted', slug: g.slug, merchant_id: g.id });
+          expect(read.grant).toEqual({ state: 'granted', mode: 'partner', scopes: SCOPES3 });
+          for (const k of ['key', 'webhook_secret', 'delivered'])
+            expect(Object.keys(read.grant)).not.toContain(k);
+        }
+      },
+    );
+
+    it("T-1099: an expired handoff or another partner's handoff id on a live grant: 409 in plain words, not bound", async () => {
       const g = await granted();
+      const expired = await handoff();
+      await x(
+        `UPDATE shop_partner_handoffs SET expires_at = now() - interval '1 second' WHERE handoff_id = $1::uuid`,
+        expired,
+      );
+      const foreign = await handoff({ mode: 'grant' }, OKEY);
+      for (const h of [expired, foreign]) {
+        const r = await grant(g.acct, h);
+        expect([r.status, r.body.error_code, r.body.message]).toEqual([
+          409,
+          'grant_exists',
+          'Soukbase already has permission for this store and nothing was changed. Go back to Soukbase and start again there.',
+        ]);
+        expect(await handoffState(h)).toEqual({
+          state: 'created',
+          merchant_id: null,
+          grant_id: null,
+        });
+      }
+      expect(await grantRow(g.id)).toHaveLength(1);
+    });
+
+    it('T-1099: a store without a grant + a plain handoff: 201, no unchanged, a secret parked as before', async () => {
+      const m = await merchant();
       const h = await handoff();
-      const r = await grant(g.acct, h);
-      expect([r.status, r.body.error_code]).toEqual([409, 'grant_exists']);
-      expect((await handoffState(h)).grant_id).toBeNull();
+      const r = await grant(m.acct, h);
+      expect(r.status).toBe(201);
+      expect(r.body).not.toHaveProperty('unchanged');
+      const [row] = await q(
+        `SELECT state, grant_webhook_secret_enc IS NOT NULL AS parked FROM shop_partner_handoffs WHERE handoff_id = $1::uuid`,
+        h,
+      );
+      expect(row).toEqual({ state: 'granted', parked: true });
+      expect((await readHandoff(h)).grant.webhook_secret).toMatch(/^whsec_[0-9a-f]{32}$/);
     });
 
     it("another partner's handoff id: the upgrade succeeds and that handoff is not bound", async () => {

@@ -1,6 +1,8 @@
 /**
  * T-0802: a register handoff that asked for the grant asks the wallet once (purpose handoff nonce,
  * POST /merchants/handoff); every other flow keeps its signatures.
+ * T-1099: a grant the partner already had returns at once with one line; a refusal that trying again cannot fix has
+ * a plain title and one link back to the partner, no Try again.
  * T-0801: the keys step has no timer (Continue after the box); with seller_keys hidden the keys never reach the DOM.
  * T-0869: no keys to show (seller_keys hidden with the grant, mode grant, "Allow <partner>"): one line and the
  * browser goes back to the partner at once, with no timer, heading, key text or stop action.
@@ -27,6 +29,11 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 let server: ReturnType<express.Express['listen']>;
 let base: string;
+/** T-1099: the live registry (manage_url) and a handoff the page opens as live: `srvLive` renders the served page. */
+let srvLive: ReturnType<express.Express['listen']>;
+let liveBase: string;
+let liveRow: Record<string, unknown> = {};
+const MANAGE = partners().find((p) => p.id === 'soukbase')!.manage_url!;
 const RET = partners().find((p) => p.id === 'soukbase')!.return_url;
 const HID = '11111111-2222-3333-4444-555555555555';
 beforeAll(() => {
@@ -34,14 +41,34 @@ beforeAll(() => {
   app.use(createIntegratorRouter({ limit: 10_000, partners: noManage() }));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const live = express();
+  const db = {
+    $queryRawUnsafe: async () => [
+      { handoff_id: HID, prefill: null, expected_wallet: null, requested_scopes: null, ...liveRow },
+    ],
+    $executeRawUnsafe: async () => 0,
+  };
+  live.use(createIntegratorRouter({ limit: 10_000, db: db as never }));
+  srvLive = live.listen(0);
+  liveBase = `http://127.0.0.1:${(srvLive.address() as AddressInfo).port}`;
 });
-afterAll(() => server.close());
+afterAll(() => {
+  server.close();
+  srvLive.close();
+});
 
 type Opt = {
   from?: boolean;
   handoff?: { mode: 'register' | 'grant'; grant_requested: boolean };
   reg409?: boolean;
   grantFails?: boolean;
+  /** T-1099: the page as served for a live handoff with the committed registry (not patched in here). */
+  live?: boolean;
+  /** T-1099: the grant answer: a refusal, or extra keys of the 200 body. */
+  grantErr?: { status: number; error_code: string; message: string };
+  grantBody?: Record<string, unknown>;
+  /** T-1099: every nonce request is refused with this. */
+  nonceErr?: { status: number; error_code: string; message: string };
   /** T-0801: the registry seller_keys the server puts in the page JSON (absent = not sent). */
   keys?: 'shown' | 'hidden';
   /** T-0802: the wallet rejects every signature request. */
@@ -49,10 +76,15 @@ type Opt = {
 };
 
 async function boot(o: Opt) {
+  if (o.live) liveRow = { ...o.handoff };
   let html = await (
-    await fetch(`${base}/integrator/connect${o.from === false ? '' : '?from=soukbase'}`)
+    await fetch(
+      o.live
+        ? `${liveBase}/integrator/connect?from=soukbase&handoff=${HID}`
+        : `${base}/integrator/connect${o.from === false ? '' : '?from=soukbase'}`,
+    )
   ).text();
-  if (o.handoff) {
+  if (o.handoff && !o.live) {
     const pf = JSON.stringify({
       prefill: {},
       expected_wallet: null,
@@ -119,6 +151,9 @@ async function boot(o: Opt) {
         calls.push({ url, method, body });
         const res = (s: number, d: unknown) => ({ ok: s < 400, status: s, json: async () => d });
         if (url.startsWith('/legal/index.json')) return res(200, []);
+        if (o.nonceErr && url.startsWith('/api/v1/shop/auth/nonce'))
+          return res(o.nonceErr.status, o.nonceErr);
+        if (o.grantErr && url.endsWith('/grants')) return res(o.grantErr.status, o.grantErr);
         if (url.startsWith('/api/v1/shop/auth/nonce?purpose=handoff'))
           return o.reg409
             ? res(409, { error_code: 'wallet_registered', message: 'taken' })
@@ -139,7 +174,11 @@ async function boot(o: Opt) {
         if (url.endsWith('/grants'))
           return o.grantFails
             ? res(500, { message: 'boom' })
-            : res(201, { slug: 'existing-shop', partner: 'soukbase' });
+            : res(o.grantBody ? 200 : 201, {
+                slug: 'existing-shop',
+                partner: 'soukbase',
+                ...o.grantBody,
+              });
         return res(404, {});
       };
     },
@@ -399,7 +438,7 @@ describe('T-0764 done page return', () => {
     expect(er.hidden).toBe(false);
     expect(er.textContent).toContain('This wallet already has a store on APIbase');
     expect(er.textContent).toContain(
-      'Sign once to allow Soukbase to sell for it. No new store and no new keys are created.',
+      'Sign once to allow Soukbase to sell for it. No new store and no new keys are created. If Soukbase already has this permission, nothing new is given.',
     );
     expect(p.calls.filter((c) => c.url.endsWith('/grants'))).toHaveLength(0);
     [...er.querySelectorAll('button')].find((b: any) => b.textContent === 'Allow Soukbase').click();
@@ -424,6 +463,127 @@ describe('T-0764 done page return', () => {
     expect(q.$('er').querySelector('button')).toBeNull();
     expect(q.out().hidden).toBe(true);
     expect(q.status()).toBeNull();
+  });
+
+  /** T-1099: a run up to the grant request: one press in mode grant, "Allow Soukbase" on a register link. */
+  const toGrant = async (o: Opt) => {
+    const p = await boot({ live: true, ...o });
+    await p.run();
+    if (o.handoff?.mode === 'register') {
+      const b = [...p.$('er').querySelectorAll('button')].find(
+        (x: any) => x.textContent === 'Allow Soukbase',
+      ) as any;
+      b.click();
+      for (let i = 0; i < 200 && p.out().hidden && p.$('er').contains(b); i++)
+        await new Promise((r) => setTimeout(r, 10));
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    return p;
+  };
+  const G = { mode: 'grant' as const, grant_requested: false };
+  const FLOWS: Opt[] = [{ handoff: G }, { handoff: GR, reg409: true }];
+
+  it('T15 T-1099 the partner already had the permission: straight back with one line, no timer', async () => {
+    const u = `${RET}?apibase_slug=existing-shop&handoff=${HID}`;
+    for (const o of FLOWS) {
+      const p = await toGrant({ ...o, grantBody: { unchanged: true } });
+      expect(p.navs).toEqual([u]);
+      expect(p.timers).toHaveLength(0);
+      expect(p.signs).toHaveLength(1);
+      expect(p.out().textContent).toBe(
+        'Soukbase already has this permission. Nothing new was given. Returning to Soukbase...',
+      );
+      expect(p.out().querySelector('a').getAttribute('href')).toBe(u);
+      expect(p.out().querySelector('button, input, h1')).toBeNull();
+      expect(p.$('er').hidden).toBe(true);
+      // only `true` counts: an upgraded or a new grant keeps the line of today
+      const q = await toGrant({ ...o, grantBody: { unchanged: 'true' } });
+      expect(q.out().textContent).toBe('Returning to Soukbase...');
+    }
+  });
+
+  it('T16 T-1099 a refusal that trying again cannot fix: plain title, who acts, one link back, no button', async () => {
+    const CASES: Array<[NonNullable<Opt['grantErr']>, string, string]> = [
+      [
+        {
+          status: 409,
+          error_code: 'grant_exists',
+          message:
+            'Soukbase already has permission: stop it at https://apibase.pro/x. Then go back.',
+        },
+        'Soukbase already has permission for this store',
+        'Soukbase already has permission: stop it at https://apibase.pro/x. Then go back.',
+      ],
+      [
+        { status: 404, error_code: 'not_found', message: 'raw words' },
+        'This store has not allowed Soukbase yet',
+        'Nothing was changed. Go back to Soukbase and start the connection again there.',
+      ],
+      [
+        { status: 410, error_code: 'merchant_unavailable', message: 'raw words' },
+        'This store is not active on APIbase',
+        'No partner can be allowed for it now and nothing was changed. Soukbase cannot change this; the owner of the store settles it with APIbase.',
+      ],
+    ];
+    for (const o of FLOWS)
+      for (const [grantErr, title, text] of CASES) {
+        const p = await toGrant({ ...o, grantErr });
+        const er = p.$('er');
+        expect(er.hidden).toBe(false);
+        expect([er.querySelector('b').textContent, er.querySelector('small').textContent]).toEqual([
+          title,
+          text,
+        ]);
+        expect(er.querySelector('button')).toBeNull();
+        const as = [...er.querySelectorAll('a')] as any[];
+        expect(
+          as.map((a) => [a.textContent, a.getAttribute('href'), a.className, a.target]),
+        ).toEqual([['Back to Soukbase', MANAGE, 'lp-cta', '_self']]);
+        expect(p.$('nx').hidden).toBe(true); // the main button would only try again
+        expect(p.out().hidden).toBe(true);
+        expect(p.navs).toEqual([]);
+      }
+  });
+
+  it('T17 T-1099 any other refusal keeps Try again and gains the link; merchant_not_found, a rejection and a page without a handoff are as before', async () => {
+    const e429 = { status: 429, error_code: 'rate_limited', message: 'too many requests' };
+    for (const o of FLOWS) {
+      const er = (await toGrant({ ...o, grantErr: e429 })).$('er');
+      expect(er.querySelector('b').textContent).toBe('Something went wrong');
+      expect(er.querySelector('small').textContent).toBe('rate_limited: too many requests');
+      expect([...er.querySelectorAll('button')].map((b: any) => b.textContent)).toEqual([
+        'Try again',
+      ]);
+      expect([...er.querySelectorAll('a')].map((a: any) => [a.textContent, a.href])).toEqual([
+        ['Back to Soukbase', MANAGE],
+      ]);
+    }
+    const nf = (
+      await toGrant({
+        handoff: G,
+        grantErr: { status: 404, error_code: 'merchant_not_found', message: 'no store' },
+      })
+    ).$('er');
+    expect(nf.textContent).toBe('This wallet has no store on APIbase yet Connect your store');
+    const rj = (await toGrant({ handoff: G, reject: true })).$('er');
+    expect(rj.querySelector('b').textContent).toBe('\u2297 Signature rejected');
+    expect(rj.querySelector('a')).toBeNull();
+    for (const from of [true, false])
+      for (const nonceErr of [
+        e429,
+        { status: 410, error_code: 'merchant_unavailable', message: 'the store is suspended' },
+      ]) {
+        const p = await boot({ from, nonceErr });
+        await p.run();
+        const er = p.$('er');
+        expect(er.querySelector('b').textContent).toBe('Something went wrong');
+        expect(er.querySelector('small').textContent).toBe(
+          `${nonceErr.error_code}: ${nonceErr.message}`,
+        );
+        expect(er.querySelector('button').textContent).toBe('Try again');
+        expect(er.querySelector('a')).toBeNull();
+        expect(p.$('nx').hidden).toBe(false);
+      }
   });
 
   it('T7 the served page wraps words in #out and keeps break-all on the keys', async () => {

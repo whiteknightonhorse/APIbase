@@ -541,7 +541,7 @@ describe('T-0943 where to stop the partner, in words', () => {
     const d = new JSDOM(h).window.document;
     const lead = d.querySelector('#hd .lp-sub');
     expect(lead.textContent).toContain(
-      `It gets no access to payouts, keys, orders or refunds. ${SENT}`,
+      `It gets no access to payouts, keys, orders or refunds. If Soukbase already has this permission, nothing new is given. ${SENT}`,
     );
     expect(lead.querySelector('a').getAttribute('href')).toBe(HREF);
     expect(h).not.toContain('revoke it any time');
