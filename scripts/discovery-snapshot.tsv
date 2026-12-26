@@ -121,10 +121,6 @@ brreg.entity	brreg	0.001
 brreg.roles	brreg	0.002
 brreg.search	brreg	0.001
 brreg.sub_units	brreg	0.001
-bts.aviation_traffic	bts-transport	0.001
-bts.border_crossings	bts-transport	0.001
-bts.freight_indicators	bts-transport	0.001
-bts.tsi	bts-transport	0.001
 bundesbank-timeseries.data	bundesbank-timeseries	0.002
 bundesbank-timeseries.dataflows	bundesbank-timeseries	0.001
 bundesbank-timeseries.structure	bundesbank-timeseries	0.001
