@@ -18,10 +18,12 @@ export const x402NotChargedTotal = new client.Counter({
  * and only setter; REST and MCP both call it.
  */
 export function watchClientDisconnect(
-  res: Pick<ServerResponse, 'writableFinished' | 'once'>,
+  res: Pick<ServerResponse, 'writableFinished' | 'destroyed' | 'once'>,
   ctx: Pick<PipelineContext, 'clientDisconnected'>,
 ): void {
   if (typeof res?.once !== 'function') return; // hand-built response doubles in tests
+  // T-1103: already closed before we could listen (e.g. during the MPP middleware).
+  if (res.destroyed === true && !res.writableFinished) ctx.clientDisconnected = true;
   // The RESPONSE 'close' event, not req: on Node 20 IncomingMessage emits 'close' as soon as the
   // request body is consumed, long before any result is written.
   res.once('close', () => {

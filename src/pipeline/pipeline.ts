@@ -91,8 +91,19 @@ export async function runPipeline(
   input: PipelineContext,
 ): Promise<Result<PipelineContext, PipelineError>> {
   let ctx = input;
+  // T-1103: AUTH and SCHEMA_VALIDATION return copies of the context, while watchClientDisconnect
+  // writes to the object the caller created. Carry its flag onto the copy the stages read.
+  const carryDisconnect = (): void => {
+    if (input.clientDisconnected) ctx.clientDisconnected = input.clientDisconnected;
+  };
+  // A stopped call that lost its client hands the caller the live context (agentId, executionId,
+  // billing state), so the idempotency record can be dropped.
+  const handBackIfDisconnected = (): void => {
+    if (ctx.clientDisconnected) Object.assign(input, ctx);
+  };
 
   for (const stage of PIPELINE_STAGES) {
+    carryDisconnect();
     ctx.currentStage = stage.name;
     const startMs = Date.now();
 
@@ -105,6 +116,7 @@ export async function runPipeline(
       }
 
       if (!result.ok) {
+        carryDisconnect();
         logger.warn(
           {
             request_id: ctx.requestId,
@@ -165,6 +177,27 @@ export async function runPipeline(
           }
         }
 
+        // T-1103: a side-effect tool was not run because the client had left -- release the x402
+        // authorization through the client_disconnected branch and write the NOT_CHARGED row.
+        if (
+          stage.name === 'PROVIDER_CALL' &&
+          ctx.x402Paid &&
+          result.error.extra?.client_gone_before_call
+        ) {
+          try {
+            const finalizeResult = await escrowFinalizeStage.execute(ctx);
+            if (finalizeResult.ok) {
+              ctx = finalizeResult.value;
+              await ledgerWriteStage.execute(ctx);
+            }
+          } catch (releaseErr) {
+            logger.error(
+              { request_id: ctx.requestId, err: releaseErr },
+              'T-1103: releasing a not-run x402 call failed -- no NOT_CHARGED row written',
+            );
+          }
+        }
+
         // MPP was already charged by the middleware: record the refund owed
         // (T-0259). Skips settle-on-block and ESCROW/402 — see the helper.
         await recordMppRefundIfOwed(ctx, stage.name, result.error);
@@ -173,6 +206,7 @@ export async function runPipeline(
         if (ctx.isLockOwner && ctx.cacheKey) {
           await releaseLock(ctx.cacheKey).catch(() => {});
         }
+        handBackIfDisconnected();
         return result;
       }
 
@@ -189,7 +223,9 @@ export async function runPipeline(
         `Pipeline error at ${stage.name}`,
       );
 
+      carryDisconnect();
       await recordMppRefundIfOwed(ctx, stage.name, { code: 500, error: 'internal_error' }, true);
+      handBackIfDisconnected();
 
       // Release single-flight lock if owned (prevents 30s hang on uncaught errors)
       if (ctx.isLockOwner && ctx.cacheKey) {
@@ -204,5 +240,6 @@ export async function runPipeline(
     }
   }
 
+  carryDisconnect();
   return { ok: true, value: ctx };
 }

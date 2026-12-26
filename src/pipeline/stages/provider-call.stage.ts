@@ -1,5 +1,6 @@
 import { logger } from '../../config/logger';
 import { resolveAdapter } from '../../adapters/registry';
+import { isSideEffectTool } from '../side-effect-tools';
 import { type ProviderError, ProviderErrorCode } from '../../types/provider';
 import { type Stage, ok, err } from '../types';
 import { recordProbeResult, type ProbeResult } from '../../jobs/provider-health.job';
@@ -47,6 +48,16 @@ export const providerCallStage: Stage = {
         code: 500,
         error: 'internal_error',
         message: 'No toolId in pipeline context',
+      });
+    }
+
+    // T-1103: nobody is waiting and the tool would change something outside APIbase: do not run it.
+    if (isSideEffectTool(toolId) && ctx.clientDisconnected) {
+      return err({
+        code: 499,
+        error: 'client_closed_request',
+        message: 'Client connection closed before the tool ran; not charged',
+        extra: { client_gone_before_call: true },
       });
     }
 

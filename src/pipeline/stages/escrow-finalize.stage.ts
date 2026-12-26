@@ -4,6 +4,7 @@ import { logger } from '../../config/logger';
 import { settleX402 } from './x402-settle';
 import { createHash } from 'node:crypto';
 import { releaseX402NonceClaims, x402NotChargedTotal } from '../client-disconnect';
+import { isSideEffectTool } from '../side-effect-tools';
 import { recordRefundOwed as recordRefundOwedLedger } from '../../services/refund-ledger.service';
 
 /**
@@ -139,7 +140,18 @@ export const escrowFinalizeStage: Stage = {
     // T-0662: the client connection closed before the result was written (gateway 504, client
     // timeout): nobody received a result, so an x402 authorization is not settled (never submitted)
     // and an MPP charge (already taken at verification) becomes a refund-owed row.
-    if (ctx.x402Paid && ctx.clientDisconnected) {
+    // T-1103: not for a side-effect tool whose provider call returned: the effect happened, so the
+    // call is delivered and falls through to the normal charging branches below.
+    const sideEffectDelivered = Boolean(
+      isSideEffectTool(ctx.toolId) && ctx.providerCalled && ctx.providerResponse,
+    );
+    if (ctx.clientDisconnected && sideEffectDelivered && (ctx.x402Paid || ctx.mppPaid)) {
+      logger.warn(
+        { requestId: ctx.requestId, toolId: ctx.toolId, rail: ctx.x402Paid ? 'x402' : 'mpp' },
+        'client_disconnected: side-effect delivered, charged',
+      );
+    }
+    if (ctx.x402Paid && ctx.clientDisconnected && !sideEffectDelivered) {
       ctx.billingStatus = 'NOT_CHARGED';
       ctx.finalCost = 0;
       ctx.notChargedReason = 'client_disconnected';
@@ -156,7 +168,7 @@ export const escrowFinalizeStage: Stage = {
       );
       return ok(ctx);
     }
-    if (ctx.mppPaid && ctx.clientDisconnected) {
+    if (ctx.mppPaid && ctx.clientDisconnected && !sideEffectDelivered) {
       ctx.billingStatus = 'PAID';
       ctx.finalCost = ctx.toolPrice ?? 0;
       await recordMppRefundOwed(ctx, 'client_disconnected');

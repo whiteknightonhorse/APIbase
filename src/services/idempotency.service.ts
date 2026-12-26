@@ -141,13 +141,30 @@ export async function finalizeIdempotency(
  *    would overwrite that prior record with the wrong status.
  */
 export async function finalizePipelineIdempotency(
-  ctx: { idempotencyKey?: string; agentId?: string; executionId?: string; currentStage?: string },
+  ctx: {
+    idempotencyKey?: string;
+    agentId?: string;
+    executionId?: string;
+    currentStage?: string;
+    clientDisconnected?: boolean;
+    billingStatus?: string;
+    mppRefundRecorded?: boolean;
+  },
   status: 'SUCCESS' | 'FAILED',
   responseStatus: number,
   responseBody: string,
 ): Promise<void> {
   if (!ctx.idempotencyKey || !ctx.agentId || !ctx.executionId) return;
   if (ctx.currentStage === 'IDEMPOTENCY') return;
+  // T-1103: nothing is stored for a call that lost its client and is not charged (or whose charge
+  // is owed back), so a resend cannot collect the result for free.
+  if (
+    ctx.clientDisconnected === true &&
+    (ctx.billingStatus !== 'PAID' || ctx.mppRefundRecorded === true)
+  ) {
+    await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
+    return;
+  }
   await finalizeIdempotency(
     ctx.agentId,
     ctx.idempotencyKey,
