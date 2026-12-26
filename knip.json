@@ -4,6 +4,7 @@
     "src/api/server.ts",
     "src/worker/server.ts",
     "src/outbox/server.ts",
+    "src/refunds/claim-book.ts",
     "scripts/**/*.ts"
   ],
   "project": ["src/**/*.ts"],

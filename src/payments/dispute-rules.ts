@@ -16,6 +16,12 @@
  */
 export const REFUND_WINDOW_HOURS = 72;
 
+/** static/policy/refunds.json `grace_seconds`: the wait before a payment without a receipt counts. */
+export const PAYMENT_GRACE_SECONDS = 3600;
+
+/** static/policy/refunds.json `caps.per_refund_atomic`: the most a contact-form claim is booked for. */
+export const CONTACT_CLAIM_MAX_ATOMIC = '25000000';
+
 export type ClaimType = 'upstream_failed_but_billed' | 'paid_without_receipt';
 export const CLAIM_TYPES: readonly ClaimType[] = [
   'upstream_failed_but_billed',
