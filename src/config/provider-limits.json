@@ -34,14 +34,19 @@
   },
   "openweathermap": {
     "display_name": "OpenWeatherMap",
-    "health_url": "https://api.openweathermap.org/data/2.5/weather?q=London&appid=test",
+    "health_url": "https://api.openweathermap.org/data/2.5/weather?q=London&appid=${PROVIDER_KEY_OPENWEATHER}",
     "limit_type": "monthly",
     "free_limit": 1000000,
     "reset_period": "monthly",
     "docs_url": "https://openweathermap.org/price",
     "limit_proof": "Free plan: 60 API calls/minute, 1,000,000 calls/month (https://openweathermap.org/price, checked 2026-10-14)",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "coingecko": {
     "display_name": "CoinGecko",
@@ -96,14 +101,19 @@
   },
   "ticketmaster": {
     "display_name": "Ticketmaster",
-    "health_url": "https://app.ticketmaster.com/discovery/v2/events.json?size=1&apikey=${PROVIDER_KEY_TICKETMASTER}",
+    "health_url": "https://app.ticketmaster.com/discovery/v2/classifications.json?size=1&apikey=${PROVIDER_KEY_TICKETMASTER}",
     "limit_type": "daily",
     "free_limit": 5000,
     "reset_period": "daily",
     "docs_url": "https://developer.ticketmaster.com/products-and-docs/apis/getting-started/",
     "limit_proof": "Discovery API: 5,000 calls/day rate limit",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "tmdb": {
     "display_name": "TMDB",
@@ -114,7 +124,13 @@
     "docs_url": "https://developer.themoviedb.org/docs/rate-limiting",
     "limit_proof": "Free API, rate limit ~50 requests/second, no daily/monthly cap",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.themoviedb.org/3/authentication",
+      "auth_env": "TMDB_ACCESS_TOKEN",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "health": {
     "display_name": "Health & Nutrition",
@@ -195,7 +211,7 @@
   },
   "education": {
     "display_name": "Education / Research",
-    "health_url": "https://api.openalex.org/works/W2741809807?mailto=contact@apibase.pro",
+    "health_url": "https://api.data.gov/ed/collegescorecard/v1/schools?per_page=1&api_key=${PROVIDER_KEY_API_DATA_GOV}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
@@ -208,7 +224,12 @@
       }
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "geo": {
     "display_name": "Maps / Geolocation",
@@ -225,7 +246,12 @@
       }
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "aviasales": {
     "display_name": "Aviasales / Travelpayouts",
@@ -238,7 +264,14 @@
     "pricing_note": "support.travelpayouts.com returns 403 to non-browser clients; 200 req/hour limit not machine-verifiable.",
     "limit_proof": "Flight Data API: 200 req/hour per IP, free for partners",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.travelpayouts.com/v2/prices/latest",
+      "auth_env": "PROVIDER_KEY_AVIASALES",
+      "auth_header": "X-Access-Token",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "aipush": {
     "display_name": "AIPush AI Marketing",
@@ -258,7 +291,7 @@
   },
   "diffbot": {
     "display_name": "Diffbot AI Extraction",
-    "health_url": "https://api.diffbot.com/v3/analyze",
+    "health_url": "https://api.diffbot.com/v4/account?token=${PROVIDER_KEY_DIFFBOT}",
     "limit_type": "monthly",
     "free_limit": 10000,
     "reset_period": "monthly",
@@ -272,11 +305,16 @@
       }
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "whoisxml": {
     "display_name": "WhoisXML",
-    "health_url": "https://www.whoisxmlapi.com/whoisserver/WhoisService",
+    "health_url": "https://user.whoisxmlapi.com/user-service/account-balance?apiKey=${PROVIDER_KEY_WHOISXML}",
     "limit_type": "credits",
     "free_limit": 500,
     "reset_period": "none",
@@ -289,7 +327,12 @@
       }
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "whoisjson": {
     "display_name": "WhoisJSON",
@@ -325,7 +368,14 @@
     "docs_url": "https://www.ncei.noaa.gov/cdo-web/webservices/v2",
     "limit_proof": "Free API key, 1,000 req/day. US Gov public domain. 100K+ global stations, 260+ years.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://www.ncei.noaa.gov/cdo-web/api/v2/datasets?limit=1",
+      "auth_env": "PROVIDER_KEY_NOAA_NCEI",
+      "auth_header": "token",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "figi": {
     "display_name": "OpenFIGI",
@@ -336,7 +386,15 @@
     "docs_url": "https://www.openfigi.com/api",
     "limit_proof": "https://www.openfigi.com/api/documentation 2026-10-14: Search/Filter API \"Max Amount of Requests\": with API key 20 per minute, without key 5 per minute; free_limit=20 is requests per minute (rate cap, no quota)",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.openfigi.com/v3/mapping/values/idType",
+      "auth_env": "PROVIDER_KEY_OPENFIGI",
+      "auth_header": "X-OPENFIGI-APIKEY",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "usno": {
     "display_name": "USNO",
@@ -362,7 +420,7 @@
   },
   "email_verify": {
     "display_name": "WhoisXML Email",
-    "health_url": "https://emailverification.whoisxmlapi.com/api/v3?emailAddress=test@example.com",
+    "health_url": "https://user.whoisxmlapi.com/user-service/account-balance?apiKey=${PROVIDER_KEY_WHOISXML}",
     "limit_type": "credits",
     "free_limit": 500,
     "reset_period": "none",
@@ -371,7 +429,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 500.",
     "limit_proof": "Credits shared with WhoisXML account (500 free on signup). SMTP + DNS + disposable detection.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "iss": {
     "display_name": "ISS Tracker",
@@ -508,7 +571,13 @@
     "docs_url": "https://api.le-systeme-solaire.net",
     "limit_proof": "MIT license. Free Bearer token. 1,400+ solar system bodies.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.le-systeme-solaire.net/rest/bodies/earth",
+      "auth_env": "PROVIDER_KEY_SOLARSYSTEM",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "chart": {
     "display_name": "QuickChart",
@@ -545,7 +614,7 @@
   },
   "congress": {
     "display_name": "Congress.gov",
-    "health_url": "https://api.congress.gov/v3/bill?limit=1&format=json",
+    "health_url": "https://api.congress.gov/v3/congress/current?format=json&api_key=${PROVIDER_KEY_CONGRESS}",
     "limit_type": "hourly",
     "free_limit": 5000,
     "reset_period": "hourly",
@@ -553,7 +622,12 @@
     "pricing_url": "https://github.com/LibraryOfCongress/api.congress.gov",
     "limit_proof": "https://github.com/LibraryOfCongress/api.congress.gov 2026-10-14: The rate limit is set to 5,000 requests per hour",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "gbif": {
     "display_name": "GBIF",
@@ -624,14 +698,19 @@
   },
   "census": {
     "display_name": "US Census Bureau",
-    "health_url": "https://api.census.gov/data/2022/acs/acs5?get=NAME,B01001_001E&for=state:06",
+    "health_url": "https://api.census.gov/data/2022/acs/acs5?get=NAME&for=us:1&key=${PROVIDER_KEY_CENSUS}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://www.census.gov/data/developers.html",
     "limit_proof": "US Government open data. Free API key required. Unlimited requests with key.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "osv": {
     "display_name": "OSV.dev",
@@ -674,7 +753,7 @@
   },
   "nasa": {
     "display_name": "NASA Open APIs",
-    "health_url": "https://ccmc.gsfc.nasa.gov/DONKI/WS/get/FLR",
+    "health_url": "https://api.nasa.gov/planetary/apod?api_key=${PROVIDER_KEY_NASA}",
     "limit_type": "hourly",
     "free_limit": 1000,
     "reset_period": "hourly",
@@ -689,7 +768,12 @@
       }
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "smithsonian": {
     "display_name": "Smithsonian Institution",
@@ -843,7 +927,7 @@
   },
   "zerobounce": {
     "display_name": "ZeroBounce",
-    "health_url": "https://api.zerobounce.net/v2/getcredits",
+    "health_url": "https://api.zerobounce.net/v2/getcredits?api_key=${PROVIDER_KEY_ZEROBOUNCE}",
     "limit_type": "credits",
     "free_limit": 100,
     "reset_period": "monthly",
@@ -852,7 +936,12 @@
     "pricing_url": "https://www.zerobounce.net/pricing/",
     "limit_proof": "100 free credits/month, then $39/2,000 credits (no expiry on purchased)",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "apisports": {
     "display_name": "API-Sports (Multi-Sport)",
@@ -904,7 +993,15 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 25, 0.01.",
     "limit_proof": "25 free credits on signup, then PAYG $0.01/credit. Core: 3 credits/image.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.comfy.org/customers/balance",
+      "auth_env": "PROVIDER_KEY_COMFY",
+      "auth_header": "X-API-Key",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "resend": {
     "display_name": "Resend Email",
@@ -915,7 +1012,13 @@
     "docs_url": "https://resend.com/pricing",
     "limit_proof": "Free: 3,000 emails/month, 100/day cap, 1 domain.",
     "moderation_class": "action",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.resend.com/domains",
+      "auth_env": "PROVIDER_KEY_RESEND",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "mastodon": {
     "display_name": "Mastodon (Fediverse)",
@@ -939,7 +1042,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 1000.",
     "limit_proof": "DEMO_KEY: 1,000 requests/hour. US government public domain data.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "fedregister": {
     "display_name": "Federal Register",
@@ -976,14 +1084,19 @@
   },
   "finnhub": {
     "display_name": "Finnhub Stock Market",
-    "health_url": "https://finnhub.io/api/v1/quote?symbol=AAPL",
+    "health_url": "https://finnhub.io/api/v1/stock/market-status?exchange=US&token=${PROVIDER_KEY_FINNHUB}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://finnhub.io/pricing",
     "limit_proof": "Free tier: 60 API calls/minute (no daily cap), all endpoints included",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "newsdata": {
     "display_name": "NewsData.io",
@@ -1036,7 +1149,7 @@
   },
   "apiflash": {
     "display_name": "ApiFlash Screenshot",
-    "health_url": "https://api.apiflash.com/v1/urltoimage",
+    "health_url": "https://api.apiflash.com/v1/urltoimage/quota?access_key=${PROVIDER_KEY_APIFLASH}",
     "limit_type": "monthly",
     "free_limit": 100,
     "reset_period": "monthly",
@@ -1044,7 +1157,12 @@
     "pricing_url": "https://apiflash.com/",
     "limit_proof": "Free plan: 100 screenshots/month, no credit card required",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "timeapi": {
     "display_name": "TimeAPI.io (World Clock)",
@@ -1079,7 +1197,7 @@
   },
   "firms": {
     "display_name": "NASA FIRMS",
-    "health_url": "https://firms.modaps.eosdis.nasa.gov/api/data_availability/",
+    "health_url": "https://firms.modaps.eosdis.nasa.gov/mapserver/mapkey_status/?MAP_KEY=${PROVIDER_KEY_FIRMS}",
     "limit_type": "rate_limited",
     "free_limit": 5000,
     "reset_period": "none",
@@ -1087,7 +1205,12 @@
     "pricing_url": "https://firms.modaps.eosdis.nasa.gov/api/area/",
     "limit_proof": "https://firms.modaps.eosdis.nasa.gov/api/area/ 2026-10-14: MAP_KEY limit is 5000 transactions / 10-minute interval; request free MAP_KEY; free_limit=5000 is transactions per 10 minutes (rate cap, no quota)",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "nws": {
     "display_name": "NWS Weather Alerts",
@@ -1140,7 +1263,7 @@
   },
   "exchangerate": {
     "display_name": "ExchangeRate-API",
-    "health_url": "https://v6.exchangerate-api.com/v6/909dd3f5b68766a1eaf52c97/latest/USD",
+    "health_url": "https://v6.exchangerate-api.com/v6/${PROVIDER_KEY_EXCHANGERATE}/quota",
     "limit_type": "monthly",
     "free_limit": 1500,
     "reset_period": "monthly",
@@ -1148,7 +1271,12 @@
     "pricing_url": "https://www.exchangerate-api.com/",
     "limit_proof": "https://www.exchangerate-api.com/ 2026-10-14: Free $0 per month, 1.5K API Requests p/m, No credit card details required for Free plan",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "calendarific": {
     "display_name": "Calendarific",
@@ -1175,7 +1303,14 @@
     "docs_url": "https://developers.short.io/reference",
     "limit_proof": "Free plan: 1,000 branded links/month, custom domain included",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.short.io/api/domains",
+      "auth_env": "PROVIDER_KEY_SHORTIO",
+      "auth_header": "Authorization",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "nhtsa": {
     "display_name": "NHTSA VIN Decoder",
@@ -1296,14 +1431,19 @@
   },
   "telegram": {
     "display_name": "Telegram Bot API",
-    "health_url": "https://api.telegram.org/botTOKEN_FROM_ENV_TELEGRAM_BOT_TOKEN/getMe",
+    "health_url": "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://core.telegram.org/bots/api",
     "limit_proof": "Unlimited free, 30 msg/sec per chat, 900M+ Telegram users",
     "moderation_class": "action",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "clinicaltrials": {
     "display_name": "ClinicalTrials.gov v2",
@@ -1328,7 +1468,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 20, 17.29.",
     "limit_proof": "Pre-funded balance, $20 current. Auto-replenish enabled via Visa. Domain costs: .com $17.29/yr",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "cloudflare": {
     "display_name": "Cloudflare",
@@ -1363,7 +1508,14 @@
     "pricing_url": "https://www.assemblyai.com/pricing",
     "limit_proof": "$50 free credits (185hr batch / 333hr streaming), then $0.15/hr PAYG",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.assemblyai.com/v2/transcript?limit=1",
+      "auth_env": "PROVIDER_KEY_ASSEMBLYAI",
+      "auth_header": "Authorization",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "gleif": {
     "display_name": "GLEIF LEI Registry",
@@ -1422,25 +1574,35 @@
   },
   "europeana": {
     "display_name": "Europeana",
-    "health_url": "https://api.europeana.eu/record/v2/search.json?query=test&rows=1&wskey=${PROVIDER_KEY_EUROPEANA}",
+    "health_url": "https://api.europeana.eu/record/v2/search.json?rows=0&query=test&wskey=${PROVIDER_KEY_EUROPEANA}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://pro.europeana.eu/page/search",
     "limit_proof": "EU-funded, permanently free for all read APIs, no volume cap",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "convertapi": {
     "display_name": "ConvertAPI",
-    "health_url": "https://v2.convertapi.com/info",
+    "health_url": "https://v2.convertapi.com/user?Secret=${PROVIDER_KEY_CONVERTAPI}",
     "limit_type": "credits",
     "free_limit": 250,
     "reset_period": "none",
     "docs_url": "https://www.convertapi.com/prices",
     "limit_proof": "250 free trial conversions, credit top-up PAYG, 15+ years in service",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "api2pdf": {
     "display_name": "API2PDF",
@@ -1469,7 +1631,14 @@
       "remeasure_by": "2026-09-30"
     },
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://v2.api2pdf.com/balance",
+      "auth_env": "PROVIDER_KEY_API2PDF",
+      "auth_header": "Authorization",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "podcastindex": {
     "display_name": "PodcastIndex",
@@ -1484,14 +1653,19 @@
   },
   "geocodio": {
     "display_name": "Geocodio",
-    "health_url": "https://api.geocod.io/v1.7/geocode?q=test&api_key=${PROVIDER_KEY_GEOCODIO}",
+    "health_url": "https://api.geocod.io/v1.7/lists?api_key=${PROVIDER_KEY_GEOCODIO}",
     "limit_type": "daily",
     "free_limit": 2500,
     "reset_period": "daily",
     "docs_url": "https://www.geocod.io/docs/",
     "limit_proof": "2,500 free lookups/day, $0.001/lookup above free tier, no CC required",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "autodev": {
     "display_name": "Auto.dev",
@@ -1545,11 +1719,16 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 10000.",
     "limit_proof": "Community plan: 10,000 calls/month, real-time AQI + weather",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "ibanapi": {
     "display_name": "IBANAPI",
-    "health_url": "https://api.ibanapi.com/v1/validate/DE89370400440532013000",
+    "health_url": "https://api.ibanapi.com/v1/balance?api_key=${PROVIDER_KEY_IBANAPI}",
     "limit_type": "monthly",
     "free_limit": 120,
     "reset_period": "monthly",
@@ -1558,7 +1737,12 @@
     "pricing_note": "Documentation 403 to bots and homepage does not state the 100+20 credits per 30 days; no public page found. Verify in the ibanapi dashboard.",
     "limit_proof": "100 basic + 20 bank credits per 30 days free",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "currents": {
     "display_name": "Currents API (Global News)",
@@ -1651,25 +1835,35 @@
   },
   "pubchem": {
     "display_name": "PubChem (NCBI)",
-    "health_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/aspirin/property/MolecularFormula/JSON",
+    "health_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?api_key=${PROVIDER_KEY_NCBI}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
     "limit_proof": "US Government open data (NIH/NLM). No auth required. Recommend \u22645 req/sec without key, 10 req/sec with NCBI API key.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "openchargemap": {
     "display_name": "Open Charge Map (EV)",
-    "health_url": "https://api.openchargemap.io/v3/poi/?maxresults=1&compact=true&latitude=51.5&longitude=-0.1",
+    "health_url": "https://api.openchargemap.io/v3/referencedata/?key=${PROVIDER_KEY_OPENCHARGEMAP}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://openchargemap.org/site/develop/api",
     "limit_proof": "Open data project, CC license, unlimited with free API key registration",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "ipqs": {
     "display_name": "IPQualityScore",
@@ -1724,11 +1918,18 @@
     "docs_url": "https://www.shipengine.com/docs/",
     "limit_proof": "Free plan: $0/mo, sandbox + discounted rates. Rate shopping and address validation unlimited. Pay only for labels.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.shipengine.com/v1/carriers",
+      "auth_env": "PROVIDER_KEY_SHIPENGINE",
+      "auth_header": "API-Key",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "weatherapi": {
     "display_name": "WeatherAPI.com",
-    "health_url": "https://api.weatherapi.com/v1/current.json?q=London",
+    "health_url": "https://api.weatherapi.com/v1/timezone.json?q=London&key=${PROVIDER_KEY_WEATHERAPI}",
     "limit_type": "monthly",
     "free_limit": 100000,
     "reset_period": "monthly",
@@ -1736,7 +1937,12 @@
     "pricing_url": "https://www.weatherapi.com/pricing.aspx",
     "limit_proof": "Free plan: 100K calls per month; over the limit you stop receiving data for that month (weatherapi.com/pricing.aspx, 2026-10-14). Business trial ended 2026-04-13.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "judge0": {
     "display_name": "Judge0 CE",
@@ -1845,7 +2051,14 @@
     "docs_url": "https://api.materialsproject.org/docs",
     "limit_proof": "Free unlimited with API key. Rate limits: 25/sec, 1K/min, 40K/hr, 640K/day. DOE/LBNL, CC BY 4.0",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.materialsproject.org/materials/summary/?_limit=1",
+      "auth_env": "PROVIDER_KEY_MATERIALS_PROJECT",
+      "auth_header": "X-API-KEY",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "17track": {
     "display_name": "17TRACK",
@@ -1900,11 +2113,18 @@
     "docs_url": "https://docs.balldontlie.io/",
     "limit_proof": "https://www.balldontlie.io/#pricing 2026-10-14: Free $0/mo per sport, 5 req/min; no credit card required",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.balldontlie.io/v1/teams",
+      "auth_env": "PROVIDER_KEY_BDL",
+      "auth_header": "Authorization",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "adzuna": {
     "display_name": "Adzuna",
-    "health_url": "https://api.adzuna.com/v1/api/jobs/us/categories",
+    "health_url": "https://api.adzuna.com/v1/api/jobs/gb/categories?app_id=${ADZUNA_APP_ID}&app_key=${ADZUNA_APP_KEY}",
     "limit_type": "daily",
     "free_limit": 250,
     "reset_period": "daily",
@@ -1913,7 +2133,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 250.",
     "limit_proof": "Trial Access: ~250 req/day free. 16+ countries. Job search + salary data.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "github-api": {
     "display_name": "GitHub API",
@@ -1960,7 +2185,13 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 2500, 0.0005.",
     "limit_proof": "2,500 free credits on signup (one-time, no expiry). PAYG: ~$0.0005/scrape. No subscription required.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.spider.cloud/data/credits",
+      "auth_env": "PROVIDER_KEY_SPIDER",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "canopy": {
     "display_name": "Canopy API (Amazon)",
@@ -2028,7 +2259,13 @@
     "docs_url": "https://theirstack.com/docs",
     "limit_proof": "200 API credits/month free. Bearer JWT auth. 181M+ job postings, tech stack analysis.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.theirstack.com/v0/billing/credit-balance",
+      "auth_env": "PROVIDER_KEY_THEIRSTACK",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "wikidata": {
     "display_name": "Wikidata",
@@ -2065,7 +2302,13 @@
     "pricing_note": "Trial $10 credit and $0.10 SMS-capability fee are not on the public pricing pages; $0.004 SMS, $0.002 voice and $1 number do verify on telnyx.com/pricing.",
     "limit_proof": "Trial: $10 credit. SMS: $0.004/msg US base + carrier fees. Voice: $0.002/min. Numbers: $1.00/mo + $0.10/mo SMS capability.",
     "moderation_class": "action",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.telnyx.com/v2/balance",
+      "auth_env": "TELNYX_API_KEY",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "swpc": {
     "display_name": "NOAA Space Weather",
@@ -2228,7 +2471,14 @@
     "docs_url": "https://www.nps.gov/subjects/developer/get-started.htm",
     "limit_proof": "Free with API key. NPS asks for \"responsible use\" \u2014 no documented hard cap. US Gov public domain.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://developer.nps.gov/api/v1/parks?limit=1",
+      "auth_env": "PROVIDER_KEY_NPS",
+      "auth_header": "X-Api-Key",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "eia": {
     "display_name": "US Energy Information Administration",
@@ -2248,7 +2498,7 @@
   },
   "fec": {
     "display_name": "US Federal Election Commission",
-    "health_url": "https://api.open.fec.gov/v1/candidates/?per_page=1&api_key=${PROVIDER_KEY_API_DATA_GOV}",
+    "health_url": "https://api.open.fec.gov/v1/election-dates/?per_page=1&api_key=${PROVIDER_KEY_API_DATA_GOV}",
     "limit_type": "hourly",
     "free_limit": 1000,
     "reset_period": "hourly",
@@ -2256,7 +2506,12 @@
     "pricing_url": "https://api.open.fec.gov/swagger/",
     "limit_proof": "https://api.data.gov/docs/developer-manual/ 2026-10-14: Hourly Limit: 1,000 requests per hour per key",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "razorpayifsc": {
     "display_name": "Razorpay IFSC",
@@ -2375,14 +2630,19 @@
   },
   "nrel": {
     "display_name": "NREL (Energy Lab)",
-    "health_url": "https://developer.nlr.gov/api/alt-fuel-stations/v1/nearest.json?api_key=${PROVIDER_KEY_NREL}&latitude=37.77&longitude=-122.41&limit=1",
+    "health_url": "https://developer.nlr.gov/api/alt-fuel-stations/v1/last-updated.json?api_key=${PROVIDER_KEY_NREL}",
     "limit_type": "hourly",
     "free_limit": 1000,
     "reset_period": "hourly",
     "docs_url": "https://developer.nlr.gov/docs/rate-limits/",
     "limit_proof": "Free developer key: 1000 requests/hour shared across all NREL APIs (AFDC + PVWatts). US Public Domain, commercial use OK.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "opendota": {
     "display_name": "OpenDota",
@@ -2681,7 +2941,15 @@
     "pricing_note": "apiportal.wto.org is a JS portal; the 10,000 req/hour per-key limit is shown only after subscribing.",
     "limit_proof": "WTO API portal: free tier 10 requests/second, 10,000 requests/hour per subscription key. Two keys in .env for failover.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.wto.org/timeseries/v1/topics",
+      "auth_env": "PROVIDER_KEY_WTO",
+      "auth_header": "Ocp-Apim-Subscription-Key",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "insee": {
     "display_name": "INSEE Sirene API",
@@ -2705,7 +2973,12 @@
     "docs_url": "https://www.biodiversitylibrary.org/api3",
     "limit_proof": "BHL API docs state no documented rate limits; public-domain open access library funded by the Smithsonian and partners.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "gfw": {
     "display_name": "Global Fishing Watch",
@@ -2731,7 +3004,15 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 500.",
     "limit_proof": "Free tier: 500 requests/day, 10 requests/min (rate limit header: 10/min). Documented at https://docs.openstates.org/api-v3/",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://v3.openstates.org/jurisdictions?per_page=1",
+      "auth_env": "PROVIDER_KEY_OPENSTATES",
+      "auth_header": "X-API-Key",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "vam": {
     "display_name": "Victoria and Albert Museum",
@@ -2801,7 +3082,7 @@
   },
   "openfda_devices": {
     "display_name": "OpenFDA Medical Devices",
-    "health_url": "https://api.fda.gov/device/recall.json?limit=1",
+    "health_url": "https://api.fda.gov/device/classification.json?limit=1&api_key=${PROVIDER_KEY_OPENFDA}",
     "limit_type": "daily",
     "free_limit": 1000,
     "reset_period": "daily",
@@ -2809,11 +3090,16 @@
     "pricing_url": "https://open.fda.gov/apis/authentication/",
     "limit_proof": "OpenFDA docs: 1,000 req/day without API key; 120,000 req/day with free API key. US Government public domain data, no ToS restrictions on redistribution.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "fda_openfda": {
     "display_name": "OpenFDA",
-    "health_url": "https://api.fda.gov/drug/enforcement.json?limit=1",
+    "health_url": "https://api.fda.gov/drug/ndc.json?limit=1&api_key=${PROVIDER_KEY_OPENFDA}",
     "limit_type": "daily",
     "free_limit": 1000,
     "reset_period": "daily",
@@ -2821,7 +3107,12 @@
     "pricing_url": "https://open.fda.gov/apis/authentication/",
     "limit_proof": "https://open.fda.gov/apis/authentication/ 2026-10-14: without key 1,000 requests per day per IP; with key 120,000 requests per day per key",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "marine": {
     "display_name": "Open-Meteo Marine",
@@ -2898,7 +3189,7 @@
   },
   "geonames": {
     "display_name": "GeoNames Geographical Database",
-    "health_url": "https://secure.geonames.org/countryInfoJSON?country=US&username=APIbase",
+    "health_url": "https://secure.geonames.org/countryInfoJSON?username=${GEONAMES_USERNAME}",
     "limit_type": "hourly",
     "free_limit": 20000,
     "reset_period": "hourly",
@@ -2907,7 +3198,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 20000.",
     "limit_proof": "Free registered account: 20,000 credits/hour. Most endpoints cost 1 credit per call. Commercial server requires registration.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "carbon-intensity-uk": {
     "display_name": "UK Carbon Intensity (National Grid ESO)",
@@ -3165,7 +3461,7 @@
   },
   "opentopography": {
     "display_name": "OpenTopography",
-    "health_url": "https://portal.opentopography.org/API/otCatalog?productFormat=Raster&minx=-122&miny=37&maxx=-121&maxy=38&outputFormat=json&API_Key=${PROVIDER_KEY_OPENTOPO}",
+    "health_url": "https://portal.opentopography.org/API/globaldem?API_Key=${PROVIDER_KEY_OPENTOPO}",
     "limit_type": "daily",
     "free_limit": 5000,
     "reset_period": "daily",
@@ -3174,7 +3470,12 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 5000.",
     "limit_proof": "Free registered API key: 5,000 requests per 24-hour period (portal.opentopography.org/requestApiKey). Demo key: 50 req/day.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "oecd-stats": {
     "display_name": "OECD Statistics",
@@ -3212,7 +3513,12 @@
     "pricing_url": "https://api.data.gov/docs/developer-manual/",
     "limit_proof": "https://api.data.gov/docs/developer-manual/ 2026-10-14: Hourly Limit: 1,000 requests per hour per key",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "swissnbm": {
     "display_name": "Swiss National Bank (SNB)",
@@ -3256,18 +3562,31 @@
     "docs_url": "https://www.banxico.org.mx/SieAPIRest/service/v1/doc/catalogoSeries",
     "limit_proof": "Banco de M\u00e9xico SIE API docs state no rate limit is documented; token-based free registration; official Mexican government open data.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718",
+      "auth_env": "PROVIDER_KEY_BANXICO",
+      "auth_header": "Bmx-Token",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "bea": {
     "display_name": "Bureau of Economic Analysis",
-    "health_url": "https://apps.bea.gov/api/data?UserID=TOKEN_FROM_ENV&method=GetDataSetList&ResultFormat=JSON",
+    "health_url": "https://apps.bea.gov/api/data?method=GETDATASETLIST&UserID=${PROVIDER_KEY_BEA}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://apps.bea.gov/api/signup/",
     "limit_proof": "BEA API docs state no rate limits; US Government open data (Bureau of Economic Analysis); free API key registration.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "africa": {
     "display_name": "Africa API",
@@ -3279,7 +3598,14 @@
     "pricing_url": "https://africa-api.com/pricing",
     "limit_proof": "https://africa-api.com/pricing 2026-10-14: Free plan $0/month, 1,000 monthly requests, 5/minute; over-limit requests return HTTP 429",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.africa-api.com/v1/account/me",
+      "auth_env": "PROVIDER_KEY_AFRICAAPI",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "hf_inference": {
     "display_name": "HuggingFace Inference",
@@ -3292,7 +3618,14 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 30000.",
     "limit_proof": "Free tier: rate-limited serverless inference, ~30,000 requests/month per model; Pro plan for higher throughput. User Access Token required.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://huggingface.co/api/whoami-v2",
+      "auth_env": "PROVIDER_KEY_HF_INFERENCE",
+      "auth_optional": true,
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "unhabitat": {
     "display_name": "UN-Habitat Urban Data",
@@ -3571,7 +3904,7 @@
   },
   "dpla": {
     "display_name": "Digital Public Library of America",
-    "health_url": "https://api.dp.la/v2/items?q=test&api_key=${PROVIDER_KEY_DPLA}",
+    "health_url": "https://api.dp.la/v2/items?page_size=0&api_key=${PROVIDER_KEY_DPLA}",
     "limit_type": "rate_limited",
     "free_limit": 0,
     "reset_period": "none",
@@ -3581,7 +3914,9 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "timeout_ms": 12000
+      "timeout_ms": 12000,
+      "expect_status": [200],
+      "observe": true
     }
   },
   "aviationweather": {
@@ -4442,14 +4777,19 @@
   },
   "ncbi-eutils": {
     "display_name": "NCBI E-utilities Taxonomy",
-    "health_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy&term=Panthera+leo&retmode=json",
+    "health_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?api_key=${PROVIDER_KEY_NCBI}",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://www.ncbi.nlm.nih.gov/books/NBK25497/",
     "limit_proof": "US Government open data (NIH/NLM). No auth required. NCBI E-utilities usage guidelines (NBK25497, 'Usage Guidelines and Requirements') cap unauthenticated requests at 3/sec, 10/sec with an API key; this adapter reuses PROVIDER_KEY_NCBI (same shared key as the pubchem adapter) when present.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "hdx-hapi": {
     "display_name": "HDX Humanitarian API (HAPI)",
@@ -4990,7 +5330,12 @@
     "resale_permission": "granted_conditional",
     "resale_permission_proof": "https://aqs.epa.gov/aqsweb/documents/data_api.html states data \"is available to anyone\" on registration; the page carries no explicit licence or public-domain text (checked 2026-10-01). Basis is US federal government work, public domain under 17 U.S.C. 105 (our legal reading, not a provider statement). Conditions: stay under 10 requests/minute with 5 s spacing; provider may disable the account for violating terms (\"If you violate these terms, we may disable your account without notice\").",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200],
+      "observe": true
+    }
   },
   "malaysiagov": {
     "display_name": "Malaysia data.gov.my",
