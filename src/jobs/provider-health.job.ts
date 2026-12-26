@@ -108,9 +108,12 @@ interface ProbeConfig {
    *  returns 405 on an endpoint that only implements GET). Applies only to
    *  the achievability-only path (no auth_env) — probeAuth always uses GET
    *  regardless of this field. Do NOT set this for more than the handful of
-   *  providers actually measured to need it (LAW: ≤50 provider-limits.json
-   *  entries carry a probe override before this needs its own audit) — most
-   *  providers are fine with the default HEAD + same-tick GET fallback. */
+   *  providers actually measured to need it — most providers are fine with the
+   *  default HEAD + same-tick GET fallback.
+   *  LAW (PROBES-1201 ruling-1): at most 50 entries carry a probe block that
+   *  sends no key (no auth_env and no ${VAR} placeholder in health_url); a
+   *  key-checking probe block is not counted, because every keyed provider is
+   *  meant to have one. */
   method?: 'HEAD' | 'GET';
   /** T-07/A6: overrides HEALTH_CHECK_TIMEOUT_MS for this provider's initial
    *  probe (HEAD or GET, whichever `method` above resolves to), capped at
@@ -118,6 +121,13 @@ interface ProbeConfig {
    *  down, not a method mismatch) rather than one needing the GET-retry
    *  path. */
   timeout_ms?: number;
+  /** PROBES-1201: when true the probe is sent as configured, but a verdict other
+   *  than OK that comes only from expect_status or from the 401/403 rule is not
+   *  applied; the state machine gets classifyHeadResult(outcome) with no
+   *  expect_status, and probe_log.detail records the verdict that enforcement
+   *  would have given. Removed by a card once the status with the live key is
+   *  measured. */
+  observe?: boolean;
 }
 
 /**
@@ -291,6 +301,19 @@ export function classifyAuthResult(outcome: ProbeOutcome, expectStatus: number[]
   if (outcome.status >= 500) return 'FAIL_TRANSIENT';
   if (expectStatus.includes(outcome.status)) return 'OK';
   return 'FAIL_TRANSIENT';
+}
+
+/** PROBES-1201: see ProbeConfig.observe. `observed` is set only when the
+ *  enforced verdict was withheld. */
+export function applyObserve(
+  enforced: ProbeResult,
+  outcome: ProbeOutcome,
+  observe: boolean | undefined,
+): { result: ProbeResult; observed?: string } {
+  if (observe !== true || enforced === 'OK') return { result: enforced };
+  const base = classifyHeadResult(outcome);
+  if (base !== 'OK' || outcome.kind !== 'status') return { result: base };
+  return { result: 'OK', observed: `observe: ${outcome.status} would be ${enforced}` };
 }
 
 export type DashboardStatus = 'green' | 'orange' | 'red';
@@ -976,11 +999,12 @@ async function probeHead(
     const detail =
       expectDetail(result, getResult.outcome, expectStatus) ??
       probeDetail(getResult.outcome, getTimeoutMs);
-    await recordProbeResult(db, redis, provider, 'get', result, {
+    const o = applyObserve(result, getResult.outcome, cfg.probe?.observe);
+    await recordProbeResult(db, redis, provider, 'get', o.result, {
       httpStatus: getResult.httpStatus,
       latencyMs: getResult.latencyMs,
-      detail,
-      stateReason: detail,
+      detail: o.observed ?? detail,
+      stateReason: o.observed ? undefined : detail,
     });
     return;
   }
@@ -994,11 +1018,12 @@ async function probeHead(
   // T-0143: same treatment for outcomes that never got an HTTP status at all.
   const detail =
     expectDetail(result, initial.outcome, expectStatus) ?? probeDetail(initial.outcome, timeoutMs);
-  await recordProbeResult(db, redis, provider, initialMethod === 'GET' ? 'get' : 'head', result, {
+  const o = applyObserve(result, initial.outcome, cfg.probe?.observe);
+  await recordProbeResult(db, redis, provider, initialMethod === 'GET' ? 'get' : 'head', o.result, {
     httpStatus: initial.httpStatus,
     latencyMs: initial.latencyMs,
-    detail,
-    stateReason: detail,
+    detail: o.observed ?? detail,
+    stateReason: o.observed ? undefined : detail,
   });
 }
 
@@ -1036,11 +1061,12 @@ async function probeAuth(
     result === 'FAIL_DETERMINISTIC'
       ? `${httpStatus} with configured key`
       : probeDetail(outcome, probeTimeoutMs(probeCfg));
-  await recordProbeResult(db, redis, provider, 'auth', result, {
+  const o = applyObserve(result, outcome, probeCfg.observe);
+  await recordProbeResult(db, redis, provider, 'auth', o.result, {
     httpStatus,
     latencyMs,
-    detail,
-    stateReason: detail,
+    detail: o.observed ?? detail,
+    stateReason: o.observed ? undefined : detail,
   });
 }
 

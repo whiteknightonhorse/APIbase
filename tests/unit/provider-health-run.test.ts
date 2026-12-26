@@ -925,3 +925,58 @@ describe('run() — optional-key auth probe (T-0701)', () => {
     expect(timeoutSpy).toHaveBeenCalledWith(10000);
   });
 });
+
+describe('run() - probe.observe (T-1113)', () => {
+  const KEY_ENV = 'T1113_OBSERVE_KEY';
+
+  afterEach(() => {
+    delete process.env[KEY_ENV];
+  });
+
+  async function runAlpha(probe: Record<string, unknown>, status: number) {
+    globalThis.fetch = jest.fn().mockResolvedValue(new Response(null, { status }));
+    const db = createFakeDb();
+    const { run } = loadJobModule(db, mockProviderLimits({ alpha: { probe } }));
+    await run(createFakeRedis() as never);
+    return {
+      log: db.probeLogs.find((l) => l.provider === 'alpha'),
+      row: db.statuses.get('alpha'),
+    };
+  }
+
+  it('head path: the would-be verdict goes to probe_log, the provider stays HEALTHY', async () => {
+    const { log, row } = await runAlpha(
+      { method: 'GET', expect_status: [200], observe: true },
+      403,
+    );
+    expect(log).toMatchObject({
+      kind: 'get',
+      http_status: 403,
+      result: 'OK',
+      detail: 'observe: 403 would be FAIL_DETERMINISTIC',
+    });
+    expect(row).toMatchObject({ state: 'HEALTHY', deterministic_paused_until: null });
+    expect(row?.state_reason).toBeUndefined();
+  });
+
+  it('auth path: a 401 with the configured key is recorded, not applied', async () => {
+    process.env[KEY_ENV] = 'test-key-value';
+    const { log } = await runAlpha(
+      { url: 'https://alpha.test/keyed', auth_env: KEY_ENV, expect_status: [200], observe: true },
+      401,
+    );
+    expect(log).toMatchObject({
+      kind: 'auth',
+      result: 'OK',
+      detail: 'observe: 401 would be FAIL_DETERMINISTIC',
+    });
+  });
+
+  it('control: without observe the same head-path entry is enforced', async () => {
+    const { log } = await runAlpha({ method: 'GET', expect_status: [200] }, 403);
+    expect(log).toMatchObject({
+      result: 'FAIL_DETERMINISTIC',
+      detail: '403 not in expect_status [200]',
+    });
+  });
+});

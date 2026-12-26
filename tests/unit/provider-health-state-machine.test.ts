@@ -19,6 +19,7 @@ import {
   recordProbeResult,
   shouldRetryWithGet,
   probeDetail,
+  applyObserve,
   type TransitionInput,
 } from '../../src/jobs/provider-health.job';
 
@@ -484,6 +485,43 @@ describe('classifyAuthResult — real key, so 401/403 IS deterministic', () => {
     // knowledge this generic probe doesn't have (documented scope cut).
     expect(classifyAuthResult({ kind: 'status', status: 418 }, [200])).toBe('FAIL_TRANSIENT');
   });
+});
+
+describe('applyObserve', () => {
+  const status = (s: number) => ({ kind: 'status' as const, status: s });
+
+  it.each([undefined, false])('observe %s keeps the enforced verdict', (observe) => {
+    expect(applyObserve('FAIL_DETERMINISTIC', status(403), observe)).toStrictEqual({
+      result: 'FAIL_DETERMINISTIC',
+    });
+  });
+
+  it('an enforced OK is passed through', () => {
+    expect(applyObserve('OK', status(200), true)).toStrictEqual({ result: 'OK' });
+  });
+
+  it('a withheld FAIL_DETERMINISTIC is OK and names the would-be verdict', () => {
+    expect(applyObserve('FAIL_DETERMINISTIC', status(403), true)).toStrictEqual({
+      result: 'OK',
+      observed: 'observe: 403 would be FAIL_DETERMINISTIC',
+    });
+  });
+
+  it("a withheld FAIL_TRANSIENT (auth path's unexpected status) is OK and names it", () => {
+    expect(applyObserve('FAIL_TRANSIENT', status(404), true)).toStrictEqual({
+      result: 'OK',
+      observed: 'observe: 404 would be FAIL_TRANSIENT',
+    });
+  });
+
+  it.each([status(503), status(429), { kind: 'timeout' as const }])(
+    'a real transient failure stays FAIL_TRANSIENT: %o',
+    (outcome) => {
+      expect(applyObserve('FAIL_TRANSIENT', outcome, true)).toStrictEqual({
+        result: 'FAIL_TRANSIENT',
+      });
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------
