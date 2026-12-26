@@ -161,6 +161,10 @@ MPP: send the credential as `Authorization: Payment <credential>` or, to keep `A
 
 Idempotency on /mcp: put a string of 16-128 characters in `params._meta["apibase/idempotency_key"]` and the call is handled exactly like REST `X-Idempotency-Key`: 10 minutes, per authenticated agent or paying wallet where known (an unidentified caller is not covered), a duplicate while the first is running returns 409 with `retry_after` (see the error-code anchors below). A shorter or longer key is ignored. `shop.order.pay` keeps the x402 payment-identifier.
 
+## Retrying a tool that sends, creates or orders
+
+Some tools change something outside APIbase: they send a message, create a record, register a domain or place an order (annotations `readOnlyHint: false` or `destructiveHint: true` in `tools/list`). To retry such a call without doing it twice, send an idempotency key with the FIRST attempt (`X-Idempotency-Key` on REST, `params._meta["apibase/idempotency_key"]` on /mcp) and keep the signed payment. After a timeout or a dropped connection, send the same key with the same signed payment again within 10 minutes: the tool is not run a second time. A new payment is a new call: do not sign a new x402 payment or pay a new MPP challenge for the same action unless you want it done twice. Without a key, or after the 10 minutes, do not resend; first check at the destination whether the action happened.
+
 ## x402 clients and the $1 default cap
 
 x402 clients on `@x402/fetch` >= 2.23 refuse amounts above $1 by default (`spendControls`); tools priced above $1 need `spendControls: false` or an explicit cap. No API tool on sale is priced above $1 today.

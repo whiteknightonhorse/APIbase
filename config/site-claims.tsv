@@ -210,3 +210,6 @@ static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	pl
 static/integrator/connect.md	https://apibase.pro/integrator/connect.md	must-contain	nothing new is given and you return to it	-	T-1099 a marketplace that already has the permission
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	Checking a payer yourself	-	T-1102
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	not of the first payment	-	T-1102
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	the tool is not run a second time	-	T-1105
+static/llms.txt	https://apibase.pro/llms.txt	must-contain	a new payment is a new call	-	T-1105
+README.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/README.md	must-contain	Retrying a tool that sends, creates or orders	-	T-1105
