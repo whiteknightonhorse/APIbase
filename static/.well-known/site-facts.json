@@ -700,6 +700,10 @@
     "opentdb.category_count": "healthy",
     "opentdb.global_count": "healthy",
     "opentdb.questions": "healthy",
+    "opentopo.dem_catalog": "healthy",
+    "opentopo.elevation_area": "healthy",
+    "opentopo.elevation_point": "healthy",
+    "opentopo.lidar_catalog": "healthy",
     "opentopodata.batch": "healthy",
     "opentopodata.high_res": "healthy",
     "opentopodata.ocean": "healthy",
@@ -1155,7 +1159,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 386,
+  "providers_count": 387,
   "rails": [
     "x402",
     "mpp",
@@ -1189,7 +1193,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1283,
+      "count": 1287,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1203,6 +1207,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1307,
+  "tools_count": 1311,
   "version": "2.3.0"
 }
