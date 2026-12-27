@@ -887,6 +887,10 @@ opentdb.categories	opentdb	0.001
 opentdb.category_count	opentdb	0.001
 opentdb.global_count	opentdb	0.001
 opentdb.questions	opentdb	0.001
+opentopo.dem_catalog	opentopography	0.002
+opentopo.elevation_area	opentopography	0.003
+opentopo.elevation_point	opentopography	0.002
+opentopo.lidar_catalog	opentopography	0.002
 opentopodata.batch	opentopodata	0.002
 opentopodata.high_res	opentopodata	0.001
 opentopodata.ocean	opentopodata	0.001
