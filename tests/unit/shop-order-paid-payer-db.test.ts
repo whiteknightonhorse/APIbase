@@ -76,7 +76,8 @@ dbDescribe('T-0713 order.paid outbox payload (DB)', () => {
     const row = (
       await q(
         `SELECT payload->>'payer_address' AS payer_address, payload->>'network' AS network,
-                payload->>'livemode' AS livemode, payload->>'tx_hash' AS tx_hash
+                payload->>'livemode' AS livemode, payload->>'tx_hash' AS tx_hash,
+                jsonb_typeof(payload->'total_usd') AS total_type, payload->>'total_usd' AS total_usd
            FROM outbox WHERE event_type = 'shop.order.paid' AND payload->>'order_id' = $1`,
         id,
       )
@@ -89,11 +90,15 @@ dbDescribe('T-0713 order.paid outbox payload (DB)', () => {
         payer_address: row.payer_address.slice(0, 6) + '...' + row.payer_address.slice(-4),
       }),
     );
-    return row;
+    const { total_type, total_usd, ...rest } = row;
+    return { rest, total_type, total_usd };
   }
 
   it('x402 on Base', async () => {
-    expect(await settle('base')).toEqual({
+    const { rest, total_type, total_usd } = await settle('base');
+    expect(total_type).toBe('string');
+    expect(total_usd).toMatch(/^\d+(\.\d{1,6})?$/);
+    expect(rest).toEqual({
       payer_address: PAYER,
       network: 'base',
       livemode: 'true',
@@ -101,7 +106,10 @@ dbDescribe('T-0713 order.paid outbox payload (DB)', () => {
     });
   });
   it('MPP on Tempo', async () => {
-    expect(await settle('tempo')).toEqual({
+    const { rest, total_type, total_usd } = await settle('tempo');
+    expect(total_type).toBe('string');
+    expect(total_usd).toMatch(/^\d+(\.\d{1,6})?$/);
+    expect(rest).toEqual({
       payer_address: PAYER,
       network: 'tempo',
       livemode: 'true',

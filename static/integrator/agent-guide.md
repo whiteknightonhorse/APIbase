@@ -57,7 +57,7 @@ The body of every delivery is `{"id": "<outbox id>", "event": "order.paid", "cre
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `order_id`, `quote_id`, `merchant_id` | string (UUID) | The order, its quote and your shop. |
-| `total_usd` | string | Order total in USD. |
+| `total_usd` | string | Order total in USD, a decimal string: digits, then optionally a point and up to six fractional digits, for example `"3.000000"`; no sign, no exponent, no separators. Zeros at the end carry no meaning: `"3.000000"` and `"3.00"` are the same amount. Compare it as a decimal number, not as text. A quote carries the same amount as a JSON number (`3`). |
 | `tx_hash` | string | The settlement transaction. |
 | `payer_address` | string | The wallet the USDC was debited from: the buyer's signing wallet (the x402 authorization `from` on Base, the MPP payer on Tempo), not the facilitator or relayer. |
 | `network` | string | `base` or `tempo`; a test network is named as such (for example `base-sepolia`, `tempo-testnet`). |
