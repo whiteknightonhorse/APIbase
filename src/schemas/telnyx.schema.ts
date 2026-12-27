@@ -39,39 +39,6 @@ const messageStatus = z
   })
   .strip();
 
-const listMessages = z
-  .object({
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .describe('Max number of messages to return per page (default 25, max 100).'),
-    direction: z
-      .enum(['inbound', 'outbound'])
-      .optional()
-      .describe('Filter by message direction: "outbound" (sent by us) or "inbound" (received).'),
-    date_from: z
-      .string()
-      .optional()
-      .describe(
-        'ISO 8601 date — return messages created on or after this date (e.g. "2026-04-26").',
-      ),
-  })
-  .strip();
-
-const balance = z
-  .object({
-    refresh: z
-      .boolean()
-      .optional()
-      .describe(
-        'Set to true to bypass the 30-second cache and fetch a fresh balance from Telnyx. Default false.',
-      ),
-  })
-  .strip();
-
 // Estimate tier — takes a destination and returns the right send tool + price
 const estimatePrice = z
   .object({
@@ -91,6 +58,4 @@ export const telnyxSchemas: Record<string, ZodSchema> = {
   'telnyx.send_sms_premium': sendSms,
   'telnyx.estimate_price': estimatePrice,
   'telnyx.message_status': messageStatus,
-  'telnyx.list_messages': listMessages,
-  'telnyx.balance': balance,
 };

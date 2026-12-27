@@ -11,18 +11,6 @@ const domainCheck = z
   })
   .strip();
 
-const domainList = z
-  .object({
-    filter: z.string().optional().describe('Optional keyword to filter domain list'),
-  })
-  .strip();
-
-const domainInfo = z
-  .object({
-    domain: z.string().min(3).describe('Domain name to get details for (e.g. "example.com")'),
-  })
-  .strip();
-
 const getPrices = z
   .object({
     tld: z
@@ -34,7 +22,5 @@ const getPrices = z
 
 export const namesiloSchemas: Record<string, ZodSchema> = {
   'namesilo.domain_check': domainCheck,
-  'namesilo.domain_list': domainList,
-  'namesilo.domain_info': domainInfo,
   'namesilo.get_prices': getPrices,
 };

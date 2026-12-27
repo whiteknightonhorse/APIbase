@@ -28,19 +28,6 @@ export class NameSiloAdapter extends BaseAdapter {
         };
       }
 
-      case 'namesilo.domain_list': {
-        return { url: `${base}/listDomains?${qs}`, method: 'GET', headers: {} };
-      }
-
-      case 'namesilo.domain_info': {
-        const domain = String(params.domain ?? '');
-        return {
-          url: `${base}/getDomainInfo?${qs}&domain=${encodeURIComponent(domain)}`,
-          method: 'GET',
-          headers: {},
-        };
-      }
-
       case 'namesilo.get_prices': {
         return { url: `${base}/getPrices?${qs}`, method: 'GET', headers: {} };
       }
@@ -85,32 +72,6 @@ export class NameSiloAdapter extends BaseAdapter {
           unavailable: unavailable.map((d: unknown) =>
             typeof d === 'string' ? d : (d as Record<string, unknown>).domain,
           ),
-        },
-      };
-    }
-
-    if (req.toolId === 'namesilo.domain_list') {
-      const domains = reply.domains?.domain;
-      const list = domains ? (Array.isArray(domains) ? domains : [domains]) : [];
-      return { ...raw, body: { domains: list, count: list.length } };
-    }
-
-    if (req.toolId === 'namesilo.domain_info') {
-      return {
-        ...raw,
-        body: {
-          domain: reply.domain,
-          created: reply.created,
-          expires: reply.expires,
-          status: reply.status,
-          locked: reply.locked === 'Yes',
-          auto_renew: reply.auto_renew === 'Yes',
-          nameservers: reply.nameservers
-            ? Array.isArray(reply.nameservers.nameserver)
-              ? reply.nameservers.nameserver
-              : [reply.nameservers.nameserver]
-            : [],
-          contact_id: reply.contact_id,
         },
       };
     }

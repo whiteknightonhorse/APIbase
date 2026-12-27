@@ -207,8 +207,6 @@ telnyx.send_sms_world,phone.telnyx.sms_world,phone.telnyx.send_sms_world,phone,t
 telnyx.send_sms_premium,phone.telnyx.sms_premium,phone.telnyx.send_sms_premium,phone,telnyx,send_sms_premium,mcpname_reuse
 telnyx.estimate_price,phone.telnyx.estimate,phone.telnyx.estimate_price,phone,telnyx,estimate_price,mcpname_reuse
 telnyx.message_status,phone.telnyx.status,phone.telnyx.message_status,phone,telnyx,message_status,mcpname_reuse
-telnyx.list_messages,phone.telnyx.list,phone.telnyx.list_messages,phone,telnyx,list_messages,mcpname_reuse
-telnyx.balance,phone.telnyx.balance,phone.telnyx.balance,phone,telnyx,balance,mcpname_reuse
 swpc.k_index,space.swpc.k_index,space.swpc.k_index,space,swpc,k_index,category_fallback
 swpc.aurora,space.swpc.aurora,space.swpc.aurora,space,swpc,aurora,category_fallback
 swpc.solar_wind,space.swpc.solar_wind,space.swpc.solar_wind,space,swpc,solar_wind,category_fallback
@@ -316,10 +314,6 @@ autodev.vin_decode,vehicle.autodev.vin_decode,vehicle.autodev.vin_decode,vehicle
 pexels.search_photos,media.pexels.search_photos,media.pexels.search_photos,media,pexels,search_photos,mcpname_reuse
 pexels.search_videos,media.pexels.search_videos,media.pexels.search_videos,media,pexels,search_videos,mcpname_reuse
 pexels.curated,media.pexels.curated,media.pexels.curated,media,pexels,curated,mcpname_reuse
-browser.create_session,infra.browser.create_session,infrastructure.browser.create_session,infrastructure,browser,create_session,category_fallback
-browser.session_status,infra.browser.session_status,infrastructure.browser.session_status,infrastructure,browser,session_status,category_fallback
-browser.session_content,infra.browser.session_content,infrastructure.browser.session_content,infrastructure,browser,session_content,category_fallback
-browser.list_sessions,infra.browser.list_sessions,infrastructure.browser.list_sessions,infrastructure,browser,list_sessions,category_fallback
 telegram.send_message,messaging.telegram.send_message,messaging.telegram.send_message,messaging,telegram,send_message,category_fallback
 telegram.send_photo,messaging.telegram.send_photo,messaging.telegram.send_photo,messaging,telegram,send_photo,category_fallback
 telegram.send_document,messaging.telegram.send_document,messaging.telegram.send_document,messaging,telegram,send_document,category_fallback
@@ -328,8 +322,6 @@ clinical.search,health.clinical.search,health.clinical.search,health,clinical,se
 clinical.study,health.clinical.study,health.clinical.study,health,clinical,study,mcpname_reuse
 clinical.stats,health.clinical.stats,health.clinical.stats,health,clinical,stats,mcpname_reuse
 namesilo.domain_check,domain.namesilo.check,infrastructure.namesilo.domain_check,infrastructure,namesilo,domain_check,category_fallback
-namesilo.domain_list,domain.namesilo.list,infrastructure.namesilo.domain_list,infrastructure,namesilo,domain_list,category_fallback
-namesilo.domain_info,domain.namesilo.info,infrastructure.namesilo.domain_info,infrastructure,namesilo,domain_info,category_fallback
 namesilo.get_prices,domain.namesilo.prices,infrastructure.namesilo.get_prices,infrastructure,namesilo,get_prices,category_fallback
 vatcomply.validate,tax.vatcomply.validate,world.vatcomply.validate,world,vatcomply,validate,category_fallback
 vatcomply.rates,tax.vatcomply.rates,world.vatcomply.rates,world,vatcomply,rates,category_fallback
@@ -457,7 +449,6 @@ materials.details,science.materials.details,science.materials.details,science,ma
 materials.elasticity,science.materials.elasticity,science.materials.elasticity,science,materials,elasticity,mcpname_reuse
 tracking.register,logistics.tracking.register,logistics.tracking.register,logistics,tracking,register,mcpname_reuse
 tracking.status,logistics.tracking.status,logistics.tracking.status,logistics,tracking,status,mcpname_reuse
-tracking.list,logistics.tracking.list,logistics.tracking.list,logistics,tracking,list,mcpname_reuse
 account.usage,account.analytics.usage,developer.account.usage,developer,account,usage,category_fallback
 account.tools,account.analytics.tools,developer.account.tools,developer,account,tools,category_fallback
 account.timeseries,account.analytics.timeseries,developer.account.timeseries,developer,account,timeseries,category_fallback

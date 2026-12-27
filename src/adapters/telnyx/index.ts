@@ -226,25 +226,6 @@ export class TelnyxAdapter extends BaseAdapter {
           headers: baseHeaders,
         };
       }
-      case 'telnyx.list_messages': {
-        // Telnyx uses Detail Records (MDR) for message history, not /v2/messages
-        const qs = new URLSearchParams();
-        qs.set('filter[record_type]', 'mdr');
-        if (p.limit !== undefined && p.limit !== null) qs.set('page[size]', String(p.limit));
-        if (p.direction) qs.set('filter[direction]', String(p.direction));
-        if (p.date_from) qs.set('filter[date][gte]', String(p.date_from));
-        return {
-          url: `${this.baseUrl}/v2/detail_records?${qs.toString()}`,
-          method: 'GET',
-          headers: baseHeaders,
-        };
-      }
-      case 'telnyx.balance':
-        return {
-          url: `${this.baseUrl}/v2/balance`,
-          method: 'GET',
-          headers: baseHeaders,
-        };
       case 'telnyx.estimate_price': {
         // Synthetic tool — no upstream call. Returned by parseResponse from a static dummy fetch.
         // We point at /v2/balance (cheap, always returns 200) and ignore its body.
@@ -312,39 +293,6 @@ export class TelnyxAdapter extends BaseAdapter {
           errors: errors && errors.length > 0 ? errors : null,
         };
       }
-      case 'telnyx.list_messages': {
-        // Telnyx Detail Records (MDR) — flat string fields, not nested objects
-        const items = (body.data as Array<Record<string, unknown>>) ?? [];
-        const meta = (body.meta as Record<string, unknown>) ?? {};
-        return {
-          messages: items.map((m) => ({
-            message_id: m.id,
-            direction: m.direction,
-            status: m.status,
-            from: m.from,
-            to: m.to,
-            message_type: m.message_type,
-            parts: m.parts,
-            rate: m.rate,
-            currency: m.currency,
-            created_at: m.created_at,
-            sent_at: m.sent_at,
-            completed_at: m.completed_at,
-            country_code: m.country_code,
-          })),
-          total: meta.total_results ?? items.length,
-          page: meta.page_number ?? 1,
-        };
-      }
-      case 'telnyx.balance':
-        return {
-          balance: data.balance,
-          available_credit: data.available_credit,
-          currency: data.currency,
-          pending: data.pending,
-          frozen: data.frozen,
-          credit_limit: data.credit_limit,
-        };
       case 'telnyx.estimate_price': {
         // Static tier classification — ignores upstream body
         const params = req.params as Record<string, unknown>;

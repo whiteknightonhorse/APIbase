@@ -28,7 +28,7 @@ N=$(curl -s "$BASE_URL/api/v1/tools?view=full&limit=2000" | python3 -c "import s
 
 # 3. Each tool has a real schema + non-trivial description
 echo "3/6 Tool detail schemas"
-for t in telnyx.send_sms telnyx.message_status telnyx.list_messages telnyx.balance; do
+for t in telnyx.send_sms telnyx.message_status; do
   R=$(curl -s "$BASE_URL/api/v1/tools/$t")
   OK=$(echo "$R" | python3 -c "import sys,json; t=json.load(sys.stdin); print('1' if t.get('input_schema',{}).get('properties') and t.get('description','')!=t.get('name','') else '0')" 2>/dev/null || echo "0")
   [ "$OK" = "1" ] && check "$t schema+desc" PASS || check "$t missing schema or desc" FAIL

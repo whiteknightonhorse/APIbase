@@ -10,7 +10,6 @@ import { GleifAdapter } from '../../../src/adapters/gleif';
 import { BlueskyAdapter } from '../../../src/adapters/bluesky';
 import { IqairAdapter } from '../../../src/adapters/iqair';
 import { EuropeanaAdapter } from '../../../src/adapters/europeana';
-import { BrowserbaseAdapter } from '../../../src/adapters/browserbase';
 import { VatcomplyAdapter } from '../../../src/adapters/vatcomply';
 import { GeocodioAdapter } from '../../../src/adapters/geocodio';
 import { HunterAdapter } from '../../../src/adapters/hunter';
@@ -64,14 +63,6 @@ const cases: Case[] = [
     upstream: { success: true, items: [{ id: '/1/a' }], totalResults: 1, itemsCount: 1 },
     key: 'items',
     errUpstream: { success: false, error: 'bad' },
-  },
-  {
-    name: 'browserbase',
-    adapter: new BrowserbaseAdapter('k', 'p'),
-    tool: 'browser.list_sessions',
-    upstream: [{ id: 's1' }],
-    key: 'sessions',
-    errUpstream: { error: { message: 'bad' } },
   },
   {
     name: 'vatcomply',

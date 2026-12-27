@@ -8,12 +8,9 @@ import type {
   Track17RegisterAccepted,
   Track17RejectedItem,
   Track17TrackAccepted,
-  Track17ListItem,
-  Track17ListPage,
   TrackingRegisterResult,
   TrackingStatusResult,
   TrackingEvent,
-  TrackingListResult,
 } from './types';
 
 /**
@@ -22,7 +19,6 @@ import type {
  * Supported tools:
  *   tracking.register → POST /register   (consumes quota, auto-detects carrier)
  *   tracking.status   → POST /gettrackinfo (must register first)
- *   tracking.list     → POST /gettracklist (paginated list)
  *
  * Auth: 17token header. All endpoints POST + JSON body.
  * Free tier: 200 quota/month (consumed on /register only).
@@ -72,20 +68,6 @@ export class TrackingAdapter extends BaseAdapter {
           body: JSON.stringify([{ number: params.tracking_number }]),
         };
 
-      case 'tracking.list': {
-        const listBody: Record<string, unknown> = {
-          page_no: params.page ?? 1,
-          page_size: params.page_size ?? 20,
-        };
-        if (params.status) listBody.package_status = params.status;
-        return {
-          url: `${this.baseUrl}/gettracklist`,
-          method: 'POST',
-          headers,
-          body: JSON.stringify(listBody),
-        };
-      }
-
       default:
         throw {
           code: ProviderErrorCode.INVALID_RESPONSE,
@@ -115,8 +97,6 @@ export class TrackingAdapter extends BaseAdapter {
         return this.parseRegister(body);
       case 'tracking.status':
         return this.parseStatus(body);
-      case 'tracking.list':
-        return this.parseList(body);
       default:
         return body;
     }
@@ -249,28 +229,6 @@ export class TrackingAdapter extends BaseAdapter {
       origin: info?.shipping_info?.shipper_address?.country || null,
       destination: info?.shipping_info?.recipient_address?.country || null,
       error_message: null,
-    };
-  }
-
-  private parseList(body: Record<string, unknown>): TrackingListResult {
-    const data = body.data as Record<string, unknown>;
-    const page = body.page as Track17ListPage | undefined;
-    const accepted = (data?.accepted ?? []) as Track17ListItem[];
-
-    return {
-      items: accepted.map((item) => ({
-        tracking_number: item.number,
-        carrier_code: item.carrier,
-        status: item.package_status ?? 'Unknown',
-        latest_event: item.latest_event_info ?? '',
-        latest_event_time: item.latest_event_time ?? '',
-        days_in_transit: item.days_of_transit ?? '',
-        registered_at: item.register_time ?? '',
-      })),
-      total: page?.data_total ?? accepted.length,
-      page: page?.page_no ?? 1,
-      page_size: page?.page_size ?? 20,
-      has_next: page?.has_next ?? false,
     };
   }
 }

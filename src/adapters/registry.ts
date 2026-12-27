@@ -117,7 +117,6 @@ import { AssemblyAIAdapter } from './assemblyai';
 import { VatcomplyAdapter } from './vatcomply';
 import { NameSiloAdapter } from './namesilo';
 import { TelegramAdapter } from './telegram';
-import { BrowserbaseAdapter } from './browserbase';
 import { PexelsAdapter } from './pexels';
 import { FirmsAdapter } from './firms';
 import { ResendAdapter } from './resend';
@@ -902,13 +901,6 @@ export function resolveAdapter(toolId: string): BaseAdapter | undefined {
       const pxKey = (config as Record<string, unknown>).PROVIDER_KEY_PEXELS as string | undefined;
       if (!pxKey) return undefined;
       return getOrCreate('pexels', () => new PexelsAdapter(pxKey));
-    }
-    case 'browser': {
-      const bbKey = (config as Record<string, unknown>).BROWSERBASE_API_KEY as string | undefined;
-      const bbProject = (config as Record<string, unknown>).BROWSERBASE_PROJECT_ID as
-        string | undefined;
-      if (!bbKey || !bbProject) return undefined;
-      return getOrCreate('browserbase', () => new BrowserbaseAdapter(bbKey, bbProject));
     }
     case 'telegram': {
       const tgToken = (config as Record<string, unknown>).TELEGRAM_BOT_TOKEN as string | undefined;

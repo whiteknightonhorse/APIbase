@@ -57,3 +57,7 @@ To keep the old response: connect to `https://apibase.pro/mcp?tools=all` for the
 ## NameSilo domain registration removed (T-1128, 2026-12-23)
 
 `domain.namesilo.register` is removed from MCP `tools/list` and from REST; it went off sale on 2026-12-23. It registered the domain in an account held by APIbase and gave the buyer no way to move it; the domain availability and price tools are unchanged.
+
+## Platform account read tools removed (T-1129, 2026-12-23)
+
+`infra.browser.create_session`, `infra.browser.session_status`, `infra.browser.session_content`, `infra.browser.list_sessions`, `phone.telnyx.list`, `phone.telnyx.balance`, `domain.namesilo.list`, `domain.namesilo.info` and `logistics.tracking.list` are removed from MCP `tools/list` and from REST; they went off sale on 2026-12-23. They read accounts held by APIbase and not the caller's; SMS sending and message status, domain availability and prices, and package registration and status are unchanged.

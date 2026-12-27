@@ -2086,24 +2086,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'messaging',
     annotations: READ_ONLY,
   },
-  {
-    toolId: 'telnyx.list_messages',
-    mcpName: 'phone.telnyx.list',
-    title: 'List Messages (Telnyx)',
-    description:
-      'List recent Telnyx messages with optional filters: direction (inbound/outbound), date_from (ISO 8601), and pagination limit (max 100). Returns array of {message_id, from, to, text, status, created_at, cost} (Telnyx)',
-    category: 'messaging',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'telnyx.balance',
-    mcpName: 'phone.telnyx.balance',
-    title: 'Account Balance (Telnyx)',
-    description:
-      'Read current Telnyx account balance, available credit, currency, pending charges, and credit limit. Useful for cost monitoring before placing high-volume sends (Telnyx)',
-    category: 'messaging',
-    annotations: READ_ONLY,
-  },
 
   // ---------------------------------------------------------------------------
   // NOAA SWPC — Space Weather (UC-396, 4 tools)
@@ -3225,9 +3207,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
   // Telegram Bot API — Messaging (UC-204, 4 tools) — EXCLUSIVE
   // ---------------------------------------------------------------------------
   // ---------------------------------------------------------------------------
-  // Browserbase — Managed Browser Sessions (UC-205, 4 tools) — EXCLUSIVE
-  // ---------------------------------------------------------------------------
-  // ---------------------------------------------------------------------------
   // Pexels — Stock Photos & Videos (UC-207, 3 tools) — EXCLUSIVE
   // ---------------------------------------------------------------------------
   {
@@ -3255,43 +3234,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     description:
       'Hand-picked high-quality curated photos from Pexels — updated daily. Returns photographer, multiple sizes, Pexels URL. Perfect for featured images and hero sections (Pexels)',
     category: 'media',
-    annotations: READ_ONLY,
-  },
-
-  {
-    toolId: 'browser.create_session',
-    mcpName: 'infra.browser.create_session',
-    title: 'Create Browser Session',
-    description:
-      '⚡ ACTION: Create a managed headless browser session on Browserbase infrastructure. Returns session ID and WebSocket connect URL for Puppeteer/Playwright. Choose region (US/EU/Asia) and optional residential proxy. Sessions auto-expire after 5 minutes of inactivity (Browserbase)',
-    category: 'infrastructure',
-    annotations: TRADING,
-  },
-  {
-    toolId: 'browser.session_status',
-    mcpName: 'infra.browser.session_status',
-    title: 'Browser Session Status',
-    description:
-      'Check the status of a Browserbase session — running, completed, error, timed out. Returns CPU usage, memory, proxy bytes, start/end times (Browserbase)',
-    category: 'infrastructure',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'browser.session_content',
-    mcpName: 'infra.browser.session_content',
-    title: 'Browser Session Downloads',
-    description:
-      'Get files downloaded during a browser session — screenshots, PDFs, extracted data (Browserbase)',
-    category: 'infrastructure',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'browser.list_sessions',
-    mcpName: 'infra.browser.list_sessions',
-    title: 'List Browser Sessions',
-    description:
-      'List active or recent browser sessions — filter by status (running, completed, error). Returns session IDs, regions, start times (Browserbase)',
-    category: 'infrastructure',
     annotations: READ_ONLY,
   },
 
@@ -3366,24 +3308,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     title: 'Check Domain Availability',
     description:
       'Check if domain names are available for registration. Returns availability status, registration price, and renewal price per domain. Supports all TLDs (.com, .io, .dev, .app, .ai, etc.) (NameSilo)',
-    category: 'infrastructure',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'namesilo.domain_list',
-    mcpName: 'domain.namesilo.list',
-    title: 'List Registered Domains',
-    description:
-      'List all domains registered in the account with expiry dates and status (NameSilo)',
-    category: 'infrastructure',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'namesilo.domain_info',
-    mcpName: 'domain.namesilo.info',
-    title: 'Domain Details',
-    description:
-      'Get detailed info for a domain — nameservers, creation/expiry dates, lock status, auto-renew setting, WHOIS contact (NameSilo)',
     category: 'infrastructure',
     annotations: READ_ONLY,
   },
@@ -4592,7 +4516,7 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     annotations: READ_ONLY,
   },
 
-  // 17TRACK — Package Tracking (UC-221, 3 tools)
+  // 17TRACK — Package Tracking (UC-221, 2 tools)
   {
     toolId: 'tracking.register',
     mcpName: 'logistics.tracking.register',
@@ -4613,15 +4537,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     title: 'Get Package Tracking Events',
     description:
       'Get full tracking timeline for a registered package — latest status, all carrier scan events with timestamps and locations, delivery milestones, transit days, origin/destination countries. Supports 3,200+ carriers across 220 countries. Call tracking.register first if number is not yet registered (17TRACK)',
-    category: 'logistics',
-    annotations: READ_ONLY,
-  },
-  {
-    toolId: 'tracking.list',
-    mcpName: 'logistics.tracking.list',
-    title: 'List Tracked Packages',
-    description:
-      'List all tracking numbers registered in your account with status summary — package status, latest event, transit days, registration time. Paginated. Filter by status: NotFound, InTransit, Delivered, Expired, Exception (17TRACK)',
     category: 'logistics',
     annotations: READ_ONLY,
   },
