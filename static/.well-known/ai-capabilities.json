@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-27T00:00:00Z",
-  "tools_count": 1323,
-  "providers_count": 388,
+  "tools_count": 1324,
+  "providers_count": 389,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1323 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1324 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -63,8 +63,8 @@
     },
     {
       "name": "developer",
-      "tools": 86,
-      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
+      "tools": 87,
+      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Sckcvecheck, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
       "examples": "Call apibase.discover with category=\"developer\" for the current tool list and descriptions."
     },
     {

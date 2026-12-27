@@ -819,6 +819,7 @@
     "scb.catalog": "healthy",
     "scb.table_metadata": "healthy",
     "scb.table_query": "healthy",
+    "sckcvecheck.package_cve_check": "healthy",
     "screenshot.capture": "healthy",
     "sdwis.enforcement": "healthy",
     "sdwis.service_areas": "healthy",
@@ -1171,7 +1172,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 388,
+  "providers_count": 389,
   "rails": [
     "x402",
     "mpp",
@@ -1213,12 +1214,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 22,
+      "count": 23,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1323,
+  "tools_count": 1324,
   "version": "2.3.0"
 }

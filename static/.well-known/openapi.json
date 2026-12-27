@@ -146190,6 +146190,124 @@
           }
         ]
       }
+    },
+    "/api/v1/tools/sckcvecheck.package_cve_check/call": {
+      "post": {
+        "operationId": "sckcvecheck_package_cve_check",
+        "summary": "Space Command Kits Package CVE Check",
+        "description": "The provider looks up known vulnerabilities of one open-source package, optionally of one exact version, and returns the matching advisories. Ecosystems: npm, PyPI, Go, crates.io, Maven; an ecosystem outside that list is refused before payment. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Space Command Kits.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.013000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "13000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "13000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sckcvecheck.package_cve_check"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ecosystem": {
+                    "type": "string",
+                    "enum": [
+                      "npm",
+                      "PyPI",
+                      "Go",
+                      "crates.io",
+                      "Maven"
+                    ],
+                    "description": "Package ecosystem, spelled exactly as listed (case-sensitive)"
+                  },
+                  "package": {
+                    "type": "string",
+                    "description": "Package name as written in its ecosystem (e.g. \"lodash\")",
+                    "minLength": 1,
+                    "maxLength": 214
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Exact package version (e.g. \"4.17.20\"); omit it to look up the whole package"
+                  }
+                },
+                "required": [
+                  "ecosystem",
+                  "package"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
     }
   },
   "externalDocs": {
