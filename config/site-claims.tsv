@@ -216,3 +216,4 @@ README.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	apibase/idempotent_replay	-	T-1104
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	given before the tool was called	-	T-1104
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	idempotency_hit	-	T-1104
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	Paying a seller's 402 is not proof of that right	-	T-1121
