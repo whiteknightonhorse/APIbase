@@ -128,7 +128,7 @@ Live catalog by category (counts: https://apibase.pro/llms.txt):
 - **Maps**: geocoding, routing, walkability (Geoapify, Walk Score)
 - **Entertainment**: movies, games, anime, music (TMDB, RAWG, IGDB, Jikan)
 - **Legal**: regulations, court opinions, SEC filings (Regulations.gov, CourtListener, EDGAR)
-- **Infrastructure**: DNS lookups, domains, browser sessions (WhoisXML, NameSilo, Browserbase)
+- **Infrastructure**: DNS lookups, domains (WhoisXML, NameSilo)
 - **And more** — education, jobs, space, weather, messaging, AI tools
 
 Use `tools/list` to discover all available tools.
