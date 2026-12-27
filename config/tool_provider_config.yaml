@@ -11550,6 +11550,33 @@ tools:
     upstream_cost_note: "https://pathmint.edge.report/v1/listing-check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 20000 = $0.02 per call) - 2026-12-23 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1120: Space Command Kits first batch (upstream-paid, ONBOARD-1207 ruling-5), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed 0.01, 3000) = 0.013. One provider id per host.
+  - tool_id: scktokenrisk.token_risk
+    name: Space Command Kits Token Risk
+    provider: scktokenrisk
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://token-risk.restockalarm.workers.dev/v1/risk answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-23 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: sckdnsaudit.email_security_audit
+    name: Space Command Kits Email Security Audit
+    provider: sckdnsaudit
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://dns-email-security.restockalarm.workers.dev/v1/audit answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-23 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: sckcvecheck.package_cve_check
+    name: Space Command Kits Package CVE Check
+    provider: sckcvecheck
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://pkg-cve-check.restockalarm.workers.dev/v1/check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-23 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -11631,3 +11658,43 @@ upstream_pay:
       pathmint.listing_check:
         method: GET
         url: "https://pathmint.edge.report/v1/listing-check"
+  # T-1120: Space Command Kits (MARKET-SIGNALS-1207 E-2: $1 per day for the seller, so $0.33 for each of its three hosts).
+  scktokenrisk:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.01"
+    max_price_usd: "0.01"
+    daily_cap_usd: "0.33"
+    pay_to_allowlist:
+      - "0x7B97303d62517eA9E26D1E1b199Eac42a487F430"
+    tools:
+      scktokenrisk.token_risk:
+        method: GET
+        url: "https://token-risk.restockalarm.workers.dev/v1/risk"
+  sckdnsaudit:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.01"
+    max_price_usd: "0.01"
+    daily_cap_usd: "0.33"
+    pay_to_allowlist:
+      - "0x7B97303d62517eA9E26D1E1b199Eac42a487F430"
+    tools:
+      sckdnsaudit.email_security_audit:
+        method: GET
+        url: "https://dns-email-security.restockalarm.workers.dev/v1/audit"
+  sckcvecheck:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.01"
+    max_price_usd: "0.01"
+    daily_cap_usd: "0.33"
+    pay_to_allowlist:
+      - "0x7B97303d62517eA9E26D1E1b199Eac42a487F430"
+    tools:
+      sckcvecheck.package_cve_check:
+        method: GET
+        url: "https://pkg-cve-check.restockalarm.workers.dev/v1/check"

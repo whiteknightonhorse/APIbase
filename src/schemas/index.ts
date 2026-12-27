@@ -464,6 +464,51 @@ const edgeReportSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1120: Space Command Kits (upstream-paid, GET; the adapter forwards each field as a query
+// parameter). The provider answers a sample token when `address` is absent, so it is required here.
+// It also asks for payment for an ecosystem outside its five, so the enum refuses that before any
+// payment. `.strip()` drops every other key, including the provider's `lang`.
+const spaceCommandSchemas: Record<string, ZodSchema> = {
+  'scktokenrisk.token_risk': z
+    .object({
+      address: z
+        .string()
+        .max(42)
+        .regex(/^0x[0-9a-fA-F]{40}$/)
+        .describe(
+          'Token contract address: 0x followed by 40 hex characters (e.g. "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")',
+        ),
+    })
+    .strip(),
+  'sckdnsaudit.email_security_audit': z
+    .object({
+      domain: z
+        .string()
+        .min(1)
+        .max(253)
+        .describe('Bare domain name, without scheme or path (e.g. "apibase.pro")'),
+    })
+    .strip(),
+  'sckcvecheck.package_cve_check': z
+    .object({
+      ecosystem: z
+        .enum(['npm', 'PyPI', 'Go', 'crates.io', 'Maven'])
+        .describe('Package ecosystem, spelled exactly as listed (case-sensitive)'),
+      package: z
+        .string()
+        .min(1)
+        .max(214)
+        .describe('Package name as written in its ecosystem (e.g. "lodash")'),
+      version: z
+        .string()
+        .min(1)
+        .max(64)
+        .optional()
+        .describe('Exact package version (e.g. "4.17.20"); omit it to look up the whole package'),
+    })
+    .strip(),
+};
+
 // T-1071: ClawFetch.ai (upstream-paid, POST JSON body). `.strip()` drops the provider's optional
 // `headers` / `type` body fields, so they are never forwarded. The extract host rule is APIbase's
 // own (ONBOARD-1207 ruling-3): exact hostnames, no substring or suffix match.
@@ -999,4 +1044,5 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...clawfetchSchemas,
   ...dutchOpenDataSchemas,
   ...edgeReportSchemas,
+  ...spaceCommandSchemas,
 };

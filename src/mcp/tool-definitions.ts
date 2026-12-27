@@ -17602,4 +17602,32 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'developer',
     annotations: READ_ONLY,
   },
+  // Space Command Kits (T-1120, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'scktokenrisk.token_risk',
+    mcpName: 'scktokenrisk.crypto.token_risk',
+    title: 'Space Command Kits Token Risk',
+    description:
+      "The provider returns its own risk score (0-100) for one token contract address, with a breakdown of liquidity, holder concentration and contract flags. The score is the provider's assessment, not APIbase's. The provider may have a chain paused; such a call fails and is not charged. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Space Command Kits.",
+    category: 'crypto',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'sckdnsaudit.email_security_audit',
+    mcpName: 'sckdnsaudit.developer.email_security_audit',
+    title: 'Space Command Kits Email Security Audit',
+    description:
+      "The provider reads the public DNS mail records (SPF, DMARC and MX) of one domain and returns its own findings, including a 0-100 score. The findings are the provider's, not APIbase's. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Space Command Kits.",
+    category: 'developer',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'sckcvecheck.package_cve_check',
+    mcpName: 'sckcvecheck.developer.package_cve_check',
+    title: 'Space Command Kits Package CVE Check',
+    description:
+      'The provider looks up known vulnerabilities of one open-source package, optionally of one exact version, and returns the matching advisories. Ecosystems: npm, PyPI, Go, crates.io, Maven; an ecosystem outside that list is refused before payment. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Space Command Kits.',
+    category: 'developer',
+    annotations: READ_ONLY,
+  },
 ];
