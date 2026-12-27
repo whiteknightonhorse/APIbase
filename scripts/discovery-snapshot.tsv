@@ -75,11 +75,6 @@ bcb.usd_brl	bcb	0.001
 bdl.games	balldontlie	0.002
 bdl.players	balldontlie	0.002
 bdl.teams	balldontlie	0.001
-bea.gdp	bea	0.001
-bea.industry_gdp	bea	0.002
-bea.personal_income	bea	0.001
-bea.state_gdp	bea	0.002
-bea.trade_balance	bea	0.002
 bgs-ogcapi.borehole_search	bgs-ogcapi	0.002
 bgs-ogcapi.earthquake_search	bgs-ogcapi	0.002
 bgs-ogcapi.geology_bedrock	bgs-ogcapi	0.002
@@ -763,11 +758,6 @@ nasa-cmr.collection_detail	nasa-cmr	0.001
 nasa-cmr.list_providers	nasa-cmr	0.001
 nasa-cmr.search_collections	nasa-cmr	0.002
 nasa-cmr.search_granules	nasa-cmr	0.002
-nasa.apod	nasa	0.001
-nasa.donki_flr	nasa	0.001
-nasa.epic	nasa	0.001
-nasa.image_search	nasa	0.001
-nasa.neo_feed	nasa	0.001
 nasaexoplanet.habitable	nasaexoplanet	0.002
 nasaexoplanet.planet_detail	nasaexoplanet	0.001
 nasaexoplanet.search	nasaexoplanet	0.001
@@ -906,10 +896,6 @@ opentdb.categories	opentdb	0.001
 opentdb.category_count	opentdb	0.001
 opentdb.global_count	opentdb	0.001
 opentdb.questions	opentdb	0.001
-opentopo.dem_catalog	opentopography	0.002
-opentopo.elevation_area	opentopography	0.003
-opentopo.elevation_point	opentopography	0.002
-opentopo.lidar_catalog	opentopography	0.002
 opentopodata.batch	opentopodata	0.002
 opentopodata.high_res	opentopodata	0.001
 opentopodata.ocean	opentopodata	0.001
@@ -1017,6 +1003,7 @@ scb.catalog	scb	0.001
 scb.table_metadata	scb	0.002
 scb.table_query	scb	0.003
 sckcvecheck.package_cve_check	sckcvecheck	0.013
+sckdnsaudit.email_security_audit	sckdnsaudit	0.013
 screenshot.capture	apiflash	0.0091
 sdwis.enforcement	sdwis	0.001
 sdwis.service_areas	sdwis	0.001

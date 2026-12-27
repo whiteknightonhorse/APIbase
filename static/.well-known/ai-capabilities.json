@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-27T00:00:00Z",
-  "tools_count": 1324,
-  "providers_count": 389,
+  "tools_count": 1311,
+  "providers_count": 387,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1324 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1311 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -33,14 +33,14 @@
   "categories": [
     {
       "name": "world",
-      "tools": 244,
-      "providers": "Africa, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
+      "tools": 240,
+      "providers": "Africa, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
       "examples": "Call apibase.discover with category=\"world\" for the current tool list and descriptions."
     },
     {
       "name": "finance",
-      "tools": 177,
-      "providers": "Adbkidb, Africa, Bank Of England, Bankofcanada, Banxico, Bcb, Bea, BLS Macro, Brasilapi, Bundesbank Timeseries, Cfpb Complaints, Czso, Data Usa, Dbnomics, Denmark Energidataservice, ECB Rates, Edgar, Estat Japan Dashboard, Estonia Statistics, Eurostat, Exchangerate, FDIC, Figi, Finance, Finnhub, Frankfurter, Hungary Ksh, Ibanapi, Iceland Statistics, Imf, Indec Argentina, Ine, Ine Chile, Ine Spain, Latvia Statistics, Mfapi, Norgesbank, Oecd Data, Oecd Stats, Ons Uk Stats, Rateapi, Razorpayifsc, SEC Edgar, Statfin, Statistik Austria, Swissfso, Swissnbm, Treasurydirect, Treasuryfiscal, Wits Trade, Worldbank, Wto",
+      "tools": 172,
+      "providers": "Adbkidb, Africa, Bank Of England, Bankofcanada, Banxico, Bcb, BLS Macro, Brasilapi, Bundesbank Timeseries, Cfpb Complaints, Czso, Data Usa, Dbnomics, Denmark Energidataservice, ECB Rates, Edgar, Estat Japan Dashboard, Estonia Statistics, Eurostat, Exchangerate, FDIC, Figi, Finance, Finnhub, Frankfurter, Hungary Ksh, Ibanapi, Iceland Statistics, Imf, Indec Argentina, Ine, Ine Chile, Ine Spain, Latvia Statistics, Mfapi, Norgesbank, Oecd Data, Oecd Stats, Ons Uk Stats, Rateapi, Razorpayifsc, SEC Edgar, Statfin, Statistik Austria, Swissfso, Swissnbm, Treasurydirect, Treasuryfiscal, Wits Trade, Worldbank, Wto",
       "examples": "Call apibase.discover with category=\"finance\" for the current tool list and descriptions."
     },
     {
@@ -63,8 +63,8 @@
     },
     {
       "name": "developer",
-      "tools": 87,
-      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Sckcvecheck, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
+      "tools": 88,
+      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Sckcvecheck, Sckdnsaudit, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
       "examples": "Call apibase.discover with category=\"developer\" for the current tool list and descriptions."
     },
     {
@@ -87,8 +87,8 @@
     },
     {
       "name": "space",
-      "tools": 52,
-      "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
+      "tools": 47,
+      "providers": "Celestrak, Cernopendata, Copernicus Sentinel, Firms, Iss, Jpl, Launch Library 2, NASA Cmr, Nasaexoplanet, Nasantrs, Solar, Sunrisesunset, Swpc, Usno",
       "examples": "Call apibase.discover with category=\"space\" for the current tool list and descriptions."
     },
     {

@@ -93,11 +93,6 @@
     "bdl.games": "healthy",
     "bdl.players": "healthy",
     "bdl.teams": "healthy",
-    "bea.gdp": "healthy",
-    "bea.industry_gdp": "healthy",
-    "bea.personal_income": "healthy",
-    "bea.state_gdp": "healthy",
-    "bea.trade_balance": "healthy",
     "bible.books": "healthy",
     "bible.commentaries": "healthy",
     "bible.passage": "healthy",
@@ -617,11 +612,6 @@
     "myvariant.variant_info": "healthy",
     "namesilo.domain_check": "healthy",
     "namesilo.get_prices": "healthy",
-    "nasa.apod": "healthy",
-    "nasa.donki_flr": "healthy",
-    "nasa.epic": "healthy",
-    "nasa.image_search": "healthy",
-    "nasa.neo_feed": "healthy",
     "nasaexoplanet.habitable": "healthy",
     "nasaexoplanet.planet_detail": "healthy",
     "nasaexoplanet.search": "healthy",
@@ -714,10 +704,6 @@
     "opentdb.category_count": "healthy",
     "opentdb.global_count": "healthy",
     "opentdb.questions": "healthy",
-    "opentopo.dem_catalog": "healthy",
-    "opentopo.elevation_area": "healthy",
-    "opentopo.elevation_point": "healthy",
-    "opentopo.lidar_catalog": "healthy",
     "opentopodata.batch": "healthy",
     "opentopodata.high_res": "healthy",
     "opentopodata.ocean": "healthy",
@@ -820,6 +806,7 @@
     "scb.table_metadata": "healthy",
     "scb.table_query": "healthy",
     "sckcvecheck.package_cve_check": "healthy",
+    "sckdnsaudit.email_security_audit": "healthy",
     "screenshot.capture": "healthy",
     "sdwis.enforcement": "healthy",
     "sdwis.service_areas": "healthy",
@@ -1172,7 +1159,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 389,
+  "providers_count": 387,
   "rails": [
     "x402",
     "mpp",
@@ -1206,7 +1193,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1301,
+      "count": 1287,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1214,12 +1201,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 23,
+      "count": 24,
       "max_usd": 0.25,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1324,
+  "tools_count": 1311,
   "version": "2.3.0"
 }
