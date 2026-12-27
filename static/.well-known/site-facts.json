@@ -429,10 +429,6 @@
     "govuk.content": "healthy",
     "govuk.organisations": "healthy",
     "govuk.search": "healthy",
-    "gutendex.book": "healthy",
-    "gutendex.by_author": "healthy",
-    "gutendex.popular": "healthy",
-    "gutendex.search": "healthy",
     "hackernews.best_stories": "healthy",
     "hackernews.item_details": "healthy",
     "hackernews.new_stories": "healthy",
@@ -1159,7 +1155,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 387,
+  "providers_count": 386,
   "rails": [
     "x402",
     "mpp",
@@ -1193,7 +1189,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1287,
+      "count": 1283,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1207,6 +1203,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1311,
+  "tools_count": 1307,
   "version": "2.3.0"
 }

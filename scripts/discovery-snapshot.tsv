@@ -518,10 +518,6 @@ govuk.search	govuk	0.002
 gus-poland.data	gus-poland	0.002
 gus-poland.subjects	gus-poland	0.001
 gus-poland.variables	gus-poland	0.001
-gutendex.book	gutendex	0.001
-gutendex.by_author	gutendex	0.001
-gutendex.popular	gutendex	0.001
-gutendex.search	gutendex	0.001
 hackernews.best_stories	hackernews	0.001
 hackernews.item_details	hackernews	0.001
 hackernews.new_stories	hackernews	0.001

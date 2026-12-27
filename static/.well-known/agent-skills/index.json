@@ -10,9 +10,9 @@
     {
       "name": "discover-tools",
       "type": "skill",
-      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1311-tool catalog without loading every schema into the agent context.",
+      "description": "Progressive-disclosure workflow for finding relevant tools in APIbase's 1307-tool catalog without loading every schema into the agent context.",
       "url": "https://apibase.pro/.well-known/agent-skills/discover-tools.md",
-      "sha256": "2c63ce065420e640829d1bef4df9760661ca81840af5e1598d1dd70d51c05e7b"
+      "sha256": "9df18e22329201fb5ffbc5a8b96a54486022390770efbf3c2e4955762629dd5f"
     },
     {
       "name": "x402-payment",
