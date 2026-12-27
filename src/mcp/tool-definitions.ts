@@ -3370,15 +3370,6 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     annotations: READ_ONLY,
   },
   {
-    toolId: 'namesilo.domain_register',
-    mcpName: 'domain.namesilo.register',
-    title: 'Register Domain Name',
-    description:
-      '⚡ ACTION: Purchase and register a domain name. 1-year registration, TLDs: .com .net .org .dev .app .xyz, premium domains refused. Includes free WHOIS privacy protection. Domain is registered instantly.',
-    category: 'infrastructure',
-    annotations: TRADING,
-  },
-  {
     toolId: 'namesilo.domain_list',
     mcpName: 'domain.namesilo.list',
     title: 'List Registered Domains',

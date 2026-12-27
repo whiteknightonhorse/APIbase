@@ -53,3 +53,7 @@ To keep the old response: connect to `https://apibase.pro/mcp?tools=all` for the
 ## Cloudflare tools removed (T-1110, 2026-12-23)
 
 `infra.cloudflare.zones_list`, `infra.cloudflare.dns_list`, `infra.cloudflare.dns_create`, `infra.cloudflare.dns_delete`, `infra.cloudflare.zone_analytics` and `infra.cloudflare.purge_cache` are removed from MCP `tools/list` and from REST; they went off sale on 2026-12-23. They acted on the Cloudflare account held by APIbase and not on the caller's.
+
+## NameSilo domain registration removed (T-1128, 2026-12-23)
+
+`domain.namesilo.register` is removed from MCP `tools/list` and from REST; it went off sale on 2026-12-23. It registered the domain in an account held by APIbase and gave the buyer no way to move it; the domain availability and price tools are unchanged.

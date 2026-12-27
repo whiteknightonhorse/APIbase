@@ -328,7 +328,6 @@ clinical.search,health.clinical.search,health.clinical.search,health,clinical,se
 clinical.study,health.clinical.study,health.clinical.study,health,clinical,study,mcpname_reuse
 clinical.stats,health.clinical.stats,health.clinical.stats,health,clinical,stats,mcpname_reuse
 namesilo.domain_check,domain.namesilo.check,infrastructure.namesilo.domain_check,infrastructure,namesilo,domain_check,category_fallback
-namesilo.domain_register,domain.namesilo.register,infrastructure.namesilo.domain_register,infrastructure,namesilo,domain_register,category_fallback
 namesilo.domain_list,domain.namesilo.list,infrastructure.namesilo.domain_list,infrastructure,namesilo,domain_list,category_fallback
 namesilo.domain_info,domain.namesilo.info,infrastructure.namesilo.domain_info,infrastructure,namesilo,domain_info,category_fallback
 namesilo.get_prices,domain.namesilo.prices,infrastructure.namesilo.get_prices,infrastructure,namesilo,get_prices,category_fallback
@@ -1454,3 +1453,6 @@ dutchopendata.knmi_observations,dutchopendata.weather.knmi_observations,weather.
 dutchopendata.water_level,dutchopendata.water.water_level,weather.dutchopendata.water_level,weather,dutchopendata,water_level,category_fallback
 edgesignals.token_verdict,edgesignals.crypto.token_verdict,crypto.edgesignals.token_verdict,crypto,edgesignals,token_verdict,category_fallback
 pathmint.listing_check,pathmint.x402.listing_check,developer.pathmint.listing_check,developer,pathmint,listing_check,category_fallback
+scktokenrisk.token_risk,scktokenrisk.crypto.token_risk,crypto.scktokenrisk.token_risk,crypto,scktokenrisk,token_risk,category_fallback
+sckdnsaudit.email_security_audit,sckdnsaudit.developer.email_security_audit,developer.sckdnsaudit.email_security_audit,developer,sckdnsaudit,email_security_audit,category_fallback
+sckcvecheck.package_cve_check,sckcvecheck.developer.package_cve_check,developer.sckcvecheck.package_cve_check,developer,sckcvecheck,package_cve_check,category_fallback
