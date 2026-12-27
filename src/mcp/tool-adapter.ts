@@ -74,6 +74,8 @@ const DEFAULT_OUTPUT_SHAPE: Record<string, z.ZodTypeAny> = {
  * Tool callbacks read this to set x402Paid/mppPaid on the pipeline context.
  */
 export interface PaymentContext {
+  /** T-1131: caller address of the current HTTP request. */
+  clientIp?: string;
   x402Paid: boolean;
   x402Payer: string | null;
   x402PaymentHeader: string | null;
@@ -166,6 +168,7 @@ export function registerTools(
         }
         const ctx = createPipelineContext(requestId, 'POST', '/mcp', args, headers);
         ctx.toolId = toolId;
+        ctx.clientIp = paymentCtx?.clientIp;
         paymentCtx?.watchClient?.(ctx);
 
         // Set payment flags from the current HTTP request's payment context

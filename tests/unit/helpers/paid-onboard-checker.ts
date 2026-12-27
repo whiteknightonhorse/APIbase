@@ -29,8 +29,24 @@ export function paidOnboardViolations(
   for (const [provider, cfg] of Object.entries(limits)) {
     if (!cfg || typeof cfg !== 'object') continue;
     const billing = cfg.billing as Record<string, unknown> | undefined;
-    if (!billing || typeof billing !== 'object' || billing.paid_onboard !== true) continue;
+    if (!billing || typeof billing !== 'object') continue;
     if (cfg.retired && typeof cfg.retired === 'object') continue;
+    // T-1131: a prepaid balance is checked wherever it is declared.
+    const hasUsd = billing.prepaid_usd !== undefined;
+    const hasSince = billing.prepaid_since !== undefined;
+    if (hasUsd !== hasSince) {
+      out.push(
+        `${provider}: rule "prepaid-pair" - billing.prepaid_usd and billing.prepaid_since go together`,
+      );
+    } else if (hasUsd) {
+      if (typeof billing.prepaid_usd !== 'number' || !(billing.prepaid_usd > 0)) {
+        out.push(`${provider}: rule "prepaid-usd" - billing.prepaid_usd must be a number > 0`);
+      }
+      if (!isIsoDate(billing.prepaid_since)) {
+        out.push(`${provider}: rule "prepaid-since" - billing.prepaid_since must be an ISO date`);
+      }
+    }
+    if (billing.paid_onboard !== true) continue;
     const cap = billing.cap_usd_month;
     if (typeof cap !== 'number' || !(cap > 0 && cap <= 100)) {
       out.push(

@@ -1,11 +1,13 @@
 import { upstreamGateForTool } from '../../adapters/_upstream-402/config';
 import { resolveToolPriceUsd } from '../../pricing/audio-minute';
 import { type Stage, ok, err, type PipelineError } from '../types';
+import { callerHintOf } from '../caller-hint';
 import { getPrisma } from '../../services/prisma.service';
 import { logger } from '../../config/logger';
 import marginConfig from '../../config/margin.json';
 import { isOpen as toolBreakerIsOpen } from '../../services/tool-breaker.service';
 import { getAlternativesForTool, getCapabilityForTool } from '../../services/alternatives.service';
+import { recordQuotaRefusal, type CallerHint } from '../../services/quota-demand.service';
 import {
   apibaseCallAttemptedTotal,
   apibaseCallLostWithAlternativeTotal,
@@ -246,12 +248,22 @@ export function __getMarginMultiplierForTest(): number {
   return MARGIN_MULTIPLIER;
 }
 
+/** T-1131: count one refused call of a tool withdrawn for a spent quota; anything else is a no-op. */
+export function noteQuotaRefusal(toolId: string, caller: CallerHint): void {
+  const tool = toolCache.get(toolId);
+  if (tool?.status !== 'unavailable' || tool.status_reason !== QUOTA_EXHAUSTED_REASON) return;
+  if (tool.provider) recordQuotaRefusal(tool.provider, caller);
+}
+
 /**
  * Unknown tool -> 404, `unavailable` tool -> 503 provider_unavailable (with alternatives).
  * Shared by the TOOL_STATUS stage and the pre-payment check (pipeline/precheck.ts, T-0338)
  * so both build the identical body. Returns null when the tool exists and is not unavailable.
  */
-export async function checkToolAvailability(toolId: string): Promise<PipelineError | null> {
+export async function checkToolAvailability(
+  toolId: string,
+  caller?: CallerHint,
+): Promise<PipelineError | null> {
   // Lazy fallback: if cache not yet initialized, load synchronously
   if (toolCache.size === 0) {
     await loadToolCache();
@@ -282,6 +294,7 @@ export async function checkToolAvailability(toolId: string): Promise<PipelineErr
       apibaseCallLostWithAlternativeTotal.inc({ capability, tool_id: tool.tool_id });
     }
     if (quotaExhausted) {
+      if (caller) noteQuotaRefusal(toolId, caller);
       const untilReset = tool.quota_retry_at
         ? Math.ceil((tool.quota_retry_at - Date.now()) / 1000)
         : 0;
@@ -346,7 +359,7 @@ export const toolStatusStage: Stage = {
       return err<PipelineError>({ code: 400, error: 'bad_request', message: 'Missing tool_id' });
     }
 
-    const statusError = await checkToolAvailability(ctx.toolId);
+    const statusError = await checkToolAvailability(ctx.toolId, callerHintOf(ctx));
     if (statusError) return err<PipelineError>(statusError);
     const tool = toolCache.get(ctx.toolId);
     if (!tool)

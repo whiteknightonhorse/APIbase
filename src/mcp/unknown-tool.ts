@@ -10,11 +10,47 @@
  * is written. No fuzzy match, no fallback to another tool.
  */
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { refusalToolResult } from './apibase-call';
+import { APIBASE_CALL_NAMES, refusalToolResult } from './apibase-call';
+import { TOOL_NAME_ALIASES } from './tool-alias-resolver';
+import { TOOL_DEFINITIONS } from './tool-definitions';
+import { noteQuotaRefusal } from '../pipeline/stages/tool-status.stage';
+import type { CallerHint } from '../services/quota-demand.service';
 
 type Handler = (request: unknown, extra: unknown) => Promise<Record<string, unknown>>;
 
-export function withUnknownToolAnswer(server: McpServer, requestId: string): McpServer {
+/**
+ * T-1131: a withdrawn tool is not registered, so its call never reaches the pipeline. Count it here:
+ * a direct call of an unregistered name, or apibase.call with such a target.
+ */
+function noteWithdrawnCall(
+  name: string,
+  args: unknown,
+  registered: boolean,
+  caller: CallerHint,
+): void {
+  let target: unknown = registered ? undefined : name;
+  if (APIBASE_CALL_NAMES.has(name)) {
+    target =
+      typeof args === 'object' && args !== null
+        ? (args as { tool_id?: unknown }).tool_id
+        : undefined;
+  }
+  if (typeof target !== 'string') return;
+  const wanted = TOOL_NAME_ALIASES.get(target) ?? target;
+  const def = TOOL_DEFINITIONS.find((d) => d.toolId === wanted || d.mcpName === wanted);
+  if (!def) return;
+  try {
+    noteQuotaRefusal(def.toolId, caller);
+  } catch {
+    // measurement only: the answer to the caller does not depend on it
+  }
+}
+
+export function withUnknownToolAnswer(
+  server: McpServer,
+  requestId: string,
+  caller: CallerHint = {},
+): McpServer {
   const handlers = (server.server as unknown as { _requestHandlers: Map<string, Handler> })
     ._requestHandlers;
   const holder = server as unknown as { _registeredTools: Record<string, unknown> };
@@ -26,10 +62,13 @@ export function withUnknownToolAnswer(server: McpServer, requestId: string): Mcp
       typeof params === 'object' && params !== null
         ? (params as { name?: unknown }).name
         : undefined;
-    if (
+    const registered =
       typeof name === 'string' &&
-      !Object.prototype.hasOwnProperty.call(holder._registeredTools, name)
-    ) {
+      Object.prototype.hasOwnProperty.call(holder._registeredTools, name);
+    if (typeof name === 'string') {
+      noteWithdrawnCall(name, (params as { arguments?: unknown }).arguments, registered, caller);
+    }
+    if (typeof name === 'string' && !registered) {
       return Promise.resolve(
         refusalToolResult(
           {

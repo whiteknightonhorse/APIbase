@@ -82,6 +82,8 @@ export interface PipelineContext {
   path: string;
   body: unknown;
   headers: Record<string, string | string[] | undefined>;
+  /** T-1131: caller address, only to tell callers of a withdrawn tool apart. */
+  clientIp?: string;
 
   // AUTH stage output
   agentId?: string;

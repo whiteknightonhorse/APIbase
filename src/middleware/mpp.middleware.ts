@@ -5,6 +5,7 @@ import { getToolPriceUsd } from '../pipeline/stages/tool-status.stage';
 import { logger } from '../config/logger';
 import { AppError, ErrorCode } from '../types/errors';
 import { precheckToolCall } from '../pipeline/precheck';
+import { X_API_KEY } from '../config/http-headers';
 import { acceptsJson } from './content-type.middleware';
 import { recordRefundOwed } from '../services/refund-ledger.service';
 
@@ -343,7 +344,10 @@ export function mppMiddleware(req: Request, res: Response, next: NextFunction): 
 async function rejectUnservable(req: Request, res: Response): Promise<boolean> {
   const toolId = toolIdFromUrl(req.originalUrl);
   if (!toolId) return false;
-  const failure = await precheckToolCall(toolId, req.body);
+  const failure = await precheckToolCall(toolId, req.body, {
+    apiKey: req.headers[X_API_KEY],
+    ip: req.ip,
+  });
   if (!failure) return false;
   res.status(failure.code).json({
     error: failure.error,

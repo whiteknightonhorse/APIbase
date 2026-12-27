@@ -12,6 +12,7 @@ import { getX402Config } from '../../config/x402.config';
 import { getSharedResourceServer } from '../../services/x402-server.service';
 import { getToolPriceUsd } from './tool-status.stage';
 import { precheckToolCall } from '../precheck';
+import { callerHintOf } from '../caller-hint';
 
 /**
  * AUTH stage (§12.43 stage 1, §12.60).
@@ -378,7 +379,7 @@ export const authStage: Stage = {
         // T-0338: never mint a 402 for a call that cannot be served (unknown tool, unavailable
         // tool, body failing the tool's zod schema) -- the payer would pay for nothing. An
         // unknown tool has no price, so it gets its 404 here instead of the generic 401.
-        const unservable = await precheckToolCall(ctx.toolId, ctx.body);
+        const unservable = await precheckToolCall(ctx.toolId, ctx.body, callerHintOf(ctx));
         if (unservable && (paid || unservable.code === 404)) {
           return err<PipelineError>(unservable);
         }

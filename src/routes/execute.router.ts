@@ -58,6 +58,7 @@ executeRouter.post(
         [X_API_KEY]: req.headers[X_API_KEY] as string | undefined,
       });
       ctx.toolId = toolId;
+      ctx.clientIp = req.ip;
       watchClientDisconnect(res, ctx);
 
       if (req.x402Payment?.verified) {

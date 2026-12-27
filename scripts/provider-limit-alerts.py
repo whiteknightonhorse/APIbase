@@ -677,15 +677,17 @@ def estimate_ledger_spend(rows, monthly_fee_usd):
     return total + float(monthly_fee_usd or 0)
 
 
-def fetch_ledger_estimate_spend(provider, monthly_fee_usd):
+def fetch_ledger_estimate_spend(provider, monthly_fee_usd, since=None):
     """ONE query: per tool of the provider, tools.upstream_cost_usd and the count of execution_ledger
     rows with provider_called = true since the start of the UTC month (every status: a failed call can
-    be billed). Query failure -> None."""
+    be billed), or since `since` (a date, UTC) when given. Query failure -> None."""
+    start = (f"{ap.sql_literal(since.isoformat())}::timestamp" if since
+             else "date_trunc('month', now() at time zone 'UTC')")
     out, rc = ap.psql(
         "SELECT t.tool_id, coalesce(t.upstream_cost_usd::text, ''), count(el.tool_id) "
         "FROM tools t LEFT JOIN execution_ledger el ON el.tool_id = t.tool_id "
         "AND el.provider_called = true "
-        "AND el.created_at >= date_trunc('month', now() at time zone 'UTC') "
+        f"AND el.created_at >= {start} "
         f"WHERE t.provider = {ap.sql_literal(provider)} GROUP BY t.tool_id, t.upstream_cost_usd"
     )
     if rc != 0:
@@ -728,6 +730,202 @@ def maybe_notify_half_cap(prov, spend_usd, lim_usd, now=None):
     return True
 
 
+# ---------------------------------------------------------------------------
+# T-1131 (NIGHT-ONBOARD-1203 ruling-3 Q4): a prepaid balance that does not renew
+# (billing.prepaid_usd + billing.prepaid_since, on top of spend_source
+# ledger_estimate). Spent = EXHAUSTED, and it stays so over the month boundary:
+# the state file holds the episode until prepaid_usd is raised or prepaid_since
+# is moved, so neither a re-priced tool nor a dropped old partition restores it.
+# ---------------------------------------------------------------------------
+RISK_RANK = {"NORMAL": 0, "ATTENTION": 1, "WARNING": 2, "NOINFO": 3, "CRITICAL": 4, "EXHAUSTED": 5}
+UNMET_DEMAND_INTERVAL_S = 7 * 24 * 3600
+REDIS_CONTAINER = os.environ.get("AUTOPILOT_REDIS_CONTAINER", "apibase-redis-1")
+QUOTA_REFUSED_KEY_PREFIX = "quota_refused:"  # written by src/services/quota-demand.service.ts
+
+
+def prepaid_config(billing):
+    """None when the two fields are not both present on a ledger_estimate provider. Otherwise
+    (usd, since_date), or (None, None) when a value is unusable (-> NOINFO, never 0)."""
+    if billing.get("spend_source") != "ledger_estimate":
+        return None
+    if billing.get("prepaid_usd") is None or billing.get("prepaid_since") is None:
+        return None
+    usd, since = billing["prepaid_usd"], billing["prepaid_since"]
+    try:
+        if isinstance(usd, bool) or not isinstance(usd, (int, float)) or not usd > 0:
+            raise ValueError("prepaid_usd")
+        return float(usd), datetime.strptime(since, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None, None
+
+
+def _redis(*args):
+    """stdout of one command against the live Redis, or None on any failure."""
+    try:
+        r = subprocess.run(["docker", "exec", REDIS_CONTAINER, "redis-cli", "-e", *args],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def read_quota_refusals(provider):
+    """(refused calls, distinct callers) since the episode started, or None when unreadable."""
+    out = _redis("HVALS", QUOTA_REFUSED_KEY_PREFIX + provider)
+    if out is None:
+        return None
+    try:
+        counts = [int(v) for v in out.split()]
+    except ValueError:
+        return None
+    return sum(counts), len(counts)
+
+
+def assess_prepaid(prov, billing, now):
+    """None = no prepaid balance configured. Otherwise a dict: risk, pct, spent, usd, since.
+    Records the start and the end of an exhaustion episode in the state file."""
+    cfg = prepaid_config(billing)
+    if cfg is None:
+        return None
+    usd, since = cfg
+    res = {"risk": "NOINFO", "pct": None, "spent": None, "usd": usd, "since": since}
+    if usd is None:
+        ap.notice(f"provider-limit-alerts: {prov} has an unusable prepaid_usd/prepaid_since -> NOINFO")
+        return res
+    spent = fetch_ledger_estimate_spend(prov, 0, since=since)
+    if spent is not None:
+        spent = round(spent, 8)
+        _rem, _exact, res["pct"], _burn, _eta, res["risk"] = compute_risk_for_usage(usd, spent, 0)
+        res["spent"] = spent
+
+    st = _load_limit_state()
+    key = f"prepaid:{prov}"
+    ent = st.get(key) or {}
+    kept = {k: v for k, v in ent.items() if k == "noticed_since"}  # survives the episode
+    same_since = ent.get("since") == since.isoformat()
+    open_episode = same_since and bool(ent.get("exhausted_at"))
+    if open_episode and usd <= float(ent.get("usd", 0)):  # held until usd is raised or since moved
+        res.update(risk="EXHAUSTED", pct=0, spent=ent.get("spent") if spent is None else spent)
+    elif res["risk"] == "EXHAUSTED":
+        if not open_episode:  # a new episode, not a too-small top-up
+            ent = {**kept, "exhausted_at": now.timestamp()}
+            if _redis("DEL", QUOTA_REFUSED_KEY_PREFIX + prov) is None:
+                ap.notice(f"provider-limit-alerts: could not reset the refused-call count of {prov}")
+        ent.update(since=since.isoformat(), usd=usd, spent=spent, incidents=[])
+        st[key] = ent
+        _save_limit_state(st)
+    elif res["risk"] != "NOINFO" and ent.get("exhausted_at"):
+        st[key] = kept
+        _save_limit_state(st)
+    return res
+
+
+def maybe_notify_prepaid_exhausted(prov, bal, now):
+    """One Telegram message per provider per prepaid_since value. Marked only after a successful
+    send, so a failed query or send retries next run. Returns True iff a message was sent."""
+    st = _load_limit_state()
+    key = f"prepaid:{prov}"
+    ent = st.get(key) or {}
+    since = bal["since"].isoformat()
+    if ent.get("noticed_since") == since:
+        return False
+    out, rc = ap.psql(
+        "SELECT count(*) FILTER (WHERE el.provider_called), "
+        "count(DISTINCT el.agent_id) FILTER (WHERE el.billing_status = 'PAID'), "
+        "coalesce(sum(el.cost_usd) FILTER (WHERE el.billing_status = 'PAID'), 0) "
+        "FROM execution_ledger el JOIN tools t ON t.tool_id = el.tool_id "
+        f"WHERE t.provider = {ap.sql_literal(prov)} "
+        f"AND el.created_at >= {ap.sql_literal(since)}::timestamp"
+    )
+    if rc != 0 or not out:
+        ap.notice(f"provider-limit-alerts: prepaid notice query failed for {prov} (rc={rc})")
+        return False
+    calls, agents, revenue = out.split(ap.SEP)
+    exhausted = datetime.fromtimestamp(float(ent.get("exhausted_at") or now.timestamp()), timezone.utc)
+    text = ap.tg("billing_prepaid_exhausted", provider=prov, days=(exhausted.date() - bal["since"]).days,
+                 calls=int(calls), agents=int(agents), revenue=f"{float(revenue):.2f}",
+                 prepaid=f"{bal['usd']:g}")
+    if not ap.tg_send(text):
+        return False
+    ent["noticed_since"] = since
+    st[key] = ent
+    _save_limit_state(st)
+    return True
+
+
+def maybe_notify_unmet_demand(prov, now):
+    """At most one Telegram message per 7 days per exhausted provider: refused calls and distinct
+    callers since exhaustion. Nothing when there are none. Returns True iff a message was sent."""
+    st = _load_limit_state()
+    key = f"prepaid:{prov}"
+    ent = st.get(key) or {}
+    if not ent.get("exhausted_at"):
+        return False
+    last = float(ent.get("demand_sent_at") or ent["exhausted_at"])
+    if now.timestamp() - last < UNMET_DEMAND_INTERVAL_S:
+        return False
+    demand = read_quota_refusals(prov)
+    if demand is None:
+        ap.notice(f"provider-limit-alerts: refused-call count of {prov} is unreadable")
+        return False
+    calls, callers = demand
+    if calls == 0 and callers == 0:
+        return False
+    exhausted = datetime.fromtimestamp(float(ent["exhausted_at"]), timezone.utc)
+    if not ap.tg_send(ap.tg("billing_prepaid_demand", provider=prov, calls=calls, callers=callers,
+                            since=exhausted.date().isoformat())):
+        return False
+    ent["demand_sent_at"] = now.timestamp()
+    st[key] = ent
+    _save_limit_state(st)
+    return True
+
+
+def open_prepaid_incident_once(prov, bal):
+    """A spent balance lasts until someone buys a pack: one incident per episode and risk level, so a
+    resolved one is not reopened every hour."""
+    st = _load_limit_state()
+    key = f"prepaid:{prov}"
+    ent = st.get(key) or {}
+    seen = ent.get("incidents") or []
+    if bal["risk"] in seen:
+        return
+    open_quota_incident(prov, bal["risk"], bal["pct"], None, 0.0, None, bal["usd"], "prepaid_usd",
+                        bal["spent"])
+    ent["incidents"] = [*seen, bal["risk"]]
+    st[key] = ent
+    _save_limit_state(st)
+
+
+def apply_prepaid_balance(prov, billing, cap_usd, cap_spend, now):
+    """With a prepaid balance the provider's risk is the worse of the monthly cap and the balance,
+    written once. False = not configured, or the result is NOINFO: the caller's own path writes."""
+    bal = assess_prepaid(prov, billing, now)
+    if bal is None:
+        return False
+    cap_risk, cap_pct = "NOINFO", None
+    if cap_spend is not None:
+        _rem, _exact, cap_pct, _burn, _eta, cap_risk = compute_risk_for_usage(cap_usd, cap_spend, 0)
+    from_balance = RISK_RANK[bal["risk"]] >= RISK_RANK[cap_risk]
+    risk, pct = (bal["risk"], bal["pct"]) if from_balance else (cap_risk, cap_pct)
+    if bal["risk"] == "EXHAUSTED":
+        maybe_notify_prepaid_exhausted(prov, bal, now)
+        maybe_notify_unmet_demand(prov, now)
+    if risk == "NOINFO":
+        return False
+    update_provider_status_risk(prov, pct, 0.0, None, risk)
+    log_probe(prov, "usage_api", "OK",
+              f"billing-cap spend_usd={cap_spend}/{cap_usd} prepaid spent={bal['spent']}/"
+              f"{bal['usd']} since={bal['since']} pct_remaining={pct} risk={risk}")
+    if risk not in ("CRITICAL", "EXHAUSTED"):
+        advance_quota_incidents_if_recovered(prov, risk)
+    elif from_balance:
+        open_prepaid_incident_once(prov, bal)
+    else:
+        open_quota_incident(prov, risk, pct, None, 0.0, None, cap_usd, "monthly_usd_cap", cap_spend)
+    return True
+
+
 def check_billing_cap_risk(now=None):
     """For every provider with `billing.cap_usd_month` (a real dollar spending
     cap, not a free-call-count limit): fetch spend, classify risk via the
@@ -766,6 +964,12 @@ def check_billing_cap_risk(now=None):
                 maybe_notify_half_cap(prov, spend_usd, lim_usd)
         # Other providers with cap_usd_month but no known fetch method: spend_usd
         # stays None -> NOINFO below, never fabricated as 0.
+
+        # T-1131: a prepaid balance takes over the write; NOINFO falls through to the path below.
+        if schema_ok and prepaid_config(b) is not None:
+            if apply_prepaid_balance(prov, b, lim_usd, spend_usd, now or datetime.now(timezone.utc)):
+                continue
+            spend_usd = None
 
         if spend_usd is None:
             update_provider_status_risk(prov, None, None, None, "NOINFO")
@@ -2663,6 +2867,146 @@ def selftest_db():
             os.environ.pop("LIMIT_ALERT_STATE", None)
             try:
                 os.remove(state10)
+            except OSError:
+                pass
+
+        # World 11 (T-1131): a prepaid balance, end to end through the REAL check_billing_cap_risk,
+        # with a disposable Redis for the refused-call count. Cap 10, balance 2, cost 0.01.
+        import tempfile as _tf11
+        redis_name = "autopilot-t1131-selftest-redis"
+        subprocess.run(["docker", "rm", "-f", redis_name], capture_output=True)
+        rr = subprocess.run(["docker", "run", "-d", "--name", redis_name, "redis:7-alpine"],
+                            capture_output=True, text=True)
+        assert rr.returncode == 0, f"world 11: could not start redis: {rr.stderr}"
+        global REDIS_CONTAINER
+        saved_redis, REDIS_CONTAINER = REDIS_CONTAINER, redis_name
+        state11 = _tf11.mktemp(prefix="ap-limit-state11-")
+        os.environ["LIMIT_ALERT_STATE"] = state11
+        sent11 = []
+        real_tg_send = ap.tg_send
+        ap.tg_send = lambda text: (sent11.append(text), True)[1]  # noqa: E731
+        try:
+            for _ in range(60):
+                if (_redis("PING") or "").strip() == "PONG":
+                    break
+                time.sleep(0.5)
+            ap.psql("ALTER TABLE execution_ledger ADD COLUMN agent_id text, ADD COLUMN billing_status text, "
+                    "ADD COLUMN cost_usd numeric")
+            ap.psql("INSERT INTO provider_status (provider, state, state_since, next_probe_at, "
+                    "probe_interval_s) VALUES ('prepaidtest', 'HEALTHY', now(), now(), 3600)")
+            ap.psql("INSERT INTO tools (tool_id, provider, upstream_cost_usd) VALUES "
+                    "('prepaidtest.a', 'prepaidtest', 0.01)")
+            month_start = datetime.now(timezone.utc).date().replace(day=1)
+            since = month_start - timedelta(days=20)
+            prepaid = {"cap_usd_month": 10, "spend_source": "ledger_estimate", "monthly_fee_usd": 0,
+                       "prepaid_usd": 2, "prepaid_since": since.isoformat()}
+            load_billing_config = lambda: {"prepaidtest": dict(prepaid)}  # noqa: E731
+
+            def _calls(n, agent, paid_cost="NULL"):
+                status = "'PAID'" if paid_cost != "NULL" else "'REFUNDED'"
+                ap.psql("INSERT INTO execution_ledger (tool_id, provider_called, status, agent_id, "
+                        "billing_status, cost_usd) SELECT 'prepaidtest.a', true, 'success', "
+                        f"'{agent}', {status}, {paid_cost} FROM generate_series(1, {n})")
+
+            def _risk():
+                return ap.psql("SELECT risk FROM provider_status WHERE provider = 'prepaidtest'")[0]
+
+            def _incidents():
+                return ap.psql("SELECT count(*) FROM incidents WHERE provider = 'prepaidtest' "
+                               "AND kind = 'QUOTA_EXHAUSTED'")[0]
+
+            def _demand(*caller_counts):
+                for caller, n in caller_counts:
+                    _redis("HINCRBY", "quota_refused:prepaidtest", caller, str(n))
+
+            _calls(100, "agent-a", "0.02")
+            _calls(50, "agent-b")
+            check_billing_cap_risk()
+            assert _risk() not in ("EXHAUSTED", "NOINFO", ""), f"world 11a: 1.5 of 2, got {_risk()!r}"
+            assert sent11 == [], f"world 11a: no notice yet, got {sent11}"
+            print("world 11a (150 calls -> not EXHAUSTED): OK")
+
+            _demand(("stale-caller", 7))  # refusals from before this episode must not be reported
+            _calls(50, "agent-c", "0.02")
+            check_billing_cap_risk()
+            assert _risk() == "EXHAUSTED", f"world 11b: 2.0 of 2 must be EXHAUSTED, got {_risk()!r}"
+            expected = ap.tg("billing_prepaid_exhausted", provider="prepaidtest",
+                             days=(datetime.now(timezone.utc).date() - since).days, calls=200, agents=2,
+                             revenue="3.00", prepaid="2")
+            assert sent11 == [expected], f"world 11b: one notice with the numbers, got {sent11}"
+            assert _incidents() == "1", "world 11b: incident opened"
+            ap.psql("UPDATE incidents SET state = 'RESOLVED', resolved_at = now() WHERE provider = 'prepaidtest'")
+            check_billing_cap_risk()
+            assert sent11 == [expected], "world 11b: no second notice"
+            assert _incidents() == "1", "world 11b: a resolved incident is not reopened in the same episode"
+            print("world 11b (200 calls -> EXHAUSTED, one notice, one incident, not repeated): OK")
+
+            ap.psql("UPDATE execution_ledger SET created_at = "
+                    f"{ap.sql_literal(month_start.isoformat())}::timestamp - interval '12 hours' "
+                    "WHERE tool_id = 'prepaidtest.a'")
+            assert fetch_ledger_estimate_spend("prepaidtest", 0) == 0.0, "world 11c: nothing this month"
+            os.remove(state11)  # no held episode: the estimate alone must find the balance spent
+            ap.psql("UPDATE provider_status SET risk = 'NORMAL' WHERE provider = 'prepaidtest'")
+            check_billing_cap_risk()
+            assert _risk() == "EXHAUSTED", f"world 11c: previous month still counts, got {_risk()!r}"
+            print("world 11c (all calls in the previous month -> still EXHAUSTED): OK")
+
+            ap.psql("UPDATE tools SET upstream_cost_usd = 0.001 WHERE tool_id = 'prepaidtest.a'")
+            check_billing_cap_risk()
+            assert _risk() == "EXHAUSTED", f"world 11d: a re-price does not restore, got {_risk()!r}"
+            ap.psql("UPDATE tools SET upstream_cost_usd = NULL WHERE tool_id = 'prepaidtest.a'")
+            check_billing_cap_risk()
+            assert _risk() == "EXHAUSTED", f"world 11d: a held episode stays EXHAUSTED, got {_risk()!r}"
+            os.remove(state11)
+            check_billing_cap_risk()
+            assert _risk() == "NOINFO", f"world 11d: unknown cost and no episode -> NOINFO, got {_risk()!r}"
+            ap.psql("UPDATE tools SET upstream_cost_usd = 0.01 WHERE tool_id = 'prepaidtest.a'")
+            check_billing_cap_risk()
+            print("world 11d (held over re-price and unknown cost; unknown cost without episode -> NOINFO): OK")
+
+            sent11.clear()
+            later = datetime.now(timezone.utc) + timedelta(days=8)
+            check_billing_cap_risk(now=later)
+            assert sent11 == [], f"world 11e: 0 refused calls -> nothing sent, got {sent11}"
+            _demand(("caller-1", 2), ("caller-2", 1))
+            check_billing_cap_risk()
+            assert sent11 == [], "world 11e: not before 7 days"
+            check_billing_cap_risk(now=later)
+            exhausted_day = datetime.now(timezone.utc).date().isoformat()
+            expected = ap.tg("billing_prepaid_demand", provider="prepaidtest", calls=3, callers=2,
+                             since=exhausted_day)
+            assert sent11 == [expected] and " 3," in expected, f"world 11e: 3 calls, 2 callers, got {sent11}"
+            check_billing_cap_risk(now=later + timedelta(days=1))
+            assert len(sent11) == 1, "world 11e: weekly, not hourly"
+            check_billing_cap_risk(now=later + timedelta(days=8))
+            assert len(sent11) == 2, "world 11e: again after another week"
+            print("world 11e (unmet demand: 3 calls / 2 callers weekly; 0 -> nothing): OK")
+
+            prepaid["prepaid_usd"] = 5
+            sent11.clear()
+            check_billing_cap_risk()
+            assert _risk() == "NORMAL", f"world 11f: 2 of 5 restores, got {_risk()!r}"
+            assert sent11 == [], "world 11f: nothing sent on restore"
+            state_row, _ = ap.psql("SELECT count(*) FROM incidents WHERE provider = 'prepaidtest' "
+                                   "AND state = 'OPEN'")
+            assert state_row == "0", "world 11f: no OPEN incident left"
+            prepaid["prepaid_usd"] = 2
+            check_billing_cap_risk()
+            assert _risk() == "EXHAUSTED"
+            assert sent11 == [], "world 11f: one notice per prepaid_since value"
+            assert read_quota_refusals("prepaidtest") == (0, 0), "world 11f: a new episode counts from zero"
+            prepaid["prepaid_since"] = month_start.isoformat()
+            check_billing_cap_risk()
+            assert _risk() == "NORMAL", f"world 11f: moved prepaid_since restores, got {_risk()!r}"
+            print("world 11f (raised prepaid_usd or moved prepaid_since restores): OK")
+        finally:
+            load_billing_config = real_load_billing_config
+            ap.tg_send = real_tg_send
+            REDIS_CONTAINER = saved_redis
+            os.environ.pop("LIMIT_ALERT_STATE", None)
+            subprocess.run(["docker", "rm", "-f", "-v", redis_name], capture_output=True)
+            try:
+                os.remove(state11)
             except OSError:
                 pass
 

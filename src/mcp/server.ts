@@ -237,7 +237,15 @@ export function createMcpServer(
   registerPrompts(mcpServer);
   // The view filter runs first, so no schema is rendered or mirrored for a tool it drops.
   return withListCacheHints(
-    withZod3ToolSchemas(withListView(withUnknownToolAnswer(mcpServer, requestId), view)),
+    withZod3ToolSchemas(
+      withListView(
+        withUnknownToolAnswer(mcpServer, requestId, {
+          apiKey,
+          ip: clientCtx?.ip ?? paymentCtxRef.clientIp,
+        }),
+        view,
+      ),
+    ),
   );
 }
 
@@ -280,6 +288,7 @@ function extractPaymentFromReq(req: express.Request): PaymentContext {
       }
     | undefined;
   return {
+    clientIp: req.ip,
     x402Paid: !!x402?.verified,
     x402Payer: x402?.payer ?? null,
     x402PaymentHeader: resolveX402PaymentHeader(req.headers) ?? null,

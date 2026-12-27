@@ -16,8 +16,10 @@ jest.mock('../../src/config/logger', () => ({
 }));
 const mockRun = jest.fn();
 jest.mock('../../src/pipeline/pipeline', () => ({ runPipeline: (c: unknown) => mockRun(c) }));
+const mockNote = jest.fn();
 jest.mock('../../src/pipeline/stages/tool-status.stage', () => ({
   getActiveToolIds: () => new Set<string>(),
+  noteQuotaRefusal: (id: string, caller: unknown) => mockNote(id, caller),
 }));
 
 import { createMcpServer } from '../../src/mcp/server';
@@ -108,6 +110,26 @@ describe('T-1049 unknown tool answer', () => {
     const r = (await c.callTool({ name: 'real.name', arguments: {} })) as CallResult;
     expect(r.content[0].text).toBe('ok');
     expect(inner).toHaveBeenCalledTimes(1);
+  });
+
+  it('T-1131: an unregistered call of a known tool is offered to the refused-call count', async () => {
+    const target = TOOL_DEFINITIONS.find((d) => !d.toolId.startsWith('apibase.') && d.mcpName)!;
+    const call = TOOL_DEFINITIONS.find((d) => d.toolId === 'apibase.call')!;
+    // A server that registers only the wrapper: the target is withdrawn as far as it knows.
+    const srv = new McpServer({ name: 's', version: '1' });
+    srv.registerTool(call.mcpName as string, { description: 'd' }, async () => ({ content: [] }));
+    withUnknownToolAnswer(srv, 'req', { ip: '203.0.113.9' });
+    const c = await clientFor(srv);
+    mockNote.mockClear();
+
+    await c.callTool({ name: target.mcpName as string, arguments: {} });
+    await c.callTool({ name: call.mcpName as string, arguments: { tool_id: target.toolId } });
+    await c.callTool({ name: 'no.such_tool', arguments: {} });
+
+    expect(mockNote.mock.calls).toEqual([
+      [target.toolId, { ip: '203.0.113.9' }],
+      [target.toolId, { ip: '203.0.113.9' }],
+    ]);
   });
 
   it('llms.txt carries the line once, and the claims row names it', () => {

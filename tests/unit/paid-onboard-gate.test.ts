@@ -102,6 +102,31 @@ describe('T-NOP1112B paid-onboard gate', () => {
     expect(v.some((l) => l.startsWith('fx/fx.call: rule "' + rule + '"'))).toBe(true);
   });
 
+  const prepaid = (over: Record<string, unknown>) => ({
+    ...goodProvider,
+    billing: { ...goodBilling, ...over },
+  });
+
+  it('a complete prepaid balance passes', () => {
+    expect(run(prepaid({ prepaid_usd: 4.88, prepaid_since: '2026-12-24' }), [goodTool()])).toEqual(
+      [],
+    );
+  });
+
+  const prepaidCases: Array<[string, Record<string, unknown>, string]> = [
+    ['usd without since', { prepaid_usd: 4.88 }, 'prepaid-pair'],
+    ['since without usd', { prepaid_since: '2026-12-24' }, 'prepaid-pair'],
+    ['usd 0', { prepaid_usd: 0, prepaid_since: '2026-12-24' }, 'prepaid-usd'],
+    ['usd as text', { prepaid_usd: '4.88', prepaid_since: '2026-12-24' }, 'prepaid-usd'],
+    ['not a date', { prepaid_usd: 4.88, prepaid_since: 'soon' }, 'prepaid-since'],
+    ['impossible date', { prepaid_usd: 4.88, prepaid_since: '2026-02-30' }, 'prepaid-since'],
+  ];
+  it.each(prepaidCases)('prepaid: %s gives one violation line', (_n, over, rule) => {
+    const v = run(prepaid(over), [goodTool()]);
+    expect(v).toHaveLength(1);
+    expect(v[0]).toContain(`fx: rule "${rule}"`);
+  });
+
   it('reports a paid-onboarded provider with no tools', () => {
     expect(run(goodProvider, [])[0]).toContain('rule "no-tools"');
   });

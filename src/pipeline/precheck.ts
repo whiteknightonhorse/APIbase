@@ -3,6 +3,7 @@ import { toolSchemas } from '../schemas';
 import { schemaFailureStatus } from '../pricing/audio-minute';
 import { checkToolAvailability } from './stages/tool-status.stage';
 import { zod3Issues } from '../utils/zod3-errors';
+import type { CallerHint } from '../services/quota-demand.service';
 
 /**
  * Pre-payment checks (T-0338), shared by AUTH's 402 branch and the MPP middleware:
@@ -45,8 +46,9 @@ export function bodySchemaFailure(toolId: string, body: unknown): BodySchemaFail
 export async function precheckToolCall(
   toolId: string,
   body: unknown,
+  caller?: CallerHint,
 ): Promise<PipelineError | null> {
-  const statusError = await checkToolAvailability(toolId);
+  const statusError = await checkToolAvailability(toolId, caller);
   if (statusError) return statusError;
 
   const failure = bodySchemaFailure(toolId, body);
