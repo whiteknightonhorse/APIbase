@@ -1,9 +1,22 @@
-/** T-0514: ERC-8004 registration file + official logo assets. No DB. */
+/** T-0514: ERC-8004 registration file + official logo assets. T-1142: route limiter. No DB. */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import express from 'express';
 import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js';
 import { loadPlatformToolNames } from '../../scripts/count-mcp-tools';
+import { errorHandlerMiddleware } from '../../src/middleware/error-handler.middleware';
+import { agentsRouter } from '../../src/routes/agents.router';
+import { autoRegisterAnonymous, registerAgent } from '../../src/services/agent.service';
+
+jest.mock('../../src/services/agent.service', () => ({
+  registerAgent: jest.fn(async () => ({ agent_id: 'a', api_key: 'k' })),
+  autoRegisterAnonymous: jest.fn(async () => ({ agent_id: 'a', api_key: 'k', tier: 'free' })),
+}));
+jest.mock('../../src/config/logger', () => ({
+  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
 
 const ROOT = join(__dirname, '../..');
 const bytes = (p: string) => readFileSync(join(ROOT, p));
@@ -78,5 +91,51 @@ describe('T-0514 logo assets', () => {
     const b = bytes('static/icon.png');
     expect(dims(b)).toEqual([256, 256]);
     expect(sha(b)).not.toBe('55e4be25879d8a46d0a4327c76c485f494e56d269f08fd96edb1ece4e0bdc66c');
+  });
+});
+
+describe('T-1142 registration routes: 30 per address per hour, one shared bucket', () => {
+  it('refuses call 31 of one address with 429 and not the first call of another', async () => {
+    const app = express();
+    app.set('trust proxy', 1);
+    app.use(express.json());
+    app.use(agentsRouter);
+    app.use(errorHandlerMiddleware);
+    const server = app.listen(0);
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/agents`;
+    const call = (route: 'register' | 'auto', address: string) =>
+      fetch(`${base}/${route}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': address },
+        body: JSON.stringify({ agent_name: 'n', agent_version: '1' }),
+      });
+    const serviceCalls = () =>
+      jest.mocked(registerAgent).mock.calls.length +
+      jest.mocked(autoRegisterAnonymous).mock.calls.length;
+
+    try {
+      for (let i = 0; i < 30; i++) {
+        expect((await call(i % 2 ? 'auto' : 'register', '203.0.113.1')).status).toBe(201);
+      }
+      expect(serviceCalls()).toBe(30);
+
+      for (const route of ['auto', 'register'] as const) {
+        const refused = await call(route, '203.0.113.1');
+        expect(refused.status).toBe(429);
+        const retryAfter = Number(refused.headers.get('retry-after'));
+        expect(retryAfter).toBeGreaterThan(0);
+        expect(retryAfter).toBeLessThanOrEqual(3600);
+        expect(await refused.json()).toMatchObject({
+          error: 'rate_limit_exceeded',
+          message: 'Too many registrations from this address. Try again later.',
+          retry_after: retryAfter,
+        });
+      }
+      expect(serviceCalls()).toBe(30);
+
+      expect((await call('auto', '198.51.100.2')).status).toBe(201);
+    } finally {
+      server.close();
+    }
   });
 });

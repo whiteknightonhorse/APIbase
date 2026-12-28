@@ -1,5 +1,6 @@
 import { zod3Issues } from '../utils/zod3-errors';
 import { Router, type Request, type Response, type NextFunction } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { registerAgent, autoRegisterAnonymous } from '../services/agent.service';
 import { AppError, ErrorCode } from '../types/errors';
@@ -13,6 +14,34 @@ import { X_AGENT_NAME } from '../config/http-headers';
  * POST /api/v1/agents/auto    — implicit auto-registration (KYA Anonymous)
  */
 export const agentsRouter = Router();
+
+// ---------------------------------------------------------------------------
+// Per-address limiter (T-1142): one instance, so one bucket for both routes.
+// ---------------------------------------------------------------------------
+
+export const AGENT_REGISTRATION_LIMIT_PER_HOUR = 30;
+
+const registrationLimiter = rateLimit({
+  windowMs: 3_600_000,
+  limit: AGENT_REGISTRATION_LIMIT_PER_HOUR,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  passOnStoreError: true,
+  handler: (req, _res, next) => {
+    const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+    const retryAfter = resetTime
+      ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+      : 3600;
+    next(
+      new AppError(
+        ErrorCode.RATE_LIMIT_EXCEEDED,
+        'Too many registrations from this address. Try again later.',
+        retryAfter,
+      ),
+    );
+  },
+});
 
 // ---------------------------------------------------------------------------
 // Input validation
@@ -32,6 +61,7 @@ const registerSchema = z
 
 agentsRouter.post(
   '/api/v1/agents/register',
+  registrationLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = registerSchema.safeParse(req.body);
@@ -75,6 +105,7 @@ agentsRouter.post(
 
 agentsRouter.post(
   '/api/v1/agents/auto',
+  registrationLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';

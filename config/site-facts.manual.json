@@ -116,5 +116,11 @@
     "source": "docs/payments.md",
     "anchor": "The first batch is at most 3 tools per seller",
     "ruling": "MARKET-SIGNALS-1207 ruling-1 (T-1038)"
+  },
+  "agent_registration_rate_limit": {
+    "value": "POST /api/v1/agents/register and POST /api/v1/agents/auto share one limit of 30 requests per hour per address; over it the answer is 429 rate_limit_exceeded with Retry-After",
+    "source": "src/routes/agents.router.ts",
+    "anchor": "AGENT_REGISTRATION_LIMIT_PER_HOUR = 30",
+    "ruling": "T-1142 (REQ-IP-1222 ruling-1)"
   }
 }

@@ -1074,6 +1074,7 @@
     }
   ],
   "manual": {
+    "agent_registration_rate_limit": "POST /api/v1/agents/register and POST /api/v1/agents/auto share one limit of 30 requests per hour per address; over it the answer is 429 rate_limit_exceeded with Retry-After",
     "apibase_call": "apibase.call (MCP name apibase.tools.call) calls one tool by id; the request is rewritten into the direct call of that tool before payment code reads it, so it is priced, challenged and settled as that call; the wrapper is free",
     "balance_rail": "refund-only, no self-service top-up",
     "cache_hit_price": {

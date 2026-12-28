@@ -31,6 +31,7 @@ this document.
   `agent_id` without re-issuing a key.
 - **Named.** `POST /api/v1/agents/register` with `{ "agent_name": "...", "agent_version": "..." }`
   returns the same `{ agent_id, api_key }` shape, tied to the name you gave instead of a fingerprint.
+  Both endpoints together accept 30 calls per address per hour; further calls get 429 with Retry-After.
 - **RFC 7591 Dynamic Client Registration**, for OAuth-speaking clients: `POST /oauth/register` with an
   optional `{ "client_name": "..." }` body, no client authentication required. Returns
   `{ client_id, client_secret, client_id_issued_at, client_secret_expires_at, grant_types,
