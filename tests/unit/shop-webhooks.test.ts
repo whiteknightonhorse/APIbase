@@ -361,6 +361,7 @@ dbDescribe('merchant webhooks (F-6)', () => {
       'TOOL_CONFIG_UPDATED',
       'stream.closed',
       'stream.close_requested',
+      'refund_payout_run',
     ]);
   });
 

@@ -2,7 +2,7 @@
 """refund-weekly-summary.py - Monday 09:00 UTC Telegram summary of the refund ledger and wallets
 (T-0556, REFUND-WALLET-1026 ruling-1). Replaces mpp-refund-weekly-summary.py. Read-only.
 
-Covers: the last payout run (outbox `refund_payout_run`), owed per rail, rows carried forward
+Covers: the last payout run (health `last_run`, else outbox `refund_payout_run`), owed per rail, rows carried forward
 (owed rows detected before the last run) with the oldest age, wallet balances vs ceiling/low
 (GET /health/refund-wallet), kill state, and the internal (Heartbeat) row count as the QA line.
 Always sends (a quiet week is information too). Run: no args; --selftest = pure logic.
@@ -17,7 +17,7 @@ import refund_common as rc  # noqa: E402
 
 
 def describe_run(run, none_text):
-    """Pure. run: payload of the latest refund_payout_run event or None."""
+    """Pure. run: the picked last payout run (see pick_run) or None."""
     if not isinstance(run, dict):
         return none_text
     head = f"{run.get('at', '?')}"
@@ -59,13 +59,20 @@ def render(tg, run, owed, carried_n, oldest_days, h, killed, internal_n):
         kill="ON" if killed else "off", internal_n=internal_n)
 
 
-def collect():
+def pick_run(health, outbox_run):
+    """Pure. health["last_run"] (also set on skipped runs) when it has `at`, else the outbox payload."""
+    last = health.get("last_run") if isinstance(health, dict) else None
+    return last if isinstance(last, dict) and last.get("at") else outbox_run
+
+
+def collect(health):
     run = None
     out, code = rc.sql("SELECT payload::text FROM outbox WHERE event_type = 'refund_payout_run' ORDER BY id DESC LIMIT 1")
     if code != 0:
         return None
     if out:
         run = json.loads(out)
+    run = pick_run(health, run)
     out, code = rc.sql("SELECT rail, COALESCE(SUM(amount_usd),0) FROM refund_ledger WHERE status = 'owed' GROUP BY rail")
     if code != 0:
         return None
@@ -90,12 +97,13 @@ def collect():
 
 def main():
     tg = rc.load_tg_strings()
-    got = collect()
+    h = rc.health()
+    got = collect(h)
     if got is None:
         print("refund-weekly-summary: query failed")
         return 1
     run, owed, carried_n, oldest, internal_n = got
-    text = render(tg, run, owed, carried_n, oldest, rc.health(), rc.kill_active(), internal_n)
+    text = render(tg, run, owed, carried_n, oldest, h, rc.kill_active(), internal_n)
     if not rc.tg_send(text):
         print("refund-weekly-summary: Telegram send FAILED")
         return 1
@@ -119,6 +127,13 @@ def selftest():
     assert describe_balances(None, "none") == "none"
     text = render(tg, run, {"base": rc.dec("1.5")}, 3, 12, h, True, 7)
     assert "base: $1.5" in text and "ON" in text and "12" in text and "7" in text, text
+    old = {"at": "2026-12-21T07:00:00Z", "rails": {}}
+    skipped = {"at": "2026-12-28T07:00:00Z", "skipped": "kill switch", "rails": {}}
+    assert pick_run({"last_run": skipped}, old) == skipped
+    assert pick_run(None, old) == old
+    assert pick_run({"last_run": None}, old) == old
+    assert pick_run({"last_run": None}, None) is None
+    assert pick_run(None, None) is None
     print("selftest ok")
     return 0
 

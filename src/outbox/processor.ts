@@ -63,6 +63,9 @@ const SHOP_WEBHOOK_EVENT_TYPES = [
  *   stream.closed               -> stream settle sweep, read via streams/settle-queue
  *   stream.close_requested      -> stream settle sweep, read via streams/settle-queue
  *   shop.dispute.unanswered     -> dispute rows (shop_disputes), read via the dispute routes
+ *   shop.legal.new_version      -> no outbox reader; the legal-notice mail is sent from email_events
+ *   refund_payout_run           -> scripts/refund-weekly-summary.py (last_run of /health/refund-wallet)
+ *   shop.merchant.dispute_rate_warning -> shop/reputation.service.ts, 7-day repeat check
  */
 export const PULL_ONLY_EVENT_TYPES = [
   'shop.merchant.deactivated',
@@ -70,6 +73,9 @@ export const PULL_ONLY_EVENT_TYPES = [
   'stream.closed',
   'stream.close_requested',
   'shop.dispute.unanswered',
+  'shop.legal.new_version',
+  'refund_payout_run',
+  'shop.merchant.dispute_rate_warning',
 ] as const;
 
 export const HANDLED_EVENT_TYPES = [

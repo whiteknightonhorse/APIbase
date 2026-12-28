@@ -88,6 +88,10 @@ describe('outbox processor (T-0259)', () => {
       'stream.closed',
       'stream.close_requested',
       'shop.dispute.unanswered',
+      // T-1135: record-only types
+      'shop.legal.new_version',
+      'refund_payout_run',
+      'shop.merchant.dispute_rate_warning',
     ]);
     expect(HANDLED_EVENT_TYPES).not.toContain('mpp_refund_owed');
     expect(HANDLED_EVENT_TYPES).not.toContain('x402_settle_failed');
@@ -106,6 +110,35 @@ describe('outbox processor (T-0259)', () => {
     expect(deps.executeRaw.mock.calls[0][0]).toMatch(/UPDATE outbox SET processed = true/);
     expect(redis.scan).not.toHaveBeenCalled();
     expect(log.warn).not.toHaveBeenCalled();
+  });
+
+  it.each(['shop.legal.new_version', 'refund_payout_run', 'shop.merchant.dispute_rate_warning'])(
+    'T-1135: processEvent returns true for %s with no query and no Redis call',
+    async (t) => {
+      const { deps, redis, log } = makeDeps();
+      expect(HANDLED_EVENT_TYPES).toContain(t);
+      expect(await processEvent(ev(t, { merchant_id: 'm', tool_id: 't1' }), deps)).toBe(true);
+      expect(deps.queryRaw).not.toHaveBeenCalled();
+      expect(deps.executeRaw).not.toHaveBeenCalled();
+      expect(redis.connect).not.toHaveBeenCalled();
+      expect(redis.scan).not.toHaveBeenCalled();
+      expect(redis.del).not.toHaveBeenCalled();
+      expect(log.warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it('T-1135: money, inbound and unknown types stay unowned', async () => {
+    for (const t of [
+      'mpp_refund_owed',
+      'x402_settle_failed',
+      'form_submission',
+      'contact_message',
+      'no_such_type',
+    ]) {
+      const { deps } = makeDeps();
+      expect(HANDLED_EVENT_TYPES).not.toContain(t as never);
+      expect(await processEvent(ev(t), deps)).toBe(false);
+    }
   });
 
   it('O3: unknown event type → false, no UPDATE, one warn', async () => {
