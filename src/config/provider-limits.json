@@ -44,8 +44,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "coingecko": {
@@ -111,8 +110,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "tmdb": {
@@ -128,8 +126,7 @@
     "probe": {
       "url": "https://api.themoviedb.org/3/authentication",
       "auth_env": "TMDB_ACCESS_TOKEN",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "health": {
@@ -249,8 +246,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "aviasales": {
@@ -269,8 +265,7 @@
       "url": "https://api.travelpayouts.com/v2/prices/latest",
       "auth_env": "PROVIDER_KEY_AVIASALES",
       "auth_header": "X-Access-Token",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "aipush": {
@@ -308,8 +303,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "whoisxml": {
@@ -330,8 +324,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "whoisjson": {
@@ -373,8 +366,7 @@
       "url": "https://www.ncei.noaa.gov/cdo-web/api/v2/datasets?limit=1",
       "auth_env": "PROVIDER_KEY_NOAA_NCEI",
       "auth_header": "token",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "figi": {
@@ -392,8 +384,7 @@
       "auth_env": "PROVIDER_KEY_OPENFIGI",
       "auth_header": "X-OPENFIGI-APIKEY",
       "auth_optional": true,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "usno": {
@@ -432,8 +423,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "iss": {
@@ -575,8 +565,7 @@
     "probe": {
       "url": "https://api.le-systeme-solaire.net/rest/bodies/earth",
       "auth_env": "PROVIDER_KEY_SOLARSYSTEM",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "chart": {
@@ -625,8 +614,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "gbif": {
@@ -934,8 +922,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "apisports": {
@@ -1040,8 +1027,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "fedregister": {
@@ -1089,8 +1075,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "newsdata": {
@@ -1155,8 +1140,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "timeapi": {
@@ -1203,8 +1187,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "nws": {
@@ -1269,8 +1252,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "calendarific": {
@@ -1303,8 +1285,7 @@
       "url": "https://api.short.io/api/domains",
       "auth_env": "PROVIDER_KEY_SHORTIO",
       "auth_header": "Authorization",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "nhtsa": {
@@ -1436,8 +1417,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "clinicaltrials": {
@@ -1466,8 +1446,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "cloudflare": {
@@ -1508,8 +1487,7 @@
       "url": "https://api.assemblyai.com/v2/transcript?limit=1",
       "auth_env": "PROVIDER_KEY_ASSEMBLYAI",
       "auth_header": "Authorization",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "gleif": {
@@ -1579,8 +1557,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "convertapi": {
@@ -1631,8 +1608,7 @@
       "url": "https://v2.api2pdf.com/balance",
       "auth_env": "PROVIDER_KEY_API2PDF",
       "auth_header": "Authorization",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "podcastindex": {
@@ -1717,8 +1693,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "ibanapi": {
@@ -1735,8 +1710,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "currents": {
@@ -1840,8 +1814,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "openchargemap": {
@@ -1856,8 +1829,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "ipqs": {
@@ -1918,8 +1890,7 @@
       "url": "https://api.shipengine.com/v1/carriers",
       "auth_env": "PROVIDER_KEY_SHIPENGINE",
       "auth_header": "API-Key",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "weatherapi": {
@@ -1935,8 +1906,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "judge0": {
@@ -2051,8 +2021,7 @@
       "url": "https://api.materialsproject.org/materials/summary/?_limit=1",
       "auth_env": "PROVIDER_KEY_MATERIALS_PROJECT",
       "auth_header": "X-API-KEY",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "17track": {
@@ -2113,8 +2082,7 @@
       "url": "https://api.balldontlie.io/v1/teams",
       "auth_env": "PROVIDER_KEY_BDL",
       "auth_header": "Authorization",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "adzuna": {
@@ -2131,8 +2099,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "github-api": {
@@ -2184,8 +2151,7 @@
     "probe": {
       "url": "https://api.spider.cloud/data/credits",
       "auth_env": "PROVIDER_KEY_SPIDER",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "canopy": {
@@ -2471,8 +2437,7 @@
       "url": "https://developer.nps.gov/api/v1/parks?limit=1",
       "auth_env": "PROVIDER_KEY_NPS",
       "auth_header": "X-Api-Key",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "eia": {
@@ -2504,8 +2469,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "razorpayifsc": {
@@ -2635,8 +2599,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "opendota": {
@@ -2942,8 +2905,7 @@
       "auth_env": "PROVIDER_KEY_WTO",
       "auth_header": "Ocp-Apim-Subscription-Key",
       "auth_optional": true,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "insee": {
@@ -2971,8 +2933,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "gfw": {
@@ -3005,8 +2966,7 @@
       "auth_env": "PROVIDER_KEY_OPENSTATES",
       "auth_header": "X-API-Key",
       "auth_optional": true,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "vam": {
@@ -3088,8 +3048,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "fda_openfda": {
@@ -3105,8 +3064,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "marine": {
@@ -3196,8 +3154,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "carbon-intensity-uk": {
@@ -3563,8 +3520,7 @@
       "auth_env": "PROVIDER_KEY_BANXICO",
       "auth_header": "Bmx-Token",
       "auth_optional": true,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "bea": {
@@ -3613,8 +3569,7 @@
       "url": "https://huggingface.co/api/whoami-v2",
       "auth_env": "PROVIDER_KEY_HF_INFERENCE",
       "auth_optional": true,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "unhabitat": {
@@ -3905,8 +3860,7 @@
     "probe": {
       "method": "GET",
       "timeout_ms": 12000,
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "aviationweather": {
@@ -4777,8 +4731,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "hdx-hapi": {
@@ -5323,8 +5276,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "malaysiagov": {
