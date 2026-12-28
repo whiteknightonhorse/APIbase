@@ -108,7 +108,7 @@ jq -e 'type=="object" and (keys==["duration_api_ms","duration_ms","is_error","nu
 jq -e '.kind=="door" and .lane=="course-video" and .model=="claude-sonnet-5-6" and .tenant=="apibase" and .input_tokens==100000 and .output_tokens==50000 and .cache_read==0 and .cache_write==0 and .request_id=="msg_test1" and (has("unpriced")|not) and (.ts|test("^2026-11-20T12:00:00Z$"))' "$LED" >/dev/null && ok "(a) ledger row shape (kind door)" || bad "(a) row shape: $(cat "$LED")"
 # (m) api-spend after (a)
 HOME="$T/home/apibase" API_CREDITS_CONFIG="$CFG" API_LEDGER_DIR="$LD" API_CREDITS_NOW="$NOW" "$R/api-spend" > "$T/spend" 2>&1
-grep -q 'course-video .*0\.70 / \$150' "$T/spend" && ok "(m) api-spend prints the course-video line with that cost" || bad "(m) api-spend: $(cat "$T/spend")"
+grep -q 'course-video .*0\.70 / \$90' "$T/spend" && ok "(m) api-spend prints the course-video line with that cost" || bad "(m) api-spend: $(cat "$T/spend")"
 reset
 
 # (b) a peer that is not client_user
@@ -142,7 +142,7 @@ cat "$T"/d?.o "$T"/d?.e >> "$T/all.txt"
 [ "$(rows)" = 2 ] && [ "$(jq -s length "$LED")" = 2 ] && ok "(d) two ledger rows that each parse" || bad "(d) rows: $(cat "$LED")"
 rm -f "$F"/req-* "$F/max" "$LD"/*.jsonl "$T"/d?.rc
 # an estimate for 'hi' is 0.16; the lane total leaves room for one and a half of them
-echo '{"ts":"2026-11-10T00:00:00Z","lane":"course-video","cost_usd":149.76}' > "$LED"
+echo '{"ts":"2026-11-10T00:00:00Z","lane":"course-video","cost_usd":89.76}' > "$LED"
 for i in 1 2; do ( printf 'hi' | VIDEO_DOOR_SOCKET="$SOCK" VIDEO_DOOR_SERVER_USER="$ME" "$D/video-door-client" "${BASE[@]}" --tools "" > "$T/d$i.o" 2> "$T/d$i.e"; echo $? > "$T/d$i.rc" ) & done
 while [ ! -e "$T/d1.rc" ] || [ ! -e "$T/d2.rc" ]; do sleep 0.2; done
 cat "$T"/d?.o "$T"/d?.e >> "$T/all.txt"

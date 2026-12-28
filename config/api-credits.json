@@ -1,7 +1,8 @@
 {
-  "_comment": "API-CREDITS-1108 caps, one file; the lane caps 100/20/35/25, overflow_daily_cap 15, per_unit_caps.overflow 15, default_max_turns.overflow 40, max_turns_limit and call_budget_usd come from API-FALLBACK-1115 ruling-1. Lane caps are per cycle in USD; total_soft is the sum of the lane caps; alerts are total-spend thresholds. Changing a number here needs a Fable ruling. Pricing is USD per MTok, copied from pricing_source on pricing_as_of; batch rate = price x batch_discount. course-e2e is a meter lane (COURSE-E2E-LANE-1216 ruling-1), written by api-e2e, never called through api-call. course-video is a door lane (COURSE-VIDEO-LANE-1216 ruling-1), written by video-door, never called through api-call. course-e2e lane cap 110 per cycle: 150 by operator decision 2026-12-16 (COURSE-LAPTOP-1215 ruling-17 and ruling-28), 40 of it moved to course-support by COURSE-LAPTOP-1215 ruling-225. course-support is the second door lane (COURSE-LAPTOP-1215 ruling-225): the fallback road of the student chat, written by video-door serve course-support, day cap in support_door, per-call budget in call_budget_usd, not stopped by HALT markers. The 5-6 rows and allow-lists come from MODEL56-FLEET-1222 ruling-1; the 5-5 price rows stay for history.",
-  "lane_caps": {"overflow": 100, "demo": 20, "batch": 35, "sweep": 25, "course-e2e": 110, "course-video": 150, "course-support": 40},
-  "per_unit_caps": {"overflow": 15, "demo": 1.5, "batch": 5, "sweep": 5, "course-e2e": 25, "course-video": 2},
+  "_comment": "API-CREDITS-1108 caps, one file; the lane caps 100/20/35/25, overflow_daily_cap 15, per_unit_caps.overflow 15, default_max_turns.overflow 40, max_turns_limit and call_budget_usd come from API-FALLBACK-1115 ruling-1. Lane caps are per cycle in USD; total_soft is the sum of the lane caps; alerts are total-spend thresholds. Changing a number here needs a Fable ruling. Pricing is USD per MTok, copied from pricing_source on pricing_as_of; batch rate = price x batch_discount. course-e2e is a meter lane (COURSE-E2E-LANE-1216 ruling-1), written by api-e2e, never called through api-call. course-video is a door lane (COURSE-VIDEO-LANE-1216 ruling-1), written by video-door, never called through api-call. course-e2e lane cap 110 per cycle: 150 by operator decision 2026-12-16 (COURSE-LAPTOP-1215 ruling-17 and ruling-28), 40 of it moved to course-support by COURSE-LAPTOP-1215 ruling-225. course-support is the second door lane (COURSE-LAPTOP-1215 ruling-225): the fallback road of the student chat, written by video-door serve course-support, day cap in support_door, per-call budget in call_budget_usd, not stopped by HALT markers. course-handbook is the clip door lane (FLEET-HANDBOOK-1226 ruling-31): the model calls of the handbook recordings, written by clip-door, stopped by HALT and HALT-fleet-total, day cap and models in clip_door, clip caps in per_unit_caps and unit_caps, the call budget in call_budget_usd; its 60 moved from course-video (150 to 90). The 5-6 rows and allow-lists come from MODEL56-FLEET-1222 ruling-1; the 5-5 price rows stay for history.",
+  "lane_caps": {"overflow": 100, "demo": 20, "batch": 35, "sweep": 25, "course-e2e": 110, "course-video": 90, "course-support": 40, "course-handbook": 60},
+  "per_unit_caps": {"overflow": 15, "demo": 1.5, "batch": 5, "sweep": 5, "course-e2e": 25, "course-video": 2, "course-handbook": 4},
+  "unit_caps": {"course-handbook": {"idea": 12, "idea-research": 12, "hand-spec": 12, "proof": 1, "probe": 1}},
   "total_soft": 480,
   "meter_lanes": ["course-e2e"],
   "cache_write_1h_multiplier": 2,
@@ -17,7 +18,7 @@
   },
   "default_max_turns": {"overflow": 40, "demo": 12},
   "max_turns_limit": {"overflow": 60, "demo": 12},
-  "call_budget_usd": {"overflow": 6, "course-support": 0.5},
+  "call_budget_usd": {"overflow": 6, "course-support": 0.5, "course-handbook": 2},
   "first_cycle": {"start": "2026-11-08", "end": "2026-12-06"},
   "tenants": ["apibase", "cryptocardhub", "sales", "soukbase"],
   "anthropic_version": "2026-10-21",
@@ -27,6 +28,7 @@
   "pricing_as_of": "2026-12-22",
   "video_door": {"lane": "course-video", "client_user": "course", "socket": "apibase-course-video-door", "key_file": "~/.config/course-e2e/anthropic.key", "daily_cap": 150, "max_parallel": 2, "max_tokens": 16000, "timeout_s": 600, "max_prompt_chars": 400000, "max_images": 20, "max_image_bytes": 5000000, "models": {"sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5", "opus": "claude-opus-5-6"}},
   "support_door": {"lane": "course-support", "tenant": "course", "client_user": "course", "socket": "apibase-course-support-door", "key_file": "~/.config/course-e2e/anthropic.key", "daily_cap": 6, "max_parallel": 2, "timeout_s": 55, "max_system_chars": 20000, "max_prompt_chars": 200000, "models": {"sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5"}},
+  "clip_door": {"lane": "course-handbook", "tenant": "course", "client_user": "course", "key_file": "~/.config/course-e2e/anthropic.key", "daily_cap": 20, "window_hours": 3, "models": ["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-haiku-5-5"]},
   "pricing": {
     "claude-fable-5-2": {"input": 10, "output": 50, "cache_read": 0.25, "cache_write": 12.5},
     "claude-opus-5-5": {"input": 4, "output": 20, "cache_read": 0.2, "cache_write": 5},
