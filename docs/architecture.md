@@ -53,8 +53,8 @@ anchored manual facts in `config/site-facts.manual.json`). `config/site-claims.t
 surface says about those facts; `scripts/site-facts.py check` compares them offline, and
 `scripts/site-sync-check.sh` runs `check-live` against production daily at 06:30 UTC and once after each deploy
 (`scripts/live-check-after-deploy.sh`, cron) (claims, page metadata crawl, link and
-GenLayer probes, agent-ready checks). A claims mismatch (`DOCS:drift`) reaches the operator through fleet-check and opens a
-docs-drift card; a page, link, GenLayer or agent-ready finding reaches the operator through fleet-check only (no card).
+GenLayer probes, agent-ready checks, and the `payTo` of the live x402 offer against `/.well-known/x402-payment.json`). A claims mismatch (`DOCS:drift`) reaches the operator through fleet-check and opens a
+docs-drift card; a page, link, GenLayer, agent-ready or `PAY:x402` finding reaches the operator through fleet-check only (no card).
 A `family` count written `N+` in `config/pages-to-monitor.txt` is a floor, used for page families that grow without a deploy (guides, listed shops). The offline check is blocking from 2026-11-02: `scripts/sync-counts.sh --check` (and the
 CI job that runs it) fails with `STALE_SITE_FACTS` on any drift.
 

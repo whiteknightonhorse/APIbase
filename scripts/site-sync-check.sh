@@ -11,6 +11,7 @@
 #     DOCS:page:<path>:<field>   DOCS:link:3xx:<host>   DOCS:genlayer:<which>:no-code
 #     DOCS:agentready:<check>                   crawl, link, chain and agent-ready findings
 #     DOCS:checker-failed                       site-facts.py did not finish (an empty file must not mean green)
+#     PAY:x402:<check>                          the address the x402 offer charges against the published one
 #
 # Cron line (dispatcher installs it, the card does not):
 #   30 6 * * * /home/apibase/apibase-fleet/scripts/site-sync-check.sh >> /home/apibase/taskloop/logs/site-sync.cron.log 2>&1
@@ -36,7 +37,7 @@ printf '%s\n' "$OUT" | awk '
     if (key in disp) disp[key] = disp[key] " | " line; else { disp[key] = line; order[++n] = key }
     next
   }
-  /^DOCS:/ {
+  /^(DOCS|PAY):/ {
     key = $1; line = $0; sub(/^[^ ]+ ?/, "", line); gsub(/\t/, " ", line)
     if (key in disp) disp[key] = disp[key] " | " line; else { disp[key] = line; order[++n] = key }
     next

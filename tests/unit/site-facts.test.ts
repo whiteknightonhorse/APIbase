@@ -272,4 +272,29 @@ describe('site-facts.py check-payto', () => {
     expect(failures(r.out)).toEqual([expect.stringContaining('PAY:x402:payto-file ')]);
     expect(r.status).toBe(1);
   });
+
+  describe('site-sync-check.sh keeps PAY: lines', () => {
+    it('writes the check-payto mismatch line to site-sync.cur', async () => {
+      // The line is taken from the checker itself, so its format is tied to the wrapper's parser.
+      const [mismatch] = failures((await run(file, 402, offer(OTHER))).out);
+      const home = tmp();
+      const printed = [
+        mismatch,
+        'DOCS:agentready:link-header no Link header',
+        'site-facts: 2 failures',
+      ];
+      put(home, 'stub.py', `print(${JSON.stringify(printed.join('\n'))})\n`);
+      const r = spawnSync('bash', [join(ROOT, 'scripts', 'site-sync-check.sh')], {
+        encoding: 'utf8',
+        env: { ...process.env, TASKLOOP_HOME: home, SITE_FACTS_PY: join(home, 'stub.py') },
+      });
+      expect(r.status).toBe(0);
+      expect(readFileSync(join(home, 'state', 'site-sync.cur'), 'utf8').split('\n')).toEqual([
+        `PAY:x402:payto-mismatch\t402 offer payTo ${OTHER}, published payTo ${ADDR}`,
+        'DOCS:agentready:link-header\tno Link header',
+        '',
+      ]);
+      expect(readFileSync(join(home, 'logs', 'site-sync.log'), 'utf8')).toContain('keys=2');
+    });
+  });
 });
