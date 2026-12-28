@@ -2439,6 +2439,17 @@ tools:
     upstream_cost_note: "https://exa.ai/pricing — \"The Free Tier gives you $10 in credits (up to 2,500 Instant searches)\" — 2026-10-14 — tier assumed: Free; operator to confirm; no card attached, overage = refusal; paid list price search $4/1k instant, contents $1/1k pages"
     cache_ttl: 3600
 
+  # --- UC-820: Perplexity Search API ---
+  - tool_id: perplexity.search
+    name: Perplexity Web Search
+    provider: perplexity
+    price_usd: "0.007"
+    upstream_cost_usd: "0.005"
+    upstream_cost_model: metered
+    upstream_cost_note: "https://docs.perplexity.ai/getting-started/pricing - \"Search API: per successful request.\" Search API (web) $5.00 per 1K requests - 2026-12-28 - operator cap confirmed 2026-11-23"
+    upstream_cost_remeasure_by: "2027-03-28"
+    cache_ttl: 300
+
   # --- UC-068: Tavily AI Search ---
   - tool_id: tavily.search
     name: AI Web Search

@@ -326,6 +326,7 @@ export const appEnvSchema = z
 
     // Tavily AI Search (UC-068) — api_key in body, 1,000 credits/month free
     PROVIDER_KEY_TAVILY: z.string().optional().default(''),
+    PROVIDER_KEY_PERPLEXITY: z.string().optional().default(''),
 
     // Serper.dev Google Search (UC-067) — X-API-KEY header, 2,500 free one-time, PAYG $0.001/call
     PROVIDER_KEY_SERPER: z.string().optional().default(''),

@@ -720,6 +720,7 @@
     "pdb.search": "healthy",
     "pdb.sequence": "healthy",
     "pdb.structure": "healthy",
+    "perplexity.search": "unavailable",
     "pexels.curated": "healthy",
     "pexels.search_photos": "healthy",
     "pexels.search_videos": "healthy",

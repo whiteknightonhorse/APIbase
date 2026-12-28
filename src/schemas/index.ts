@@ -40,6 +40,7 @@ import { walkscoreSchemas } from './walkscore.schema';
 import { usrealestateSchemas } from './usrealestate.schema';
 import { serperSchemas } from './serper.schema';
 import { tavilySchemas } from './tavily.schema';
+import { perplexitySchemas } from './perplexity.schema';
 import { exaSchemas } from './exa.schema';
 import { newsdataSchemas } from './newsdata.schema';
 import { finnhubSchemas } from './finnhub.schema';
@@ -664,6 +665,7 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...usrealestateSchemas,
   ...serperSchemas,
   ...tavilySchemas,
+  ...perplexitySchemas,
   ...exaSchemas,
   ...newsdataSchemas,
   ...finnhubSchemas,

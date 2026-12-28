@@ -406,6 +406,7 @@ Use these examples as reference patterns when:
 | UC-817 | Iceland Landmaelingar (lmi.is) — Icelandic cadastral and mapping data | world (cadastre/mapping data) | QUEUED_FOR_DISCOVERY (local) | No auth, 2 tools | `usecases/UC-817-iceland-landmaelingar.md` |
 | UC-818 | Rwanda NISR Statistics (statistics.gov.rw) — Rwandan statistical data | world (statistics/government data) | QUEUED_FOR_DISCOVERY (local) | No auth, 2 tools | `usecases/UC-818-rwanda-statistics.md` |
 | UC-819 | Ethiopia Open Data (data.gov.et) — Ethiopian government data | world (government data) | QUEUED_FOR_DISCOVERY (local) | No auth, 2 tools | `usecases/UC-819-ethiopia-data.md` |
+| UC-820 | Perplexity Search API | search (web search results, paid upstream) | LOCALLY COMMITTED (local) | API key (Bearer), 1 tool | `usecases/UC-820-perplexity.md` |
 
 - `/user-usecases list` — show all use cases
 - `/user-usecases polymarket` — find use cases matching "polymarket"

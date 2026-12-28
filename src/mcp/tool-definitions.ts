@@ -17536,4 +17536,14 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'developer',
     annotations: READ_ONLY,
   },
+  // Perplexity Search API (UC-820, 1 tool)
+  {
+    toolId: 'perplexity.search',
+    mcpName: 'perplexity.search.web',
+    title: 'Perplexity Web Search',
+    description:
+      'Ranked web search results from the Perplexity Search API: title, URL, text snippet, publication and update dates. Up to 5 queries per call, with domain, language, country, recency and date filters. Returns sources only, no generated answer (Perplexity)',
+    category: 'search',
+    annotations: READ_ONLY,
+  },
 ];

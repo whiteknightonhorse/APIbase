@@ -5289,5 +5289,34 @@
     "limit_proof": "Malaysian government open data, no auth required; developer docs state a per-IP rate limit (no fixed free quota)",
     "moderation_class": "data",
     "moderation_class_reviewed": true
+  },
+  "perplexity": {
+    "display_name": "Perplexity Search API",
+    "health_url": "https://api.perplexity.ai/v1/models",
+    "limit_type": "credits",
+    "free_limit": 0,
+    "reset_period": "none",
+    "paid_balance": true,
+    "docs_url": "https://docs.perplexity.ai/api-reference/search-post",
+    "pricing_url": "https://docs.perplexity.ai/getting-started/pricing",
+    "limit_proof": "https://docs.perplexity.ai/getting-started/pricing 2026-12-28: Search API $5.00 per 1K successful requests; \"Invalid requests, rate-limited requests, and upstream failures are not billed.\" Rate limit 50 query units/s. Prepaid 10 USD, auto-recharge off. Health probe GET /v1/models is not a priced endpoint.",
+    "billing": {
+      "plan": "pay_per_use",
+      "paid_onboard": true,
+      "cap_usd_month": 10,
+      "spend_source": "ledger_estimate",
+      "monthly_fee_usd": 0,
+      "measured_at": "2026-12-28"
+    },
+    "resale_permission": "unknown",
+    "resale_permission_proof": "https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service - UNKNOWN - no permitting sentence read (ToS fetch 403; Perplexity support did not interpret section 2.1, PARTNER-perplexity-81362c.md). Operator accepted the resale risk 2026-11-18 (PERPLEXITY-CONNECT-1118.operator-1.md Q1).",
+    "moderation_class": "data",
+    "moderation_class_reviewed": true,
+    "probe": {
+      "url": "https://api.perplexity.ai/v1/models",
+      "auth_env": "PROVIDER_KEY_PERPLEXITY",
+      "expect_status": [200],
+      "observe": true
+    }
   }
 }

@@ -55,6 +55,7 @@ import { UsRealEstateAdapter } from './usrealestate';
 import { IrctcAdapter } from './irctc';
 import { SerperAdapter } from './serper';
 import { TavilyAdapter } from './tavily';
+import { PerplexityAdapter } from './perplexity';
 import { ExaAdapter } from './exa';
 import { NewsDataAdapter } from './newsdata';
 import { FinnhubAdapter } from './finnhub';
@@ -865,6 +866,12 @@ export function resolveAdapter(toolId: string): BaseAdapter | undefined {
         string | undefined;
       if (!tavilyKey) return undefined;
       return getOrCreate('tavily', () => new TavilyAdapter(tavilyKey));
+    }
+    case 'perplexity': {
+      const perplexityKey = (config as Record<string, unknown>).PROVIDER_KEY_PERPLEXITY as
+        string | undefined;
+      if (!perplexityKey) return undefined;
+      return getOrCreate('perplexity', () => new PerplexityAdapter(perplexityKey));
     }
     case 'serper': {
       const serperKey = (config as Record<string, unknown>).PROVIDER_KEY_SERPER as
