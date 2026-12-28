@@ -9,7 +9,12 @@
       for must-not-contain / tool-ids-healthy rows on HTML pages that have a markdown twin); facts come
       from <base>/.well-known/site-facts.json (the tree copy is used, with a notice, when the live
       file is not deployed yet). Also runs: the pages-to-monitor crawl, the no-3xx link hosts,
-      eth_getCode on the attestation and witness contracts, and the agent-ready self-checks.
+      eth_getCode on the attestation and witness contracts, the agent-ready self-checks, and the
+      check-payto check below.
+  site-facts.py check-payto [--base https://apibase.pro]
+      T-1153: only the payTo tie. Reads <base>/.well-known/x402-payment.json, sends its probe once,
+      unpaid, and compares the payTo of the 402 offer on the file's network with the file's payTo.
+      The MPP recipient is not compared.
 
 config/site-claims.tsv columns: surface url kind pattern expect finding
   kinds: regex-equals (first capture of pattern == expect), must-contain, must-not-contain,
@@ -20,7 +25,7 @@ config/site-claims.tsv columns: surface url kind pattern expect finding
   A token whose value is null has no source: the row fails as "no source".
 
 Output: one `STALE_SITE_FACTS <finding> <surface>: expected <expect> got <got>` line per failure,
-plus DOCS:page / DOCS:link / DOCS:genlayer / DOCS:agentready lines from check-live, then
+plus DOCS:page / DOCS:link / DOCS:genlayer / DOCS:agentready / PAY:x402 lines from check-live, then
 `site-facts: N failures`; exit 1 on any. Stdlib only, no model call, no writes.
 """
 import hashlib
@@ -495,6 +500,36 @@ def agentready_check(base, fetch):
     return fails
 
 
+# ----------------------------------------------------------------------------------------- payto
+def payto_check(base, fetch):
+    """The server's payTo lives only in its environment, so it is tied to the published file live."""
+    url = base + "/.well-known/x402-payment.json"
+    st, _, body, _ = fetch.get(url, "application/json")
+    if st == 0:
+        return [("PAY:x402:payto-probe", "%s unreachable: %s" % (url, body))]
+    try:
+        doc = json.loads(body) if st == 200 else {}
+        published, network, probe = doc["payTo"], doc["network"], doc["probe"]
+        method, probe_url, payload = probe["method"], probe["url"], probe.get("body", {})
+        if not all(isinstance(v, str) and v for v in (published, network, method, probe_url)):
+            raise ValueError
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return [("PAY:x402:payto-file", "%s HTTP %d: need JSON with payTo, network, probe.method, probe.url" % (url, st))]
+    target = base + urllib.parse.urlsplit(probe_url).path
+    st, _, body, _ = http(target, accept="application/json", method=method, data=json.dumps(payload).encode(),
+                          headers={"Content-Type": "application/json"}, follow=False)
+    charged = []
+    if st == 402:
+        try:
+            charged = [o.get("payTo") for o in json.loads(body)["accepts"] if o.get("network") == network]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            charged = []
+    if not charged or not all(isinstance(a, str) and a for a in charged):
+        return [("PAY:x402:payto-probe", "%s answered %d, no x402 offer with a payTo for %s" % (target, st, network))]
+    return [("PAY:x402:payto-mismatch", "402 offer payTo %s, published payTo %s" % (a, published))
+            for a in charged if a.lower() != published.lower()]
+
+
 # ----------------------------------------------------------------------------------------- live
 def check_live(root, base, provek, facts_local):
     fetch = Fetcher()
@@ -534,11 +569,12 @@ def check_live(root, base, provek, facts_local):
     extra += link_check(root, bodies, os.path.join(root, "config/link-hosts-no-3xx.txt"), facts)
     extra += genlayer_check(provek, facts, fetch)
     extra += agentready_check(base, fetch)
+    extra += payto_check(base, fetch)
     return notes, stale_lines, extra
 
 
 def main(argv):
-    if not argv or argv[0] not in ("check", "check-live"):
+    if not argv or argv[0] not in ("check", "check-live", "check-payto"):
         print(__doc__)
         return 2
     cmd = argv[0]
@@ -552,6 +588,12 @@ def main(argv):
         else:
             print("site-facts: unknown argument %s" % argv[i])
             return 2
+    if cmd == "check-payto":
+        fails = payto_check(opts["--base"].rstrip("/"), Fetcher())
+        for key, detail in fails:
+            print("%s %s" % (key, one_line(detail, 200)))
+        print("site-facts: %d failures" % len(fails))
+        return 1 if fails else 0
     root = opts["--root"]
     fp = os.path.join(root, "static/.well-known/site-facts.json")
     if not os.path.isfile(fp):

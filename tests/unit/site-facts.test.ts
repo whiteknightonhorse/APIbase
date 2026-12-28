@@ -3,8 +3,10 @@
  * The generator is byte-stable and refuses a manual fact whose anchor left the source; the checker
  * reports one STALE_SITE_FACTS line per failing claim row and exits 1 on any.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -183,5 +185,91 @@ describe('site-facts.py crawl family count', () => {
     expect(r.status).toBe(0);
     expect(r.out).toContain('DOCS:page:config:pages-to-monitor');
     expect(r.out).not.toContain('Traceback');
+  });
+});
+
+describe('site-facts.py check-payto', () => {
+  // Synthetic addresses, not the platform address.
+  const ADDR = `0x${'ab'.repeat(20)}`;
+  const OTHER = `0x${'cd'.repeat(20)}`;
+  const NET = 'eip155:8453';
+  const file = {
+    network: NET,
+    payTo: ADDR,
+    probe: { method: 'POST', url: 'https://example.invalid/api/v1/tools/a.b/call', body: {} },
+  };
+  const offer = (payTo: string, network = NET): object => ({ accepts: [{ network, payTo }] });
+
+  // The server answers in this process, so the script must run asynchronously.
+  async function run(
+    published: object,
+    probeStatus: number,
+    answer: object,
+  ): Promise<{ status: number | null; out: string; probes: string[] }> {
+    const probes: string[] = [];
+    const server = createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        const isFile = req.url === '/.well-known/x402-payment.json';
+        if (!isFile) {
+          const paid =
+            req.headers['x-payment'] ??
+            req.headers['payment-signature'] ??
+            req.headers.authorization;
+          probes.push(`${req.method} ${req.url} ${body} paid=${paid}`);
+        }
+        res.writeHead(isFile ? 200 : probeStatus, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(isFile ? published : answer));
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const child = spawn('python3', ['-I', PY, 'check-payto', '--base', base]);
+      let out = '';
+      child.stdout.on('data', (c) => (out += c));
+      child.stderr.on('data', (c) => (out += c));
+      const status = await new Promise<number | null>((done) => child.on('close', done));
+      return { status, out, probes };
+    } finally {
+      server.close();
+    }
+  }
+
+  const failures = (out: string): string[] => out.split('\n').filter((l) => l.startsWith('PAY:'));
+
+  it('(a) equal addresses in different case give exit 0 after one unpaid probe', async () => {
+    const r = await run(file, 402, offer(`0x${'AB'.repeat(20)}`));
+    expect(r.out.trim()).toBe('site-facts: 0 failures');
+    expect(r.status).toBe(0);
+    expect(r.probes).toEqual(['POST /api/v1/tools/a.b/call {} paid=undefined']);
+  });
+
+  it('(b) different addresses give one payto-mismatch line with both values', async () => {
+    const r = await run(file, 402, offer(OTHER));
+    expect(failures(r.out)).toEqual([
+      `PAY:x402:payto-mismatch 402 offer payTo ${OTHER}, published payTo ${ADDR}`,
+    ]);
+    expect(r.status).toBe(1);
+  });
+
+  it('(c) a probe that answers 400 gives payto-probe', async () => {
+    const r = await run(file, 400, offer(ADDR));
+    expect(failures(r.out)).toEqual([expect.stringContaining('PAY:x402:payto-probe ')]);
+    expect(r.out).toContain('answered 400');
+    expect(r.status).toBe(1);
+  });
+
+  it('(d) a 402 with only an offer of another network gives payto-probe', async () => {
+    const r = await run(file, 402, offer(ADDR, 'eip155:1'));
+    expect(failures(r.out)).toEqual([expect.stringContaining('PAY:x402:payto-probe ')]);
+    expect(r.status).toBe(1);
+  });
+
+  it('(e) a file without payTo gives payto-file', async () => {
+    const r = await run({ ...file, payTo: undefined }, 402, offer(ADDR));
+    expect(failures(r.out)).toEqual([expect.stringContaining('PAY:x402:payto-file ')]);
+    expect(r.status).toBe(1);
   });
 });
