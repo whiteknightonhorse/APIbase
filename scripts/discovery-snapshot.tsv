@@ -912,6 +912,7 @@ pdb.ligand	rcsb	0.001
 pdb.search	rcsb	0.001
 pdb.sequence	rcsb	0.001
 pdb.structure	rcsb	0.001
+perplexity.search	perplexity	0.007
 pexels.curated	pexels	0.001
 pexels.search_photos	pexels	0.001
 pexels.search_videos	pexels	0.001

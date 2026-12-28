@@ -720,6 +720,7 @@
     "pdb.search": "healthy",
     "pdb.sequence": "healthy",
     "pdb.structure": "healthy",
+    "perplexity.search": "healthy",
     "pexels.curated": "healthy",
     "pexels.search_photos": "healthy",
     "pexels.search_videos": "healthy",
@@ -1136,7 +1137,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 381,
+  "providers_count": 382,
   "rails": [
     "x402",
     "mpp",
@@ -1170,7 +1171,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1267,
+      "count": 1268,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1184,6 +1185,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1288,
+  "tools_count": 1289,
   "version": "2.3.0"
 }
