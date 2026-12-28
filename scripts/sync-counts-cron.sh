@@ -478,6 +478,16 @@ fi
 TOOLS="$(echo "$COUNTS_MSG" | grep -oE '[0-9]+ tools' | grep -oE '[0-9]+')"
 PROV="$(echo "$COUNTS_MSG" | grep -oE '[0-9]+ providers' | grep -oE '[0-9]+')"
 
+# T-1151: the same read-only check CI runs, after the last writer and before the commit. Commit
+# 2134bacf shipped a skills index whose sha256 did not match x402-payment.md.
+# SYNC_COUNTS_CRON_DISCOVERY_CMD is overridable only so the test can run in a bare temp tree.
+DISC_OUT="$(${SYNC_COUNTS_CRON_DISCOVERY_CMD:-env SYNC_COUNTS_SNAPSHOT=scripts/discovery-snapshot.tsv npx tsx scripts/gen-discovery.ts --check} 2>&1)" && DISC_RC=0 || DISC_RC=$?
+if [ "$DISC_RC" != 0 ]; then
+  clog "ABORT -- gen-discovery --check is red on the regenerated tree, nothing committed: $(printf '%s\n' "$DISC_OUT" | tail -n 3 | tr '\n' ';')"
+  calert "🔴 sync-counts-cron: gen-discovery --check красный на перегенерированном дереве -- отказ прибора, ничего не закоммичено, see log." "discovery-drift"
+  exit 1
+fi
+
 # CI-RED-PP2-1019 (ruling-1): a cron commit must pass the same offline gates CI will run on it.
 # a2f177f0 was committed and pushed with "Lint + Typecheck + Test" red (page-parity PP2) because
 # the FILES allow-list was the only gate between the generators and ci-staging, and every later

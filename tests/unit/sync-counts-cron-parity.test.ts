@@ -64,6 +64,7 @@ function setup(mutate: boolean, selfHealWrite = '') {
     SYNC_COUNTS_CRON_GEN_CMD: 'true',
     SYNC_COUNTS_CRON_HOME_CMD: 'true',
     SYNC_COUNTS_CRON_LLMS_CMD: 'true',
+    SYNC_COUNTS_CRON_DISCOVERY_CMD: 'true',
   };
   return { dir, work, env };
 }
@@ -86,6 +87,27 @@ describe('sync-counts-cron.sh page-parity gate', () => {
     expect(readFileSync(join(t.dir, 'logs/page-parity-last.txt'), 'utf8')).toContain('PARITY_FAIL');
     expect(git(t.work, 'status', '--porcelain')).toBe('');
     expect(git(t.work, 'log', 'origin/ci-staging..HEAD', '--oneline')).toBe('');
+  });
+
+  it('aborts, commits nothing and leaves a clean tree when gen-discovery --check is red (T-1151)', () => {
+    const t = setup(false, '  echo y > docs/architecture.md\n');
+    dir = t.dir;
+    const stub = join(t.dir, 'discovery-stub.sh');
+    writeFileSync(
+      stub,
+      '#!/usr/bin/env bash\necho "gen-discovery --check: DRIFT in static/.well-known/agent-skills/index.json"\nexit 1\n',
+    );
+    const before = git(t.work, 'rev-parse', 'HEAD');
+    const r = run('bash', ['scripts/sync-counts-cron.sh'], t.work, {
+      ...t.env,
+      SYNC_COUNTS_CRON_DISCOVERY_CMD: `bash ${stub}`,
+    });
+    expect(r.status).toBe(1);
+    const log = readFileSync(join(t.dir, 'logs/sync-counts-cron.log'), 'utf8');
+    expect(log).toContain('ABORT -- gen-discovery --check is red');
+    expect(log).toContain('DRIFT in static/.well-known/agent-skills/index.json');
+    expect(git(t.work, 'rev-parse', 'HEAD')).toBe(before);
+    expect(git(t.work, 'status', '--porcelain')).toBe('');
   });
 
   it('exits 0 with 0 drift when the generator changes nothing', () => {

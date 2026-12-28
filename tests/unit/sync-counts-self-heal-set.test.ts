@@ -56,6 +56,18 @@ print(json.dumps(sorted(set(h.FILES+h.BAR_PAGES+h.BAR_PRICE_ONLY+[h.INTEGRATOR_B
     expect(last).toBeGreaterThan(gen);
   });
 
+  it('sync-counts.sh hashes the skills index after the last home-facts render (T-1151)', () => {
+    const lines = readFileSync(join(ROOT, 'scripts/sync-counts.sh'), 'utf8').split('\n');
+    const start = lines.indexOf('else');
+    const branch = lines.slice(start, lines.indexOf('fi', start)).filter((l) => !/^\s*#/.test(l));
+    const lastLine = (re: RegExp) =>
+      branch.reduce((found, l, i) => (re.test(l) && !l.includes('--check') ? i : found), -1);
+    const render = lastLine(/home-facts\.py render/);
+    expect(start).toBeGreaterThan(0);
+    expect(render).toBeGreaterThan(0);
+    expect(lastLine(/scripts\/gen-discovery\.ts/)).toBeGreaterThan(render);
+  });
+
   it('render after a site-facts change makes pricing.html pass check and check-bar again', () => {
     const dir = mkdtempSync(join(tmpdir(), 'scc-heal-'));
     try {

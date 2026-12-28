@@ -136,8 +136,7 @@ print('%s %s' % (t, p))
   # separate check above, unchanged. No DB/.env access needed for this part of --check at all.
   # `VAR=$(cmd)` with a failing cmd trips `set -e` on THIS line, before `GEN_..._RC=$?` below it
   # ever runs -- same `&&`/`||` idiom sync-counts-cron.sh:231 already uses for the same reason.
-  GEN_DISCOVERY_CHECK_OUT="$(SYNC_COUNTS_SNAPSHOT="scripts/discovery-snapshot.tsv" npx tsx scripts/gen-discovery.ts --check 2>&1)" \
-    && GEN_DISCOVERY_CHECK_RC=0 || GEN_DISCOVERY_CHECK_RC=$?
+  # (gen-discovery.ts --check itself runs in BOTH modes, at the final verification below.)
   GEN_OPENAPI_CHECK_OUT="$(SYNC_COUNTS_SNAPSHOT="scripts/discovery-snapshot.tsv" npx tsx scripts/generate-openapi.ts --check 2>&1)" \
     && GEN_OPENAPI_CHECK_RC=0 || GEN_OPENAPI_CHECK_RC=$?
   # T-0543: static/.well-known/site-facts.json byte-compare (no DB, no network).
@@ -303,12 +302,14 @@ else
       npx tsx scripts/gen-discovery.ts > /tmp/gen-discovery.out 2>&1 \
       || { echo "sync-counts: gen-discovery.ts FAILED"; cat /tmp/gen-discovery.out; exit 1; }
     cat /tmp/gen-discovery.out
+    SKILLS_INDEX_COUNTED=0
     for f in static/.well-known/mcp.json static/.well-known/agent.json \
              static/.well-known/ai-capabilities.json static/.well-known/ucp \
              static/.well-known/acp.json static/.well-known/agent-skills/index.json \
              static/.well-known/agent-skills/discover-tools.md; do
       [ -f "$f" ] && [ "$(md5sum "$f" | cut -d" " -f1)" != "${MD5_BEFORE_DISCOVERY[$f]:-}" ] \
-        && { echo "  updated $f"; CHANGED=$((CHANGED+1)); }
+        && { echo "  updated $f"; CHANGED=$((CHANGED+1))
+             if [ "$f" = static/.well-known/agent-skills/index.json ]; then SKILLS_INDEX_COUNTED=1; fi; }
     done
 
     # generate-openapi.ts (ZZ-03-06): filters TOOL_DEFINITIONS to the same active-DB
@@ -349,6 +350,15 @@ else
   # other rendered page match what the check side below compares (a single pre-site-facts pass left
   # them one generation behind whenever the live count moved).
   python3 scripts/home-facts.py render
+  # T-1151: the index is hashed after the last writer of the skill files.
+  DATABASE_URL="postgresql://apibase:$(grep -m1 '^POSTGRES_PASSWORD=' .env | cut -d= -f2-)@${PG_IP}:5432/apibase?schema=public" \
+    npx tsx scripts/gen-discovery.ts > /tmp/gen-discovery.out 2>&1 \
+    || { echo "sync-counts: gen-discovery.ts FAILED"; cat /tmp/gen-discovery.out; exit 1; }
+  cat /tmp/gen-discovery.out
+  f=static/.well-known/agent-skills/index.json
+  if [ "$SKILLS_INDEX_COUNTED" = 0 ] && [ -f "$f" ] && [ "$(md5sum "$f" | cut -d" " -f1)" != "${MD5_BEFORE_DISCOVERY[$f]:-}" ]; then
+    echo "  updated $f"; CHANGED=$((CHANGED+1))
+  fi
   # T-0697: llms-full.txt embeds the final pricing.md / faq.md etc.; rebuild it after the last render.
   LLMS_TMP="$(mktemp)"
   npx tsx scripts/llms-full.ts > "$LLMS_TMP" 2>&1 \
@@ -733,8 +743,11 @@ fi
 [ -n "$STALE_POSITIONING" ] && { echo "sync-counts: STALE_POSITIONING — canonical sentence disagrees with baseline:"; echo "$STALE_POSITIONING"; FAIL=1; }
 [ -n "$STALE_FORBIDDEN_POSITIONING" ] && { echo "sync-counts: STALE_FORBIDDEN_POSITIONING — banned unshipped-capability phrase found:"; echo "$STALE_FORBIDDEN_POSITIONING"; FAIL=1; }
 [ -n "$STALE_ROADMAP" ] && { echo "sync-counts: STALE_ROADMAP — docs/ROADMAP.md format/SHA/freshness violation(s):"; echo "$STALE_ROADMAP"; FAIL=1; }
+# T-1151: gen-discovery.ts --check runs in BOTH modes, so self-heal never prints OK on a red tree.
+GEN_DISCOVERY_CHECK_OUT="$(SYNC_COUNTS_SNAPSHOT="scripts/discovery-snapshot.tsv" npx tsx scripts/gen-discovery.ts --check 2>&1)" \
+  && GEN_DISCOVERY_CHECK_RC=0 || GEN_DISCOVERY_CHECK_RC=$?
+[ "$GEN_DISCOVERY_CHECK_RC" != "0" ] && { echo "sync-counts: STALE — gen-discovery.ts --check found byte-for-byte drift:"; echo "$GEN_DISCOVERY_CHECK_OUT"; FAIL=1; }
 if [ "$CHECK" = "1" ]; then
-  [ "$GEN_DISCOVERY_CHECK_RC" != "0" ] && { echo "sync-counts: STALE — gen-discovery.ts --check found byte-for-byte drift:"; echo "$GEN_DISCOVERY_CHECK_OUT"; FAIL=1; }
   [ "$GEN_SITE_FACTS_CHECK_RC" != "0" ] && { echo "sync-counts: STALE_SITE_FACTS — gen-site-facts.ts --check found byte-for-byte drift:"; echo "$GEN_SITE_FACTS_CHECK_OUT"; FAIL=1; }
   [ "$GEN_OPENAPI_CHECK_RC" != "0" ] && { echo "sync-counts: STALE — generate-openapi.ts --check found byte-for-byte drift:"; echo "$GEN_OPENAPI_CHECK_OUT"; FAIL=1; }
 fi
