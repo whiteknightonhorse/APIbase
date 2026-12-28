@@ -119,10 +119,57 @@ describe('contact router', () => {
     expect((await post(valid)).status).toBe(429);
   });
 
-  it('contactLimiter is literally in the route handler array before the handler', () => {
+  it('daily cap: the eleventh message of one address in 24 hours is 429, others pass', async () => {
+    // Date and setInterval drive the limiter store; the timers of the HTTP stack stay real.
+    jest.useFakeTimers({
+      doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'queueMicrotask'],
+    });
+    jest.resetModules(); // the limiters must be created under the fake clock
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { contactRouter } = require('../../src/routes/contact.router');
+    const app = express();
+    app.set('trust proxy', 1);
+    app.use(express.json());
+    app.use(contactRouter);
+    const proxied = await new Promise<Server>((r) => {
+      const s = app.listen(0, '127.0.0.1', () => r(s));
+    });
+    const from = (address: string) =>
+      fetch(`http://127.0.0.1:${(proxied.address() as AddressInfo).port}/api/v1/contact`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': address },
+        body: JSON.stringify(valid),
+      });
+    const a = '203.0.113.1';
+    const b = '203.0.113.2';
+    try {
+      for (let hour = 0; hour < 2; hour++) {
+        for (let i = 0; i < 5; i++) expect((await from(a)).status).toBe(200);
+        jest.advanceTimersByTime(3_600_001);
+      }
+      const eleventh = await from(a);
+      expect(eleventh.status).toBe(429);
+      expect(await eleventh.json()).toEqual({
+        status: 'rate_limited',
+        message: 'Too many messages. Please try again later.',
+      });
+      expect((await from(b)).status).toBe(200);
+      jest.advanceTimersByTime(22 * 3_600_000);
+      expect((await from(a)).status).toBe(200);
+    } finally {
+      jest.useRealTimers();
+      await new Promise<void>((r) => proxied.close(() => r()));
+    }
+  });
+
+  it('both limiters are literally in the route handler array before the handler', () => {
     const src = readFileSync(join(__dirname, '../../src/routes/contact.router.ts'), 'utf8');
-    expect(src).toMatch(/contactRouter\.post\('\/api\/v1\/contact', contactLimiter, async/);
+    expect(src).toMatch(
+      /contactRouter\.post\(\s*'\/api\/v1\/contact',\s*contactLimiter,\s*contactDailyLimiter,\s*async/,
+    );
     expect(src).toMatch(/limit: 5,/);
     expect(src).toMatch(/windowMs: 3_600_000/);
+    expect(src).toMatch(/limit: 10,/);
+    expect(src).toMatch(/windowMs: 86_400_000/);
   });
 });
