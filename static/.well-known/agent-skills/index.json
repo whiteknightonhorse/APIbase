@@ -19,7 +19,7 @@
       "type": "skill",
       "description": "How to pay for APIbase tools using x402 (USDC on Base) or MPP (USDC.e on Tempo). Covers the 402 challenge, payment construction, and the Payment-Required retry.",
       "url": "https://apibase.pro/.well-known/agent-skills/x402-payment.md",
-      "sha256": "fb48c2deecc86d64914eb5aeb5971518ceca14a168f4d774080a816f88271e4f"
+      "sha256": "d751b6c37ec688b1b4030757dc6135ce40619099532a6f1ed50397b14c9b4191"
     },
     {
       "name": "auto-register",
