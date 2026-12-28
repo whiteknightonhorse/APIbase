@@ -40,6 +40,7 @@ const mockRun = jest.fn();
 jest.mock('../../src/pipeline/pipeline', () => ({ runPipeline: (c: unknown) => mockRun(c) }));
 
 import { x402Middleware, buildPaymentRequiredResponse } from '../../src/middleware/x402.middleware';
+import { resolveX402PaymentHeader } from '../../src/config/http-headers';
 import { getDefinitionSha256 } from '../../src/mcp/tool-fingerprint';
 import { registerTools, type PaymentContext } from '../../src/mcp/tool-adapter';
 import { TOOL_DEFINITIONS } from '../../src/mcp/tool-definitions';
@@ -414,5 +415,41 @@ describe('definition_sha256 on every served tool, shop.* included (T-0502)', () 
     expect(got?.cb).toBe(original);
     expect(got?.name).toBe('shop.x.y');
     expect(got?.config.title).toBe('T');
+  });
+});
+
+describe('x402 v2 proof on the REST tool-call path and the header alias pair (T-1148)', () => {
+  function restReq(headers: Record<string, string>): Request {
+    return {
+      method: 'POST',
+      path: '/api/v1/tools/x/call',
+      headers,
+      body: {},
+      log: { info: jest.fn(), warn: jest.fn() },
+      requestId: 'r1',
+    } as unknown as Request;
+  }
+
+  async function expectVerified(headerName: string) {
+    const req = restReq({ [headerName]: encodePaymentSignatureHeader(PAYLOAD as never) });
+    expect(await run(req)).toBeUndefined();
+    expect((req as unknown as { x402Payment: { verified: boolean } }).x402Payment.verified).toBe(
+      true,
+    );
+  }
+
+  it('REST: a v2 exact proof in x-payment passes x402Middleware', async () => {
+    await expectVerified('x-payment');
+  });
+
+  it('REST: the same proof in payment-signature passes the same way', async () => {
+    await expectVerified('payment-signature');
+  });
+
+  it('resolveX402PaymentHeader: x-payment first, payment-signature second, first array element', () => {
+    expect(resolveX402PaymentHeader({ 'x-payment': 'a', 'payment-signature': 'b' })).toBe('a');
+    expect(resolveX402PaymentHeader({ 'payment-signature': 'b' })).toBe('b');
+    expect(resolveX402PaymentHeader({ 'x-payment': ['c', 'd'] })).toBe('c');
+    expect(resolveX402PaymentHeader({ 'payment-signature': ['e', 'f'] })).toBe('e');
   });
 });
