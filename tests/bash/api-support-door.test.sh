@@ -55,6 +55,10 @@ if mode == "hang":
 if mode == "nojson":
     print("You have hit your session limit")
     sys.exit(0)
+if mode == "silent":
+    sys.exit(0)
+if mode in ("empty", "blank"):
+    out["result"] = "" if mode == "empty" else " \n\t"
 if mode == "nocost":
     del out["total_cost_usd"]
 if mode == "iserror":
@@ -166,6 +170,12 @@ echo nocost > "$F/mode"; cli "hi" "${BASE[@]}"
 [ "$RC" = 0 ] && unmetered && ok "an answer without a cost: charged at the call budget, unmetered" || bad "nocost rc=$RC row=$(cat "$LED" 2>/dev/null)"
 reset; echo nojson > "$F/mode"; cli "hi" "${BASE[@]}"
 [ "$RC" = 1 ] && [ ! -s "$T/o" ] && unmetered && ok "rc 0 with plain text: rc 1, the text is not an answer, charged at the call budget" || bad "nojson rc=$RC out=$(cat "$T/o") row=$(cat "$LED" 2>/dev/null)"
+reset; echo silent > "$F/mode"; cli "hi" "${BASE[@]}"
+[ "$RC" = 1 ] && [ ! -s "$T/o" ] && unmetered && ok "rc 0 with no output at all: rc 1, never a success, charged at the call budget" || bad "silent rc=$RC out=$(cat "$T/o") row=$(cat "$LED" 2>/dev/null)"
+for m in empty blank; do
+  reset; echo $m > "$F/mode"; cli "hi" "${BASE[@]}"
+  [ "$RC" = 1 ] && [ ! -s "$T/o" ] && grep -q "video-door: model call failed" "$T/e" && [ "$(jq -r .cost_usd "$LED")" = 0.0123 ] && ok "rc 0 with a $m result: rc 1, never a success, its cost is in the ledger" || bad "$m rc=$RC out=$(cat "$T/o") row=$(cat "$LED" 2>/dev/null)"
+done
 reset; echo iserror > "$F/mode"; cli "hi" "${BASE[@]}"
 [ "$RC" = 1 ] && [ ! -s "$T/o" ] && ! grep -q LIMIT-TEXT "$T/e" && [ "$(jq -r .cost_usd "$LED")" = 0.0123 ] && ok "an error answer: rc 1, its text is not passed on, its cost is in the ledger" || bad "iserror rc=$RC out=$(cat "$T/o") row=$(cat "$LED" 2>/dev/null)"
 reset; echo hang > "$F/mode"; t0=$(date +%s); cli "hi" "${BASE[@]}"; t1=$(date +%s)

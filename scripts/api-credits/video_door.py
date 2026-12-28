@@ -512,7 +512,7 @@ def process_support(req, cfg, sem):
             if rc is None:
                 return 1, "", "video-door: model call over %s s\n" % dcfg["timeout_s"], c, model
             text = ans.get("result")
-            if rc != 0 or ans.get("is_error") is not False or not isinstance(text, str):
+            if rc != 0 or ans.get("is_error") is not False or not isinstance(text, str) or not text.strip():
                 return 1, "", "video-door: model call failed\n", c, model
             return 0, text + "\n", "", c, model
         finally:
