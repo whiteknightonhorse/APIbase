@@ -2,7 +2,7 @@
   "absent_endpoints": [
     "/api/v1/agents/rotate"
   ],
-  "alert_rules_count": 44,
+  "alert_rules_count": 45,
   "cache_ttl_seconds": {
     "max": 2592000,
     "max_days": 30,
@@ -1138,7 +1138,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 382,
+  "providers_count": 381,
   "rails": [
     "x402",
     "mpp",
@@ -1172,7 +1172,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1268,
+      "count": 1264,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1186,6 +1186,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1289,
+  "tools_count": 1285,
   "version": "2.3.0"
 }

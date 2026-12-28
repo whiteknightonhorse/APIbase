@@ -372,10 +372,6 @@ estat-japan-dashboard.region_info	estat-japan-dashboard	0.001
 estonia-statistics.catalog	estonia-statistics	0.001
 estonia-statistics.table_metadata	estonia-statistics	0.002
 estonia-statistics.table_query	estonia-statistics	0.003
-eu_parliament.legislation.adopted_texts	eu_parliament	0.001
-eu_parliament.legislation.procedures	eu_parliament	0.001
-eu_parliament.meps.details	eu_parliament	0.001
-eu_parliament.meps.list	eu_parliament	0.001
 eurlex.legislation.by_type	eurlex	0.002
 eurlex.legislation.detail	eurlex	0.002
 eurlex.legislation.recent	eurlex	0.001
