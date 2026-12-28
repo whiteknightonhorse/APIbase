@@ -1,6 +1,6 @@
 {
   "name": "APIbase",
-  "description": "Unified MCP gateway to 1306 API tools from 386 providers. Pay-per-call via x402 USDC micropayments.",
+  "description": "Unified MCP gateway to 1288 API tools from 381 providers. Pay-per-call via x402 USDC micropayments.",
   "protocol": "MCP",
   "protocolVersion": "2025-11-25",
   "protocolVersions": [
@@ -15,10 +15,10 @@
   "version": "2.3.0",
   "tools_endpoint": "https://apibase.pro/api/v1/tools",
   "tools_manifest_url": "https://apibase.pro/api/v1/tools/manifest",
-  "tools_count": 1306,
+  "tools_count": 1288,
   "platform_tools_count": 33,
   "shop_tools_count": 29,
-  "providers_count": 386,
+  "providers_count": 381,
   "merchants_count": 15,
   "shops_listed_count": 1,
   "integrator": {
@@ -37,9 +37,9 @@
   "categories_count": 24,
   "price_range_usd": {
     "min": 0.0005,
-    "max": 0.25,
+    "max": 0.026,
     "p90": 0.003,
-    "text": "$0.0005–$0.25 per call (p90 $0.003)"
+    "text": "$0.0005–$0.026 per call (p90 $0.003)"
   },
   "authentication": {
     "type": "bearer",
@@ -107,5 +107,5 @@
   "server_card": "https://apibase.pro/.well-known/mcp/server-card.json",
   "source": "https://github.com/whiteknightonhorse/APIbase",
   "status": "active",
-  "updated_at": "2026-12-27"
+  "updated_at": "2026-12-28"
 }

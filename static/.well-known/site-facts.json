@@ -209,9 +209,6 @@
     "congress.bill_details": "healthy",
     "congress.bills": "healthy",
     "congress.members": "healthy",
-    "convert.from_pdf": "healthy",
-    "convert.to_pdf": "healthy",
-    "convert.web_to_pdf": "healthy",
     "coops.conditions": "healthy",
     "coops.predictions": "healthy",
     "coops.stations": "healthy",
@@ -695,10 +692,6 @@
     "opentdb.category_count": "healthy",
     "opentdb.global_count": "healthy",
     "opentdb.questions": "healthy",
-    "opentopo.dem_catalog": "healthy",
-    "opentopo.elevation_area": "healthy",
-    "opentopo.elevation_point": "healthy",
-    "opentopo.lidar_catalog": "healthy",
     "opentopodata.batch": "healthy",
     "opentopodata.high_res": "healthy",
     "opentopodata.ocean": "healthy",
@@ -885,17 +878,10 @@
     "telegram.send_document": "healthy",
     "telegram.send_message": "healthy",
     "telegram.send_photo": "healthy",
-    "telnyx.estimate_price": "healthy",
-    "telnyx.message_status": "healthy",
-    "telnyx.send_sms_na": "healthy",
-    "telnyx.send_sms_premium": "healthy",
-    "telnyx.send_sms_world": "healthy",
     "tfl.arrivals": "healthy",
     "tfl.bike_points": "healthy",
     "tfl.journey_plan": "healthy",
     "tfl.line_status": "healthy",
-    "theirstack.companies": "healthy",
-    "theirstack.jobs": "healthy",
     "thesportsdb.events_next": "healthy",
     "thesportsdb.events_past": "healthy",
     "thesportsdb.player_search": "healthy",
@@ -932,10 +918,6 @@
     "tvmaze.show_search": "healthy",
     "twilio.lookup": "healthy",
     "twilio.send_sms": "healthy",
-    "twitter.followers": "healthy",
-    "twitter.search": "healthy",
-    "twitter.trending": "healthy",
-    "twitter.user": "healthy",
     "ukcompany.details": "healthy",
     "ukcompany.search": "healthy",
     "ukfsa.establishment_details": "healthy",
@@ -1142,10 +1124,10 @@
   ],
   "price_p90_usd": 0.003,
   "price_range_usd": {
-    "max": 0.25,
+    "max": 0.026,
     "min": 0.0005,
     "p90": 0.003,
-    "text": "$0.0005–$0.25 per call (p90 $0.003)"
+    "text": "$0.0005–$0.026 per call (p90 $0.003)"
   },
   "protocol_versions": [
     "2025-11-25",
@@ -1154,7 +1136,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 386,
+  "providers_count": 381,
   "rails": [
     "x402",
     "mpp",
@@ -1188,7 +1170,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1282,
+      "count": 1267,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1196,12 +1178,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 24,
-      "max_usd": 0.25,
+      "count": 21,
+      "max_usd": 0.026,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1306,
+  "tools_count": 1288,
   "version": "2.3.0"
 }

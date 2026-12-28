@@ -1,16 +1,16 @@
 {
   "platform": "APIbase",
   "version": "2.3.0",
-  "updated_at": "2026-12-27T00:00:00Z",
-  "tools_count": 1306,
-  "providers_count": 386,
+  "updated_at": "2026-12-28T00:00:00Z",
+  "tools_count": 1288,
+  "providers_count": 381,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1306 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1288 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -33,8 +33,8 @@
   "categories": [
     {
       "name": "world",
-      "tools": 244,
-      "providers": "Africa, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, Opentopography, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
+      "tools": 240,
+      "providers": "Africa, Bgs Ogcapi, Brasilapi, Bts Transport, Carbon Intensity Uk, Cbs, Census, Censusmapper, Col, Comtrade, Cpsc, Data Europa, Datagovsg, Dogceo, Echo, Emsc, Enviroatlas, Eonet, EPA, EPA Aqs, Eurostat, Eurostat2, Faostat, Fema, GDACS, Gebco, Geodiva, Geonet Nz, Gfw, Gus Poland, Hdx, Hdx Hapi, Inaturalist, Ine Portugal, Irena, Lmpr, Macrostrat, Malaysiagov, Mbta Transit, Nagerdate, Ncbi Eutils, NOAA Fisheries Stats, NOAA Tides, Nrc, NREL, Oecd Stats, Ons Uk Stats, Open Canada, Openfoodfacts, P2pquake, Randomuser, Restcountries, Samuni, SCB, Socrata, Soil, Spending, Ssbnorway, Statbel, Statcan, Statfin, Swissfso, Unhabitat, Unhcr, Unsdg, Usdamars, USGS Earthquake, USGS Hans Volcano, USGS Nwis, USGS Water, VATCOMPLY, Wikimedia Analytics, Wikimedia Rest",
       "examples": "Call apibase.discover with category=\"world\" for the current tool list and descriptions."
     },
     {
@@ -63,8 +63,8 @@
     },
     {
       "name": "developer",
-      "tools": 88,
-      "providers": "Account, Apibase, Autodev, Chart, Convertapi, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Sckcvecheck, Sckdnsaudit, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
+      "tools": 85,
+      "providers": "Account, Apibase, Autodev, Chart, Cve Mitre, Depsdev, Github Api, Hf, Hf Inference, Ipapi, Ipqs, Judge0, Langbly, Marketcheck, NHTSA, NHTSA Safety, Npm, NVD, Osv, Pathmint, Platform, Postcodes Io, Pypi, Qrserver, Sckcvecheck, Sckdnsaudit, Shortio, Timeapi, Upcitemdb, Weatherapi, Whoisjson, Whoisxml, Zippopotamus",
       "examples": "Call apibase.discover with category=\"developer\" for the current tool list and descriptions."
     },
     {
@@ -111,8 +111,8 @@
     },
     {
       "name": "jobs",
-      "tools": 19,
-      "providers": "Adzuna, Arbeitnow, Jobs, Jooble, Reed, Remotive, Theirstack, Usajobs",
+      "tools": 17,
+      "providers": "Adzuna, Arbeitnow, Jobs, Jooble, Reed, Remotive, Usajobs",
       "examples": "Call apibase.discover with category=\"jobs\" for the current tool list and descriptions."
     },
     {
@@ -128,22 +128,16 @@
       "examples": "Call apibase.discover with category=\"news\" for the current tool list and descriptions."
     },
     {
-      "name": "messaging",
-      "tools": 15,
-      "providers": "Email Verify, Resend, Telegram, Telnyx, Twilio, Zerobounce",
-      "examples": "Call apibase.discover with category=\"messaging\" for the current tool list and descriptions."
-    },
-    {
       "name": "search",
       "tools": 13,
       "providers": "Duckduckgo, Exa, Serper, Spider, Tavily",
       "examples": "Call apibase.discover with category=\"search\" for the current tool list and descriptions."
     },
     {
-      "name": "social",
-      "tools": 9,
-      "providers": "Bluesky, Mastodon, Twitterapi",
-      "examples": "Call apibase.discover with category=\"social\" for the current tool list and descriptions."
+      "name": "messaging",
+      "tools": 10,
+      "providers": "Email Verify, Resend, Telegram, Twilio, Zerobounce",
+      "examples": "Call apibase.discover with category=\"messaging\" for the current tool list and descriptions."
     },
     {
       "name": "infrastructure",
@@ -156,6 +150,12 @@
       "tools": 6,
       "providers": "17track, Dhl, Shipengine",
       "examples": "Call apibase.discover with category=\"logistics\" for the current tool list and descriptions."
+    },
+    {
+      "name": "social",
+      "tools": 5,
+      "providers": "Bluesky, Mastodon",
+      "examples": "Call apibase.discover with category=\"social\" for the current tool list and descriptions."
     },
     {
       "name": "marketing",
