@@ -1,5 +1,5 @@
 # APIbase.pro — Prometheus Configuration (§12.197)
-# Scrape interval: 15s, evaluation interval: 15s, retention: 15d (set via CLI flag).
+# Scrape interval: 15s, evaluation interval: 15s, retention: 15d or 8 GB, whichever comes first (set via CLI flags).
 
 global:
   scrape_interval: 15s
