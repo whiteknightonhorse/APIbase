@@ -49,6 +49,12 @@ INTEGRATOR_BAR_HTML = (
 )
 
 
+def format_usd(x):
+    """Python twin of formatUsd (scripts/price-range.ts): trailing zeros trimmed, at least 2 decimals."""
+    whole, dec = ("%.6f" % x).split(".")
+    return "%s.%s" % (whole, dec.rstrip("0").ljust(2, "0"))
+
+
 def facts():
     d = json.load(open(MCP))
     pr = d["price_range_usd"]
@@ -58,6 +64,8 @@ def facts():
         "categories": int(d["categories_count"]),
         "pmin": "%g" % pr["min"],
         "pmax": "%g" % pr["max"],
+        "pmin_prose": format_usd(pr["min"]),
+        "pmax_prose": format_usd(pr["max"]),
         "range": pr["text"],
     }
 
@@ -196,7 +204,7 @@ def money(x):
 # (regex, callable(facts, match) -> replacement); each regex isolates the number(s) it owns.
 def _price(f, m):
     star = "**" if m.group(0).startswith("**") else ""
-    return "%s%s%s%s" % (star, money(f["pmin"]), m.group(1), money(f["pmax"]))
+    return "%s%s%s%s" % (star, money(f["pmin_prose"]), m.group(1), money(f["pmax_prose"]))
 
 
 # "$a–$b per call" with its optional parenthetical (p90 clause, or the retired "most tools" one).

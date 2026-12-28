@@ -16,6 +16,7 @@ import {
   resetStatusLineCache,
   STATUS_LINE_FALLBACK,
 } from '../../src/services/status-line.service';
+import { formatUsd } from '../../scripts/price-range';
 
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -205,6 +206,58 @@ describe('H4 sync-counts consistency', () => {
       encoding: 'utf8',
     });
     expect(r.status).toBe(1);
+  });
+});
+
+describe('H7 one text form for a price (T-1152)', () => {
+  const MCP = 'static/.well-known/mcp.json';
+  const priceRange = (root: string) =>
+    JSON.parse(readFileSync(join(root, MCP), 'utf8')).price_range_usd;
+  /** Every prose "from $a to $b" of the home page carries the amounts of price_range_usd.text. */
+  const expectProseAmounts = (root: string) => {
+    const bar = /^\$([\d.]+)–\$([\d.]+) /.exec(priceRange(root).text);
+    expect(bar).not.toBeNull();
+    const html = readFileSync(join(root, 'static/index.html'), 'utf8');
+    const prose = [...html.matchAll(/from \$(\d+(?:\.\d+)?) to \$(\d+(?:\.\d+)?)/gi)];
+    expect(prose.length).toBeGreaterThan(0);
+    for (const m of prose) expect([m[1], m[2]]).toEqual([bar![1], bar![2]]);
+  };
+
+  it('(a) the Python formatter prints what formatUsd prints', () => {
+    const code =
+      'import runpy, sys; f = runpy.run_path(sys.argv[1])["format_usd"]; ' +
+      'print(" ".join(f(float(x)) for x in sys.argv[2:]))';
+    const amounts = [0.0005, 23, 29.99, 0.5, 0.003];
+    const out = execFileSync(
+      'python3',
+      ['-c', code, join(ROOT, 'scripts/home-facts.py'), ...amounts.map(String)],
+      { encoding: 'utf8' },
+    );
+    expect(out.trim().split(' ')).toEqual(amounts.map(formatUsd));
+  });
+
+  it('(b) the committed home page prose uses the amounts of the bar', () => {
+    expectProseAmounts(ROOT);
+  });
+
+  // The committed top price may print the same in both forms; a whole number never does.
+  it('(b) the same holds after a render at a whole-dollar top price', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'homeform-'));
+    cpSync(join(ROOT, 'static'), join(dir, 'static'), { recursive: true });
+    const mcp = JSON.parse(read(MCP));
+    const pr = mcp.price_range_usd;
+    const max = Math.floor(pr.max) + 1;
+    const text = pr.text.replace(`–$${formatUsd(pr.max)}`, `–$${formatUsd(max)}`);
+    expect(text).not.toBe(pr.text);
+    mcp.price_range_usd = { ...pr, max, text };
+    writeFileSync(join(dir, MCP), JSON.stringify(mcp));
+    execFileSync('python3', [join(ROOT, 'scripts/home-facts.py'), 'render'], { cwd: dir });
+    expectProseAmounts(dir);
+  });
+
+  it('(c) the machine field max_usd keeps the bare number', () => {
+    const x402 = read('static/.well-known/x402-payment.json');
+    expect(/"max_usd": "([^"]*)"/.exec(x402)![1]).toBe(String(priceRange(ROOT).max));
   });
 });
 
