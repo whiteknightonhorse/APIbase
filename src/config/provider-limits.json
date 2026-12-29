@@ -983,6 +983,11 @@
       "auth_optional": true,
       "expect_status": [200],
       "observe": true
+    },
+    "retired": {
+      "since": "2026-12-24",
+      "task": "T-1179",
+      "reason": "operator decision 2026-12-24: Comfy workspace has no credits, tool never proven live since T-0804; retire"
     }
   },
   "resend": {
