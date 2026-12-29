@@ -1,6 +1,14 @@
 /** T-0488: sync-counts-cron.sh runs `page-parity.py --render` on the regenerated tree and refuses to commit on red. */
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -65,6 +73,7 @@ function setup(mutate: boolean, selfHealWrite = '') {
     SYNC_COUNTS_CRON_HOME_CMD: 'true',
     SYNC_COUNTS_CRON_LLMS_CMD: 'true',
     SYNC_COUNTS_CRON_DISCOVERY_CMD: 'true',
+    TG_LIB: join(dir, 'no-tg.sh'), // calert must never reach the real sender from a test
   };
   return { dir, work, env };
 }
@@ -190,6 +199,47 @@ describe('sync-counts-cron.sh page-parity gate', () => {
     const log = readFileSync(join(t.dir, 'logs/sync-counts-cron.log'), 'utf8');
     expect(log).toContain('ABORT -- pre-dirty path rewritten by this run: notes.txt');
     expect(git(t.work, 'rev-parse', 'HEAD')).toBe(before);
+  });
+
+  // T-1163: what a failed sync-counts.sh self-heal prints: status line, cause, detail, closing line.
+  const failing = (cause: string, detail: string) =>
+    `  echo "${COUNTS}"\n  echo "sync-counts: ${cause}"\n  echo "${detail}"\n  echo "sync-counts: FAILED"\n  exit 1\n`;
+  const marker = (stateRoot: string, cause: string) =>
+    join(
+      stateRoot,
+      'state',
+      `.calert-sent-sync-counts-failed-${cause}-${new Date().toISOString().slice(0, 10)}`,
+    );
+  const EXAMPLE_CAUSE = 'STALE_EXAMPLE_TOOLS — a doc names a tool that is not healthy:';
+  const EXAMPLE_DETAIL = 'guide page names demo.tool which is not healthy';
+
+  it('names the cause of a failed sync-counts run in the log and the alert marker (T-1163)', () => {
+    const t = setup(false, failing(EXAMPLE_CAUSE, EXAMPLE_DETAIL));
+    dir = t.dir;
+    const before = git(t.work, 'rev-parse', 'HEAD');
+    const r = run('bash', ['scripts/sync-counts-cron.sh'], t.work, t.env);
+    expect(r.status).toBe(1);
+    const log = readFileSync(join(t.dir, 'logs/sync-counts-cron.log'), 'utf8');
+    expect(log).toContain(
+      `ABORT -- sync-counts.sh exited 1 (STALE-EXAMPLE-TOOLS): ${EXAMPLE_DETAIL}`,
+    );
+    expect(existsSync(marker(t.dir, 'STALE-EXAMPLE-TOOLS'))).toBe(true);
+    expect(git(t.work, 'rev-parse', 'HEAD')).toBe(before);
+    expect(git(t.work, 'status', '--porcelain')).toBe('');
+  });
+
+  it('alerts again for a second cause on the same day (T-1163)', () => {
+    const t = setup(false, failing(EXAMPLE_CAUSE, EXAMPLE_DETAIL));
+    dir = t.dir;
+    expect(run('bash', ['scripts/sync-counts-cron.sh'], t.work, t.env).status).toBe(1);
+    const stub = join(t.work, 'scripts/sync-counts.sh');
+    writeFileSync(
+      stub,
+      readFileSync(stub, 'utf8').replace(EXAMPLE_CAUSE, 'STALE_SITE_FACTS — a page disagrees:'),
+    );
+    expect(run('bash', ['scripts/sync-counts-cron.sh'], t.work, t.env).status).toBe(1);
+    expect(existsSync(marker(t.dir, 'STALE-SITE-FACTS'))).toBe(true);
+    expect(existsSync(marker(t.dir, 'STALE-EXAMPLE-TOOLS'))).toBe(true);
   });
 
   // T-0697 R1: mutation proofs for the third assertion, the derivation-failure ABORT and the llms-full ABORT.

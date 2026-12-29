@@ -435,8 +435,17 @@ trap cleanup_orphaned_dirt EXIT ERR INT TERM
 RUN_OUT="$(ROOT="$HERE" bash scripts/sync-counts.sh 2>&1)" && RUN_RC=0 || RUN_RC=$?
 echo "$RUN_OUT"
 if [ "$RUN_RC" != 0 ]; then
-  clog "ABORT -- sync-counts.sh exited $RUN_RC"
-  calert "🔴 sync-counts-cron: sync-counts.sh упал с кодом $RUN_RC -- отказ прибора, see log." "sync-counts-failed"
+  # T-1163: one alert per cause per day. The cause is the label of the first failure line of
+  # sync-counts.sh; its status line "live active" and closing "FAILED" line are not causes.
+  CAUSE=""; DETAIL=""
+  CAUSE_N="$(awk '/^sync-counts: / && !/^sync-counts: (FAILED|live active)/ {print NR; exit}' <<<"$RUN_OUT")"
+  if [ -n "$CAUSE_N" ]; then
+    CAUSE="$(sed -n "${CAUSE_N}{s/^sync-counts: //;s/ — .*//;s/ -- .*//;s/:.*//;p;}" <<<"$RUN_OUT" | tr -c 'A-Za-z0-9\n' '-')"
+    DETAIL="$(sed -n "$((CAUSE_N + 1))p" <<<"$RUN_OUT" | cut -c1-200)"
+  fi
+  CAUSE="${CAUSE:-unknown}"
+  clog "ABORT -- sync-counts.sh exited $RUN_RC ($CAUSE): $DETAIL"
+  calert "🔴 sync-counts-cron: sync-counts.sh упал с кодом $RUN_RC, причина $CAUSE -- отказ прибора, see log." "sync-counts-failed-$CAUSE"
   exit 1
 fi
 COUNTS_MSG="$(echo "$RUN_OUT" | grep -m1 'live active' || true)"
