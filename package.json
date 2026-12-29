@@ -4,7 +4,7 @@
   "description": "APIbase.pro — The API Hub for AI Agents",
   "private": true,
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "build": "tsc && tsc -p tsconfig.tools.json && tsx scripts/shop/sync-legal-docs.ts --check",
