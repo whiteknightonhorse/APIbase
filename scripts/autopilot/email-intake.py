@@ -197,9 +197,6 @@ import autopilot_common as ap  # noqa: E402
 IMAP_ENV_PATH = os.environ.get(
     "AUTOPILOT_IMAP_ENV_PATH", os.path.expanduser("~/.config/autopilot/imap.env")
 )
-EMAIL_STATE_PATH = os.environ.get(
-    "AUTOPILOT_EMAIL_STATE_PATH", os.path.expanduser("~/.config/autopilot/email-intake-state.json")
-)
 PROVIDER_DOMAINS_PATH = os.environ.get(
     "AUTOPILOT_PROVIDER_DOMAINS_JSON",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
@@ -1686,7 +1683,7 @@ def _discover_spam_folder(env, override=None):
 # ---------------------------------------------------------------------------
 def _load_state():
     try:
-        with open(EMAIL_STATE_PATH, encoding="utf-8") as f:
+        with open(ap.EMAIL_STATE_PATH, encoding="utf-8") as f:
             state = json.load(f)
             if isinstance(state, dict) and isinstance(state.get("history"), list):
                 return state
@@ -1697,11 +1694,11 @@ def _load_state():
 
 def _save_state(state):
     try:
-        os.makedirs(os.path.dirname(EMAIL_STATE_PATH), exist_ok=True)
-        with open(EMAIL_STATE_PATH, "w", encoding="utf-8") as f:
+        os.makedirs(os.path.dirname(ap.EMAIL_STATE_PATH), exist_ok=True)
+        with open(ap.EMAIL_STATE_PATH, "w", encoding="utf-8") as f:
             json.dump(state, f)
     except OSError as e:
-        ap.notice(f"silent: email-intake could not persist state file {EMAIL_STATE_PATH}: {e}")
+        ap.notice(f"silent: email-intake could not persist state file {ap.EMAIL_STATE_PATH}: {e}")
 
 
 def record_run_result(result, reason=None, n_read=None):
@@ -1948,17 +1945,18 @@ def selftest():
             f"domain map key {key!r} is a bare public suffix — would match ANY sender under it"
         )
 
-    # Real-data collision proof: EA Hydrology and UKHSA Dashboard both sit
+    # Real-data collision proof: UK Land Registry and UKHSA Dashboard both sit
     # under *.data.gov.uk (their shared eTLD+1, 'data.gov.uk', must NEVER
     # be a resolvable key); Companies House and the GOV.UK Content API both
     # sit under *.service.gov.uk likewise. Each pair must still resolve to
     # its OWN, DIFFERENT provider via its real, more specific host — no
     # silent first-wins on the shared ambiguous key.
-    ea = match_provider("environment.data.gov.uk", domain_map)
+    lr = match_provider("landregistry.data.gov.uk", domain_map)
     ukhsa = match_provider("api.ukhsa-dashboard.data.gov.uk", domain_map)
-    assert ea == "ea-hydrology", f"got {ea!r}"
+    assert lr == "uk-landregistry-pricepaid", f"got {lr!r}"
     assert ukhsa == "ukhsa-dashboard", f"got {ukhsa!r}"
-    assert ea != ukhsa
+    # EA Hydrology and EA Flood Monitoring share one FULL host: it resolves to neither.
+    assert match_provider("environment.data.gov.uk", domain_map) is None
     assert domain_map.get("data.gov.uk") is None, (
         "the shared ambiguous eTLD+1 key must never resolve to either provider"
     )
@@ -2459,10 +2457,9 @@ def selftest_db():
 
         import importlib
         importlib.reload(ap)
-        global HAIKU_COUNTER_PATH, PROVIDER_DOMAINS_PATH, EMAIL_STATE_PATH, PARTNER_REPLY_THREADS_PATH
+        global HAIKU_COUNTER_PATH, PROVIDER_DOMAINS_PATH, PARTNER_REPLY_THREADS_PATH
         HAIKU_COUNTER_PATH = os.environ["AUTOPILOT_EMAIL_HAIKU_COUNTER"]
         PROVIDER_DOMAINS_PATH = os.environ["AUTOPILOT_PROVIDER_DOMAINS_JSON"]
-        EMAIL_STATE_PATH = os.environ["AUTOPILOT_EMAIL_STATE_PATH"]
         PARTNER_REPLY_THREADS_PATH = os.environ["AUTOPILOT_PARTNER_REPLY_THREADS_PATH"]
         assert ap.load_tg_env() == {}, "selftest-db: tg.env override failed — refusing to risk a real TG send"
 

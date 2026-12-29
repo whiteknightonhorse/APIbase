@@ -1132,6 +1132,15 @@ def advance_verifying():
             f"WHERE provider = {ap.sql_literal(provider)}"
         )
         if rc2 != 0 or not pv:
+            # T-1171: a self-reported source is never probed; its own run record decides.
+            # Strictly later than the day the incident was last written: the record is per day.
+            ok_date = ap.self_reported_ok(provider) if rc2 == 0 else None
+            if ok_date and ok_date > updated_at[:10]:
+                ap.transition_state(incident_id, "RESOLVED", extra_set=", next_recheck_at = NULL")
+                ap.note_incident(incident_id, "incident-engine", "verified", f"self-report OK {ok_date}")
+                ap.tg_send(f"[apibase] ✅ RESOLVED INC-{ap.short_id(incident_id)} {kind} "
+                           f"({provider}) — self-report OK {ok_date}")
+                continue
             if not recheck_at:
                 schedule_orphan_recheck(incident_id, provider, kind)
             continue  # NOINFO — no provider_status row at all, nothing to confirm against yet
@@ -4844,6 +4853,45 @@ def selftest_db():
         finally:
             ap._provider_limits_cache = _orig28
         print("world 28 (retired mark -> tools unavailable/manual, manual rows kept, idempotent): OK")
+
+        # World 29 (T-1171): VERIFYING with no provider_status row. email-intake is closed by its own
+        # run record of a LATER UTC day; NOINFO, the same day and other row-less sources are not.
+        _orig29 = (ap.EMAIL_STATE_PATH, ap.tg_send)
+        _sent29 = []
+        ap.tg_send = lambda text: (_sent29.append(text) or True)
+        ap.EMAIL_STATE_PATH = os.path.join(ap.TASKLOOP_ROOT, "email-state-29.json")
+        _today29 = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        try:
+            def _w29(provider, result, days_ago):
+                with open(ap.EMAIL_STATE_PATH, "w", encoding="utf-8") as f:
+                    json.dump({"history": [{"date": _today29, "result": result}]}, f)
+                iid, _ = ap.open_or_merge_incident(kind="UNKNOWN", provider=provider,
+                                                   evidence={"probe": "x"}, detected_by="manual")
+                ap.psql(f"UPDATE incidents SET state = 'VERIFYING', next_recheck_at = NULL, "
+                        f"updated_at = now() - interval '{days_ago} days' "
+                        f"WHERE incident_id = {ap.sql_literal(iid)}")
+                _sent29.clear()  # opening a HUMAN-route incident pages by itself
+                advance_verifying()
+                inc = ap.get_incident(iid)
+                ap.transition_state(iid, "RESOLVED", extra_set=", next_recheck_at = NULL")
+                return inc
+
+            def _stays29(inc, what):
+                assert inc["state"] == "VERIFYING" and inc["next_recheck_at"], (what, inc)
+                assert not _sent29, (what, _sent29)
+                assert inc["attempts"][-1]["result"] == "recheck scheduled (orphan)", (what, inc["attempts"])
+
+            _stays29(_w29("email-intake", "NOINFO", 2), "NOINFO newest entry")
+            _stays29(_w29("email-intake", "OK", 0), "OK entry of the same day")
+            _stays29(_w29("night-orchestra", "OK", 2), "another row-less source")
+            inc29 = _w29("email-intake", "OK", 2)
+            assert inc29["state"] == "RESOLVED" and not inc29["next_recheck_at"], inc29
+            assert inc29["attempts"][-1]["action"] == "verified", inc29["attempts"]
+            assert inc29["attempts"][-1]["result"] == f"self-report OK {_today29}", inc29["attempts"]
+            assert len(_sent29) == 1 and f"self-report OK {_today29}" in _sent29[0], _sent29
+        finally:
+            ap.EMAIL_STATE_PATH, ap.tg_send = _orig29
+        print("world 29 (email-intake VERIFYING: later-day OK resolves; NOINFO, same day, other source stay): OK")
 
         print("selftest-db: ALL WORLDS OK")
         return 0

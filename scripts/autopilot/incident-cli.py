@@ -117,7 +117,8 @@ Commands:
       retired" lives entirely in RESOLVED + the attempts text.
 
   incident-cli.py close --id ID --actor A --reason "..."
-                        (--superseded-by INCIDENT_ID | --provider-healthy | --human-decided)
+                        (--superseded-by INCIDENT_ID | --provider-healthy | --human-decided
+                         | --no-probe-source)
       T-0235 (ruling HUMAN-CLOSE-STUCK-0929, "Task 0234 spec"): the operator's
       exit for a STUCK incident that is neither worth reopening nor tied to a
       retired provider. Exists because the runbook's old "resolve-request"
@@ -132,7 +133,11 @@ Commands:
                              and last_probe_at is newer than the ts of the
                              newest incident-engine fleet-stuck/verify-failed
                              attempts entry (no such entry = NOINFO = refuse).
-        --human-decided      T-0709 (TESTER-REDS-1104 ruling-2 c): the operator's answer
+                             T-1171: a self-reported source (email-intake) with no provider_status
+                             row holds it by an OK run record dated after that entry's UTC day.
+        --no-probe-source    T-1171: the source has no provider_status row, no provider-limits.json
+                             entry, no run record, and no fleet task in queue/ or active/.
+        --human-decided     T-0709 (TESTER-REDS-1104 ruling-2 c): the operator's answer
                              to a kind whose answer IS the resolution (the engine's
                              _HUMAN_DECISION_KINDS) is already recorded as an
                              operator/human-done attempts entry, yet the incident is
@@ -444,6 +449,48 @@ def _close_human_decided(a, inc):
     return 0
 
 
+def _close_self_reported(a, inc, anchor):
+    """T-1171: --provider-healthy for a source that is never probed. The run record is per UTC
+    day, so only a day strictly after the anchor's proves a run after STUCK."""
+    provider = inc["provider"]
+    ok_date = ap.self_reported_ok(provider)
+    if not ok_date:
+        return _refuse(f"source {provider!r} not verified healthy: its run record has no newest OK entry")
+    anchor_date = datetime.fromisoformat(anchor).astimezone(timezone.utc).strftime("%Y-%m-%d")
+    if ok_date <= anchor_date:
+        return _refuse(f"source {provider!r} not verified healthy: OK date {ok_date} is not after "
+                       f"STUCK anchor {anchor}")
+    ap.note_incident(a.id, a.actor, "close",
+                     f"source self-report OK {ok_date} after STUCK at {anchor}: {a.reason}")
+    ap.transition_state(a.id, "RESOLVED")
+    print(f"{a.id} -> RESOLVED (source {provider} self-report OK {ok_date})")
+    return 0
+
+
+def _close_no_probe_source(a, inc):
+    """T-1171: STUCK is already checked by the caller. Every refusal returns 1 before any write."""
+    provider = inc["provider"]
+    out, rc = ap.psql(f"SELECT 1 FROM provider_status WHERE provider = {ap.sql_literal(provider)}")
+    if rc != 0:
+        return _refuse(f"provider_status query failed: {out}")
+    if out:
+        return _refuse(f"{provider!r} has a provider_status row; use --provider-healthy")
+    limits = ap._provider_limits()
+    if not limits:  # unreadable file reads as {}: absence would prove nothing
+        return _refuse("provider-limits.json is unreadable or empty")
+    if provider in limits:
+        return _refuse(f"{provider!r} is a provider in provider-limits.json")
+    if provider in ap.SELF_REPORTED_SOURCES:
+        return _refuse(f"{provider!r} reports its own runs; use --provider-healthy")
+    loc = ap.fleet_task_location(inc.get("fleet_task_id"))
+    if loc in ("queue", "active"):
+        return _refuse(f"fleet task {inc.get('fleet_task_id')} is still in {loc}/ and owns the incident")
+    ap.note_incident(a.id, a.actor, "close", f"no probe exists for source {provider}: {a.reason}")
+    ap.transition_state(a.id, "RESOLVED")
+    print(f"{a.id} -> RESOLVED (no probe exists for source {provider})")
+    return 0
+
+
 def cmd_close(a):
     """T-0235: RESOLVE a STUCK incident on a code-verified ground (see module
     docstring). Every refusal returns 1 before any note/transition is written."""
@@ -479,6 +526,9 @@ def cmd_close(a):
     if getattr(a, "human_decided", False):
         return _close_human_decided(a, inc)
 
+    if getattr(a, "no_probe_source", False):
+        return _close_no_probe_source(a, inc)
+
     anchor = None
     for e in reversed(inc["attempts"]):
         if e.get("actor") == "incident-engine" and e.get("action") in ("fleet-stuck", "verify-failed"):
@@ -495,6 +545,8 @@ def cmd_close(a):
     if rc != 0:
         return _refuse(f"provider_status query failed: {out}")
     if not out:
+        if inc["provider"] in ap.SELF_REPORTED_SOURCES:
+            return _close_self_reported(a, inc, anchor)
         return _refuse(f"no provider_status row for {inc['provider']!r}")
     state, result, probe_at, newer = (out.split(ap.SEP) + ["", "", "", ""])[:4]
     failed = []
@@ -1079,6 +1131,89 @@ def selftest():
             _orig_get_incident, _orig_note_incident, _orig_transition_state,
         )
 
+    # T-1171: self_reported_ok + the two close modes for a source with no provider_status row.
+    # Fixture state file and provider-limits; ap.psql faked (no row); fleet_task_location faked.
+    _saved1171 = (ap.EMAIL_STATE_PATH, ap.PROVIDER_LIMITS_PATH, ap._provider_limits_cache, ap.psql,
+                  ap.get_incident, ap.note_incident, ap.transition_state, ap.fleet_task_location)
+    with _tf.TemporaryDirectory() as _d:
+        _state_path = os.path.join(_d, "email-state.json")
+        _limits_path = os.path.join(_d, "provider-limits.json")
+        with open(_limits_path, "w", encoding="utf-8") as _f:
+            json.dump({"limits-prov": {}}, _f)
+
+        def _hist(*entries, raw=None):
+            with open(_state_path, "w", encoding="utf-8") as f:
+                f.write(raw if raw is not None else
+                        json.dumps({"history": [{"date": d, "result": r} for d, r in entries]}))
+
+        try:
+            ap.EMAIL_STATE_PATH = _state_path
+            ap.PROVIDER_LIMITS_PATH = _limits_path
+            ap._provider_limits_cache = None
+            # self_reported_ok
+            assert ap.self_reported_ok("email-intake") is None, "missing state file"
+            _hist(("2026-09-05", "NOINFO"), ("2026-09-30", "OK"))
+            assert ap.self_reported_ok("email-intake") == "2026-09-30"
+            assert ap.self_reported_ok("p1") is None, "another provider"
+            _hist(("2026-09-30", "OK"), ("2026-10-01", "NOINFO"))
+            assert ap.self_reported_ok("email-intake") is None, "newest NOINFO"
+            for _raw in ('{"history": []}', '{}', '[]', 'not json', '{"history": [{"result": "OK"}]}'):
+                _hist(raw=_raw)
+                assert ap.self_reported_ok("email-intake") is None, _raw
+
+            _rows = {}  # provider -> faked provider_status output
+            ap.psql = lambda sql: (next((v for p, v in _rows.items() if f"'{p}'" in sql), ""), 0)
+            _locs = {}
+            ap.fleet_task_location = lambda tid: _locs.get(tid)
+            _notes, _transitions = [], []
+            ap.note_incident = lambda iid, actor, action, result: _notes.append((iid, actor, action, result))
+            ap.transition_state = lambda iid, new_state, extra_set="": _transitions.append((iid, new_state))
+
+            def _run(flag, provider="email-intake", state="STUCK", attempts=None, task=None):
+                _notes.clear()
+                _transitions.clear()
+                ap.get_incident = lambda iid: {
+                    "incident_id": iid, "provider": provider, "state": state, "kind": "UNKNOWN",
+                    "fleet_task_id": task, "attempts": _stuck_attempts if attempts is None else attempts}
+                ns = _argparse.Namespace(id="s", actor="op", reason="order", superseded_by=None,
+                                         provider_healthy=False, human_decided=False, no_probe_source=False)
+                setattr(ns, flag, True)
+                return cmd_close(ns)
+
+            def _closes(rc, note):
+                assert rc == 0 and _transitions == [("s", "RESOLVED")], (rc, _transitions)
+                assert _notes == [("s", "op", "close", note)], _notes
+
+            # --provider-healthy, self-reported source (_anchor is 2026-09-29T05:12:45+00:00)
+            _hist(("2026-09-30", "OK"))
+            _closes(_run("provider_healthy"), f"source self-report OK 2026-09-30 after STUCK at {_anchor}: order")
+            _assert_no_write(_run("provider_healthy", attempts=[]), "self-report without anchor")
+            _hist(("2026-09-29", "OK"))
+            _assert_no_write(_run("provider_healthy"), "OK entry of the anchor's own day")
+            _hist(("2026-09-30", "OK"), ("2026-10-01", "NOINFO"))
+            _assert_no_write(_run("provider_healthy"), "newest entry NOINFO")
+
+            # --no-probe-source
+            _note = "no probe exists for source night-orchestra: order"
+            _closes(_run("no_probe_source", provider="night-orchestra"), _note)
+            _closes(_run("no_probe_source", provider="night-orchestra", task="t.md"), _note)
+            _rows["p1"] = "1"
+            _assert_no_write(_run("no_probe_source", provider="p1"), "provider with a provider_status row")
+            _assert_no_write(_run("no_probe_source", provider="limits-prov"), "provider-limits key")
+            _assert_no_write(_run("no_probe_source"), "self-reported source")
+            for _loc in ("queue", "active"):
+                _locs["t.md"] = _loc
+                _assert_no_write(_run("no_probe_source", provider="night-orchestra", task="t.md"),
+                                 f"fleet task in {_loc}/")
+            for _st in ("OPEN", "VERIFYING", "WAITING_HUMAN", "RESOLVED"):
+                _assert_no_write(_run("no_probe_source", provider="night-orchestra", state=_st), _st)
+            ap.PROVIDER_LIMITS_PATH = os.path.join(_d, "missing.json")
+            ap._provider_limits_cache = None
+            _assert_no_write(_run("no_probe_source", provider="night-orchestra"), "unreadable provider-limits")
+        finally:
+            (ap.EMAIL_STATE_PATH, ap.PROVIDER_LIMITS_PATH, ap._provider_limits_cache, ap.psql,
+             ap.get_incident, ap.note_incident, ap.transition_state, ap.fleet_task_location) = _saved1171
+
     # T-0263: `wait` window + state gate. Faked get_incident/wait_incident: no DB.
     _now = datetime(2026, 10, 5, 12, 0, 0, tzinfo=timezone.utc)
     _iso = lambda d: (_now + d).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1354,6 +1489,7 @@ def main():
     g.add_argument("--superseded-by", default=None)
     g.add_argument("--provider-healthy", action="store_true")
     g.add_argument("--human-decided", action="store_true")
+    g.add_argument("--no-probe-source", action="store_true")
     pcl.set_defaults(func=cmd_close)
 
     ph = sub.add_parser("hold")

@@ -78,6 +78,10 @@ NOTICE_DEDUP_FILE = os.environ.get(
 )
 NOTICE_DEDUP_INTERVAL_S = 3600  # "once an hour per incident, not every 10 minutes"
 HEARTBEAT_FILE = os.environ.get("AUTOPILOT_HEARTBEAT_FILE", "/tmp/autopilot-incident-engine.hb")
+# T-1171: written by email-intake.py record_run_result(), read back by self_reported_ok().
+EMAIL_STATE_PATH = os.environ.get(
+    "AUTOPILOT_EMAIL_STATE_PATH", os.path.expanduser("~/.config/autopilot/email-intake-state.json")
+)
 
 # AP-6: fleet-task generator (I2) + KEY->connected_db.py bridge (I1's HUMAN_KEY
 # row). See the "AP-6: remediation router" section near the end of this file.
@@ -483,7 +487,28 @@ FLAP_REOPEN_LIMIT = 3  # this many reopens inside FLAP_WINDOW_DAYS -> FLAPPING +
 FLAP_WINDOW_DAYS = 7
 
 
-def dedup_key(kind: str, provider: str, tool_id: str | None = None, suffix: str | None = None) -> str:
+# T-1171 (PROVIDERS-1222 ruling-1): incident sources that are not API providers (no
+# provider_status row, nothing probes them) but record the outcome of their own runs.
+SELF_REPORTED_SOURCES = frozenset({"email-intake"})
+
+
+def self_reported_ok(provider: str) -> str | None:
+    """The date (YYYY-MM-DD, UTC) of the source's newest run record when that run was OK.
+    None for any other provider and when the state file is missing, unreadable, malformed
+    or empty, or its newest entry is not OK (NOINFO is not evidence)."""
+    if provider not in SELF_REPORTED_SOURCES:
+        return None
+    try:
+        with open(EMAIL_STATE_PATH, encoding="utf-8") as f:
+            newest = json.load(f)["history"][-1]
+        if newest["result"] != "OK":
+            return None
+        return datetime.strptime(newest["date"], "%Y-%m-%d").strftime("%Y-%m-%d")
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def dedup_key(kind: str,provider: str, tool_id: str | None = None, suffix: str | None = None) -> str:
     base = f"{kind}:{provider}"
     base = f"{base}:{tool_id}" if tool_id else base
     # T-INT-13 (§12.2): "<KIND>:merchant:<id>[:<order_id>]" — the order id is part of the
