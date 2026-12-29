@@ -302,6 +302,20 @@ describe('config and locked price', () => {
     ).toThrow();
   });
 
+  it('a paid 200 marked "degraded": true reaches the adapter result unchanged', async () => {
+    const s = fetchStub(
+      { 'payment-required': x402Header([accept()]) },
+      { status: 200, body: '{"band":"CAUTION","degraded":true}' },
+    );
+    const a = useAdapter('x402', s.f, fakePort());
+    const raw = await a.callPaid(
+      { toolId: TOOL, params: {}, requestId: 'req-t1156' },
+      { x402Paid: true },
+    );
+    expect(raw.upstream.result).toBe('paid');
+    expect(raw.body).toStrictEqual({ band: 'CAUTION', degraded: true });
+  });
+
   it("buyer price is locked: the provider's challenge price never changes ctx.toolPrice", async () => {
     for (const amount of ['1000', '2000']) {
       const s = fetchStub({ 'payment-required': x402Header([accept({ amount })]) });

@@ -75,6 +75,9 @@ describe('edge.report definitions', () => {
     expect(d?.mcpName).toBe('edgesignals.crypto.token_verdict');
     expect(d?.category).toBe('crypto');
     expect(d?.description).toContain('Not financial advice.');
+    expect(d?.description).toContain(
+      'If some data is missing, the provider still returns a verdict, marks it "degraded": true, and the call is charged.',
+    );
     expect(d?.description).toContain("the provider's assessment, not APIbase's");
     expect(d?.description).not.toMatch(/safe|buy|sell|recommend/i);
     expect(d?.description.endsWith(`${PAYMENT} Source: Edge Signals.`)).toBe(true);

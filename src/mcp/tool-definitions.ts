@@ -17495,7 +17495,7 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     mcpName: 'edgesignals.crypto.token_verdict',
     title: 'Edge Signals Token Verdict',
     description:
-      "The provider returns its own verdict band for one ERC-20 token contract on Base, Ethereum, BSC, Arbitrum, Optimism or Polygon. The verdict is the provider's assessment, not APIbase's. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Edge Signals.",
+      'The provider returns its own verdict band for one ERC-20 token contract on Base, Ethereum, BSC, Arbitrum, Optimism or Polygon. The verdict is the provider\'s assessment, not APIbase\'s. Not financial advice. If some data is missing, the provider still returns a verdict, marks it "degraded": true, and the call is charged. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Edge Signals.',
     category: 'crypto',
     annotations: READ_ONLY,
   },

@@ -188,6 +188,7 @@ Some providers are themselves paid per call over x402 or MPP. For them APIbase p
 - **Right to offer.** The rule of the same name under [Key-based providers](#key-based-providers) binds an upstream-paid seller too: the seller operates the service behind its endpoint or shows written authorisation from its operator to resell it. Paying a seller's 402 is not proof of that right.
 - **Only paid buyers.** An upstream-paid tool is served only to a call paid over x402 or MPP; a prepaid-balance call gets 503 `tool_unavailable`. A paid upstream request is never retried.
 - **Receipt.** The public receipt carries the optional key `upstream_tx` (the provider-side settlement transaction) when the provider returned one.
+- **Partial results.** A provider's 200 answer is delivered unchanged and settled even when the provider marks it as partial (for example "degraded": true). The tool description says so where the provider has stated it.
 - **Metrics and alerts.** `upstream_pay_total{provider,result}`, `upstream_spend_usd_total{provider}`, `upstream_payer_balance_usd{rail}`; alerts: payer balance low (`UPSTREAM_PAYER_LOW_BALANCE_USD`, $5), daily cap hit, `upstream_loss` in the last hour.
 
 ## Authentication
