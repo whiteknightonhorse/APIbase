@@ -11494,6 +11494,17 @@ tools:
     upstream_cost_note: "https://pkg-cve-check.restockalarm.workers.dev/v1/check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-23 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1155: Agent Exchange first tool (upstream-paid, ONBOARD-1207 ruling-5 and ruling-7), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed 0.05, 3000) = 0.065.
+  - tool_id: agentexchange.brand_check
+    name: Agent Exchange Brand Check
+    provider: agentexchange
+    price_usd: "0.065"
+    upstream_cost_usd: "0.05"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://store.agentexchange.work/brands/check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 50000 = $0.05 per call) - 2026-12-26 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -11615,3 +11626,17 @@ upstream_pay:
       sckcvecheck.package_cve_check:
         method: GET
         url: "https://pkg-cve-check.restockalarm.workers.dev/v1/check"
+  # T-1155: Agent Exchange (MARKET-SIGNALS-1207 E-2: daily cap $1). Only this GET path is wired.
+  agentexchange:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.05"
+    max_price_usd: "0.05"
+    daily_cap_usd: "1"
+    pay_to_allowlist:
+      - "0xc91cE6291eDC0713ec753BAFBA002506ffb2b95c"
+    tools:
+      agentexchange.brand_check:
+        method: GET
+        url: "https://store.agentexchange.work/brands/check"

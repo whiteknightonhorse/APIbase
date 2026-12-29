@@ -17536,6 +17536,16 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'developer',
     annotations: READ_ONLY,
   },
+  // Agent Exchange (T-1155, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'agentexchange.brand_check',
+    mcpName: 'agentexchange.marketing.brand_check',
+    title: 'Agent Exchange Brand Check',
+    description:
+      "In one request the provider has one open model, llama-3.3-70b on Workers AI, write five buyer questions about the category in one market and list, for each, the brands it expects an AI assistant to name. The provider reports whether the brand is in those lists: a score from 0 to 100, a mention count and the other brands the model listed, which the provider marks as unverified. The model is not told the brand unless it is written in category, so keep it out of category. It is one model's answer, not a measurement of other AI assistants. For the same question the provider can return a stored result for up to 24 hours. It is charged like a fresh one, the answer does not mark it as stored, and its served_at field is the time of the answer, not of the model run. Built with Llama. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Agent Exchange.",
+    category: 'marketing',
+    annotations: READ_ONLY,
+  },
   // Perplexity Search API (UC-820, 1 tool)
   {
     toolId: 'perplexity.search',

@@ -430,6 +430,31 @@ const inferrailSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1155: Agent Exchange (upstream-paid, GET; the adapter forwards each field as a query parameter).
+// The seller states no max length for `brand` or `category`: 100 characters each is APIbase's own
+// bound, and so is the refusal of a blank value. The provider answers 402 even without `brand` or
+// `category`, so both are required here, before any payment. `market` has no default here: when it
+// is absent nothing is sent and the provider applies its own default (us).
+const agentExchangeSchemas: Record<string, ZodSchema> = {
+  'agentexchange.brand_check': z
+    .object({
+      brand: z.string().trim().min(1).max(100).describe('Brand name to check (e.g. "Notion")'),
+      category: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .describe(
+          'Product category the buyer questions are about (e.g. "note-taking apps"). Do not write the brand name here: the provider keeps the brand out of the model request, and a brand written in this field reaches the model.',
+        ),
+      market: z
+        .enum(['us', 'uk', 'de', 'jp', 'kr', 'fr', 'es', 'br', 'in'])
+        .optional()
+        .describe('Market of the buyer questions; when omitted the provider uses us'),
+    })
+    .strip(),
+};
+
 // T-0934: Edge Signals and Pathmint (upstream-paid, GET; the adapter forwards each field as a query
 // parameter). `.strip()` drops the provider's `address` / `contract` aliases and any other key. The
 // seller states no format or max length for `token` and no max length for `url`: 0x + 40 hex (42
@@ -1041,6 +1066,7 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...orcidSchemas,
   ...apibaseSchemas,
   ...inferrailSchemas,
+  ...agentExchangeSchemas,
   ...clawfetchSchemas,
   ...dutchOpenDataSchemas,
   ...edgeReportSchemas,
