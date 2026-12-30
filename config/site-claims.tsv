@@ -229,3 +229,4 @@ static/llms.txt	https://apibase.pro/llms.txt	must-contain	Browser clients are no
 static/llms.txt	https://apibase.pro/llms.txt	must-contain	It ships no skills and no files	-	T-1231
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	using the payer credential	-	T-1231
 static/faq.md	https://apibase.pro/faq.md	must-contain	Can a web page in a browser call and pay?	-	T-1231
+static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	the replay carries no `buyer_token`	-	T-1343

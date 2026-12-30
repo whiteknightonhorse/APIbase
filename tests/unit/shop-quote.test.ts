@@ -28,6 +28,9 @@ jest.mock('../../src/config/x402.config', () => ({
     paymentAddress: '0xPLATFORMPAYTO',
   }),
 }));
+jest.mock('../../src/services/prisma.service', () => ({
+  getPrisma: () => ({ agent: { findUnique: async () => ({ agent_id: 'quote-key-agent' }) } }),
+}));
 jest.mock('../../src/services/moderation-ban.service', () => ({
   checkBan: jest.fn(async () => ({ banned: false, retryAfterSecs: 0 })),
 }));
@@ -410,6 +413,46 @@ dbDescribe('shop quotes', () => {
         { authorization: `Bearer ${ja.buyer_token}` },
       );
       expect((await c.json()).state).toBe('CANCELLED');
+    });
+
+    const replayed = async (headers: Record<string, string> = {}) => {
+      const m = await shop();
+      const sku = await product(m, { stock: 5 });
+      const body = { merchant: await slugOf(m), items: [{ sku, qty: 1 }] };
+      const h = { 'x-idempotency-key': 'replay-key', ...headers };
+      const a = await post('/api/v1/shop/quotes', body, h);
+      const b = await post('/api/v1/shop/quotes', body, h);
+      expect([a.status, b.status]).toEqual([201, 201]);
+      return { m, first: await a.json(), text: await b.text() };
+    };
+
+    it('a replayed quote of a buyer without an API key carries no buyer_token', async () => {
+      const { m, first, text } = await replayed();
+      const second = JSON.parse(text);
+      expect(first.buyer_token).toMatch(/^bt_[0-9a-f]{64}$/);
+      expect(second.quote_id).toBe(first.quote_id);
+      expect('buyer_token' in second).toBe(false);
+      expect(text).not.toContain(first.buyer_token);
+      const c = await row(
+        `SELECT count(*)::int AS c FROM shop_quotes WHERE merchant_id = $1::uuid`,
+        m,
+      );
+      expect(c.c).toBe(1);
+    });
+
+    it('the stored answer of a buyer without an API key holds no bt_ value', async () => {
+      await replayed();
+      const stored = [...idemStore.entries()].filter(([k]) => k.startsWith('ip:'));
+      expect(stored).toHaveLength(1);
+      expect(stored[0][1].body).not.toContain('bt_');
+    });
+
+    it('a replayed quote of an API-key buyer is unchanged', async () => {
+      const { first, text } = await replayed({
+        authorization: `Bearer ak_test_${'a'.repeat(32)}`,
+      });
+      expect([...idemStore.keys()]).toEqual(['agent:quote-key-agent:replay-key']);
+      expect(JSON.parse(text)).toEqual(first);
     });
 
     it('QT21: POST cancel_url with the Bearer and an empty body -> 200 CANCELLED; another token -> 404; the quote is then not open', async () => {

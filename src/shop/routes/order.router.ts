@@ -143,13 +143,17 @@ export function createOrderRouter(
           clientFromUserAgent(req.get('user-agent')),
         );
         if (held) {
+          // T-1343: the stored answer of a buyer without an API key holds no buyer_token.
+          const stored = buyer.identity.startsWith('ip:')
+            ? { ...quote, buyer_token: undefined }
+            : quote;
           await finalizeIdempotency(
             held.agent,
             held.key,
             held.exec,
             'SUCCESS',
             201,
-            JSON.stringify(quote),
+            JSON.stringify(stored),
           );
           held = undefined;
         }

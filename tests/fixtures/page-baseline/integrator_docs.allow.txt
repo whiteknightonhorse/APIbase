@@ -48,3 +48,5 @@ tools —
 — with the
 # T-0904: the dispute suspension now also needs 3 disputed orders; old sweeper sequence:
 warn,
+# T-1343: the quote bullet gained a clause on the replay for a buyer without an API key.
+holds stock once)
