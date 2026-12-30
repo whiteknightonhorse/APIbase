@@ -459,7 +459,9 @@ export class Upstream402Adapter extends BaseAdapter {
       );
     }
     const tx = upstreamTxFrom(paid.res.headers);
-    if (paid.res.status >= 200 && paid.res.status < 300) {
+    // T-1230: a 2xx with no bytes delivered nothing: same path as a non-2xx after payment.
+    const emptyBody = paid.text.trim() === '';
+    if (paid.res.status >= 200 && paid.res.status < 300 && !emptyBody) {
       upstreamSpendUsdTotal.inc({ provider }, amountUsd);
       upstreamPayTotal.inc({ provider, result: 'paid' });
       return this.ok(paid.res, paid.text, started, {
@@ -475,7 +477,7 @@ export class Upstream402Adapter extends BaseAdapter {
     const lossUsd = settled && paid.res.status !== 402 ? amountUsd : 0;
     if (lossUsd > 0) {
       upstreamSpendUsdTotal.inc({ provider }, lossUsd);
-      this.logLoss(req, lossUsd, tx, `status_${paid.res.status}`);
+      this.logLoss(req, lossUsd, tx, emptyBody ? 'empty_body' : `status_${paid.res.status}`);
     }
     throw this.fail(
       req,

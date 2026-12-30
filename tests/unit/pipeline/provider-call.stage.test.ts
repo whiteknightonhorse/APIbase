@@ -60,6 +60,8 @@ jest.mock('../../../src/pipeline/stages/escrow-finalize.stage', () => ({
 }));
 
 import { providerCallStage } from '../../../src/pipeline/stages/provider-call.stage';
+import * as toolBreaker from '../../../src/services/tool-breaker.service';
+import { AdbkidbAdapter } from '../../../src/adapters/adbkidb';
 import { resolveAdapter } from '../../../src/adapters/registry';
 import { recordProbeResult } from '../../../src/jobs/provider-health.job';
 import { createPipelineContext } from '../../../src/pipeline/types';
@@ -501,5 +503,86 @@ describe('T-1222: an upstream loss writes an outbox row', () => {
     const broken = await fail('x402', 0.02);
     expect(broken.ok).toBe(false);
     expect(broken.ok === false && broken.error).toEqual(clean.ok === false && clean.error);
+  });
+});
+
+describe('T-1230: a 2xx answer with no bytes is a failed call', () => {
+  let success: jest.SpyInstance;
+  beforeEach(() => {
+    mockResolveAdapter.mockReset();
+    fakeRedisStore = new Map();
+    mockFindUnique = jest.fn().mockResolvedValue(null);
+    success = jest.spyOn(toolBreaker, 'recordSuccess').mockResolvedValue(undefined);
+  });
+  afterEach(() => success.mockRestore());
+
+  async function run(body: unknown, byteLength = Buffer.byteLength(JSON.stringify(body) ?? '')) {
+    mockResolveAdapter.mockReturnValue({
+      call: jest.fn().mockResolvedValue({
+        status: 200,
+        headers: {},
+        body,
+        durationMs: 7,
+        byteLength,
+      }),
+    });
+    const ctx = makeCtx();
+    const result = await providerCallStage.execute(ctx);
+    return { ctx, result };
+  }
+
+  function expectEmptyFailure({ ctx, result }: Awaited<ReturnType<typeof run>>) {
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe(502);
+    expect(result.error.error).toBe(ProviderErrorCode.INVALID_RESPONSE);
+    expect(result.error.message).toBe('Provider returned an empty response');
+    expect(ctx.providerResponse).toBeUndefined();
+    expect(success).not.toHaveBeenCalled();
+  }
+
+  it('a: a 200 with zero bytes fails like invalid JSON', async () => {
+    expectEmptyFailure(await run('', 0));
+    expectEmptyFailure(await run({ total: 0, fires: [] }, 0));
+  });
+
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['a whitespace-only string', ' \n\t '],
+    ['the upstream wrapper around whitespace', { content: '  \n' }],
+  ])('b: a 200 with a body of %s fails', async (_name, body) => {
+    expectEmptyFailure(await run(body, 4));
+  });
+
+  it.each([
+    ['[]', []],
+    ['{}', {}],
+    ['{"results": []}', { results: [] }],
+    ['0', 0],
+    ['false', false],
+    ['{"content": "", "x": 1}', { content: '', x: 1 }],
+  ])('c: a 200 with %s stays a success', async (_name, body) => {
+    const { ctx, result } = await run(body);
+    expect(result.ok).toBe(true);
+    expect(ctx.providerResponse?.data).toStrictEqual(body);
+    expect(success).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['adbkidb.dataflows_list', {}],
+    ['adbkidb.economies', {}],
+    ['adbkidb.dataflows_list', { search: 'no-such-dataflow' }],
+    ['adbkidb.economies', { search: 'no-such-economy' }],
+  ])('f: %s %j reports its bytes and stays a success', async (toolId, params) => {
+    const adapter = new AdbkidbAdapter();
+    const raw = await adapter.call({ toolId, params, requestId: 'req-1', agentId: 'agent-1' });
+    expect(raw.byteLength).toBeGreaterThan(0);
+    expect(raw.byteLength).toBe(Buffer.byteLength(JSON.stringify(raw.body), 'utf8'));
+
+    mockResolveAdapter.mockReturnValue(adapter);
+    const ctx = createPipelineContext('req-1', 'POST', `/api/v1/tools/${toolId}/call`, params, {});
+    ctx.toolId = toolId;
+    expect((await providerCallStage.execute(ctx)).ok).toBe(true);
   });
 });

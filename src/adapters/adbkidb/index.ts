@@ -213,7 +213,7 @@ export class AdbkidbAdapter extends BaseAdapter {
       headers: { 'content-type': 'application/json' },
       body,
       durationMs: 0,
-      byteLength: 0,
+      byteLength: Buffer.byteLength(JSON.stringify(body), 'utf8'),
     };
   }
 

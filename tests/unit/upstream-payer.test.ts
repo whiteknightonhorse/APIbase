@@ -77,6 +77,7 @@ import {
 } from '../../src/payments/upstream-payer';
 import { getUpstreamEnv } from '../../src/config/env';
 import { providerCallStage } from '../../src/pipeline/stages/provider-call.stage';
+import { upstreamPayTotal } from '../../src/payments/upstream-payer';
 import { runPipeline, PIPELINE_STAGES } from '../../src/pipeline/pipeline';
 import { createPipelineContext, ok, type PipelineContext } from '../../src/pipeline/types';
 import { buildReceiptBody, RECEIPT_ALLOWED_KEYS } from '../../src/services/public-receipt.service';
@@ -314,6 +315,54 @@ describe('config and locked price', () => {
     );
     expect(raw.upstream.result).toBe('paid');
     expect(raw.body).toStrictEqual({ band: 'CAUTION', degraded: true });
+  });
+
+  const settled = {
+    'payment-response': Buffer.from(JSON.stringify({ success: true, transaction: TX })).toString(
+      'base64',
+    ),
+  };
+  const paidCount = async () =>
+    (await upstreamPayTotal.get()).values.find(
+      (v) => v.labels.provider === 'upmock' && v.labels.result === 'paid',
+    )?.value ?? 0;
+
+  it.each([
+    ['empty', ''],
+    ['whitespace-only', ' \n\t '],
+  ])('d: a paid 200 with a text that is %s is a loss, not a delivery', async (_name, body) => {
+    const before = await paidCount();
+    const s = fetchStub(
+      { 'payment-required': x402Header([accept()]) },
+      { status: 200, headers: settled, body },
+    );
+    const a = useAdapter('x402', s.f, fakePort());
+    await expect(
+      a.callPaid({ toolId: TOOL, params: {}, requestId: 'req-t1230' }, { x402Paid: true }),
+    ).rejects.toMatchObject({
+      code: 'provider_unavailable',
+      httpStatus: 502,
+      message: 'Upstream answered 200 after payment; you are not charged',
+      upstream: { result: 'loss', lossUsd: 0.002, tx: TX },
+    });
+    expect(JSON.stringify(logged)).toContain('"why":"empty_body"');
+    expect(await paidCount()).toBe(before);
+  });
+
+  it('e: a paid 200 with {"served": false} is passed through and is a success', async () => {
+    const before = await paidCount();
+    const s = fetchStub(
+      { 'payment-required': x402Header([accept()]) },
+      { status: 200, headers: settled, body: '{"served": false}' },
+    );
+    const a = useAdapter('x402', s.f, fakePort());
+    const raw = await a.callPaid(
+      { toolId: TOOL, params: {}, requestId: 'req-t1230' },
+      { x402Paid: true },
+    );
+    expect(raw.upstream.result).toBe('paid');
+    expect(raw.body).toStrictEqual({ served: false });
+    expect(await paidCount()).toBe(before + 1);
   });
 
   it("buyer price is locked: the provider's challenge price never changes ctx.toolPrice", async () => {

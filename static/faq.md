@@ -34,6 +34,8 @@ The free tier allows 10 requests per second and 100 per day. Paid and enterprise
 
 On x402 a failed provider call is not settled, so nothing leaves your wallet. Refunds owed by APIbase are automatic on both rails — see [/pricing#refunds](/pricing#refunds).
 
+What counts as delivered: APIbase wrote a 2xx result that carries the provider's answer. An answer with no matches (an empty list) is delivered and charged. A provider error, a timeout, an unreadable answer or an empty one is a failed call: on x402 it is not settled, on MPP the refund is owed automatically. APIbase passes the fields of a provider's answer through unchanged and does not judge them; where a provider has told us that it charges for a partial answer, the tool description says so.
+
 ## Are payments screened for sanctions?
 
 Yes. Paying wallets are screened before each settlement; a match is refused and the attempt is not charged. The countries and rules are in the [Terms, section 12a](/terms#12a-sanctions).

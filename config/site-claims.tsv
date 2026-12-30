@@ -222,3 +222,6 @@ static/auth.md	https://apibase.pro/auth.md	must-contain	30 calls per address per
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	settled even when the provider marks it as partial	-	T-1156
 static/pricing.html	https://apibase.pro/pricing	must-not-contain	Domain registration	-	T-1229
 static/pricing.md	https://apibase.pro/pricing.md	must-not-contain	Domain registration	-	T-1229
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	What counts as delivered	-	T-1230
+static/pricing.html	https://apibase.pro/pricing	must-contain	What counts as delivered	-	T-1230
+static/faq.md	https://apibase.pro/faq.md	must-contain	What counts as delivered	-	T-1230

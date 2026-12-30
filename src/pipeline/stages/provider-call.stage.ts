@@ -1,7 +1,11 @@
 import { logger } from '../../config/logger';
 import { resolveAdapter } from '../../adapters/registry';
 import { isSideEffectTool } from '../side-effect-tools';
-import { type ProviderError, ProviderErrorCode } from '../../types/provider';
+import {
+  type ProviderError,
+  ProviderErrorCode,
+  type ProviderRawResponse,
+} from '../../types/provider';
 import { type Stage, type PipelineContext, ok, err } from '../types';
 import { recordProbeResult, type ProbeResult } from '../../jobs/provider-health.job';
 import { getPrisma } from '../../services/prisma.service';
@@ -95,6 +99,20 @@ export const providerCallStage: Stage = {
         adapter instanceof Upstream402Adapter
           ? await adapter.callPaid(req, { x402Paid: ctx.x402Paid, mppPaid: ctx.mppPaid })
           : await adapter.call(req);
+
+      // T-1230: a 2xx with no bytes is not delivered. Thrown before the success bookkeeping, so
+      // the failure path below runs: x402 is not settled, an MPP refund is owed.
+      if (isEmptyAnswer(raw)) {
+        const empty: ProviderError = {
+          code: ProviderErrorCode.INVALID_RESPONSE,
+          httpStatus: 502,
+          message: 'Provider returned an empty response',
+          provider: toolId.split('.')[0],
+          toolId,
+          durationMs: raw.durationMs,
+        };
+        throw empty;
+      }
 
       ctx.providerCalled = true;
       if (raw.status >= 200 && raw.status < 300) await breakerSuccess(toolId);
@@ -210,6 +228,19 @@ export const providerCallStage: Stage = {
     }
   },
 };
+
+/**
+ * T-1230: true for a 2xx that carries no answer at all. An answer with no matches (`[]`, `{}`,
+ * `{"results": []}`) is an answer; no provider field is read.
+ */
+function isEmptyAnswer({ status, body, byteLength }: ProviderRawResponse): boolean {
+  if (status < 200 || status >= 300) return false;
+  if (byteLength === 0 || body === null || body === undefined) return true;
+  if (typeof body === 'string') return body.trim() === '';
+  if (Object.getPrototypeOf(body) !== Object.prototype) return false;
+  const { content } = body as { content?: unknown };
+  return Object.keys(body).join() === 'content' && typeof content === 'string' && !content.trim();
+}
 
 /**
  * T-1222: one outbox row per request id for a loss (paid upstream, nothing delivered), any buyer
