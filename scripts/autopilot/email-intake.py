@@ -216,6 +216,14 @@ PARTNER_REPLY_THREADS_PATH = os.environ.get(
     os.path.expanduser("~/.config/autopilot/partner-reply-threads.json"),
 )
 HAIKU_DAILY_CAP = 3  # H3 point 4: "Cap of 3 calls/day"
+# FLEET-RECORD-PAUSE-1223 ruling-6: under a fleet pause ~/bin/claude answers rc 0 with
+# empty output. SUPPRESSED is not an email class: it is never stored, the message stays
+# unrecorded and the next run takes it again.
+FLEET_PAUSE_PATH = os.environ.get(
+    "AUTOPILOT_FLEET_PAUSE_PATH", os.path.expanduser("~/.fleet-paused-until")
+)
+SUPPRESSED = "SUPPRESSED"
+_SUPPRESSED_RESULT = (SUPPRESSED, False, "model call suppressed")
 EMAIL_HEARTBEAT_FILE = os.environ.get("AUTOPILOT_EMAIL_HEARTBEAT_FILE", "/tmp/autopilot-email-intake.hb")
 SETUP_FILE = os.path.join(ap.OPERATOR_DIR, "EMAIL-IMAP-SETUP.md")
 
@@ -855,6 +863,17 @@ def consume_daily_haiku_slot():
         return False
 
 
+def fleet_pause_live():
+    """True while the first line of the pause file is an epoch in the future (the same
+    reading as the guard ~/bin/claude). A missing or unreadable file is no pause."""
+    try:
+        with open(FLEET_PAUSE_PATH, encoding="utf-8", errors="replace") as f:
+            until = re.sub(r"[^0-9]", "", f.readline())
+    except OSError:
+        return False
+    return bool(until) and datetime.now(timezone.utc).timestamp() < int(until)
+
+
 def _default_haiku_invoke(prompt):
     # The cost cap lives on THIS SAME call, per the taskloop protocol's own
     # LAW ("The spend cap sits on the SAME line as the model call") —
@@ -901,7 +920,10 @@ def classify_with_haiku(subject, body, invoke_fn=_default_haiku_invoke):
     """Returns (class, action_required, source_note). Never raises — every
     failure mode (budget exhausted, subprocess error, timeout, non-JSON
     output, schema violation) degrades to a class, never an exception that
-    would take the whole run down over one email."""
+    would take the whole run down over one email. The one outcome that is not a
+    class is SUPPRESSED (fleet pause): the caller must not store anything."""
+    if fleet_pause_live():  # before the slot: no call, no budget spent
+        return _SUPPRESSED_RESULT
     if not consume_daily_haiku_slot():
         ap.notice("silent: email-intake haiku daily cap (3) reached — email left DEFERRED_BUDGET")
         return "DEFERRED_BUDGET", False, "haiku budget exhausted"
@@ -921,6 +943,8 @@ def classify_with_haiku(subject, body, invoke_fn=_default_haiku_invoke):
     if r.returncode != 0:
         ap.notice(f"silent: email-intake haiku exited {r.returncode}: {(r.stderr or '')[:200]}")
         return "UNMATCHED", False, "model call failed"
+    if r.returncode == 0 and not (r.stdout or "").strip():
+        return _SUPPRESSED_RESULT
     try:
         outer = json.loads(r.stdout)
         # ruling-2: read the documented `structured_output` envelope key
@@ -1115,7 +1139,8 @@ def note_merchant_reply(merchant_id, subject, body):
 def process_message(msg_id, received_at, from_addr, subject, body, domain_map, whitelist,
                      haiku_invoke=_default_haiku_invoke, in_reply_to=None, references=None,
                      source_folder="inbox", allow_haiku=True, known_thread_ids=None):
-    """Idempotent on msg_id (Message-ID). Returns the final class string.
+    """Idempotent on msg_id (Message-ID). Returns the final class string, or
+    SUPPRESSED when the model call was suppressed (nothing is written then).
 
     T-0168: source_folder ('inbox' or 'spam') is recorded on every row (FT-10's
     own acceptance: "new email_events rows are marked source_folder='spam'").
@@ -1159,6 +1184,8 @@ def process_message(msg_id, received_at, from_addr, subject, body, domain_map, w
         in_reply_to=in_reply_to, references=references, allow_haiku=allow_haiku,
         known_thread_ids=known_thread_ids,
     )
+    if cls == SUPPRESSED:
+        return cls
     if cls == "PARTNER_REPLY":
         thread_provider = _thread_provider_for(in_reply_to, references, known_thread_ids)
         if thread_provider:
@@ -1269,8 +1296,10 @@ def _update_deferred_row_unmatched(msg_id):
 
 
 def drain_deferred_budget(env, domain_map, whitelist, haiku_invoke=_default_haiku_invoke,
-                           imap_open_fn=_open_imap_readonly, fetch_by_id_fn=_fetch_one_by_message_id):
-    """Returns (n_drained, n_remaining). Called from run() AFTER new mail is
+                           imap_open_fn=_open_imap_readonly, fetch_by_id_fn=_fetch_one_by_message_id,
+                           suppressed=None):
+    """A suppressed model call stops the drain and appends the msg_ids left queued
+    to `suppressed`. Returns (n_drained, n_remaining). Called from run() AFTER new mail is
     processed. Never raises — a mailbox that can't be opened for the drain
     leaves the whole queue exactly where it was (email_events rows are
     untouched, nothing lost), same fail-soft spirit as the rest of this
@@ -1297,7 +1326,7 @@ def drain_deferred_budget(env, domain_map, whitelist, haiku_invoke=_default_haik
         return 0, n_remaining
 
     try:
-        for msg_id, received_at in queued:
+        for i, (msg_id, received_at) in enumerate(queued):
             try:
                 fetched = fetch_by_id_fn(conn, msg_id)
             except (imaplib.IMAP4.abort, OSError, ConnectionError) as e:
@@ -1331,6 +1360,10 @@ def drain_deferred_budget(env, domain_map, whitelist, haiku_invoke=_default_haik
             cls, action_required, source = _classify_message(
                 from_domain, provider, whitelist, subject, body, haiku_invoke
             )
+            if cls == SUPPRESSED:
+                if suppressed is not None:
+                    suppressed.extend(row[0] for row in queued[i:])
+                break
             if cls == "DEFERRED_BUDGET":
                 break  # today's budget is gone again — rest waits for tomorrow, untouched
 
@@ -1815,12 +1848,16 @@ def run():
         return 1
 
     n_processed = 0
+    suppressed = []  # msg_ids left unrecorded or still queued: the model call was suppressed
     for m in messages:
         try:
-            process_message(m["msg_id"], m["received_at"], m["from"], m["subject"], m["body"],
-                             domain_map, whitelist, in_reply_to=m.get("in_reply_to"),
-                             references=m.get("references"), source_folder="inbox",
-                             known_thread_ids=known_thread_ids)
+            cls = process_message(m["msg_id"], m["received_at"], m["from"], m["subject"], m["body"],
+                                  domain_map, whitelist, in_reply_to=m.get("in_reply_to"),
+                                  references=m.get("references"), source_folder="inbox",
+                                  known_thread_ids=known_thread_ids)
+            if cls == SUPPRESSED:
+                suppressed.append(m["msg_id"])
+                continue
             n_processed += 1
         except Exception as e:
             # One malformed/hostile message must never take down the rest of
@@ -1858,7 +1895,11 @@ def run():
     # P.5 (ruling-1 on T-14): drain the DEFERRED_BUDGET backlog AFTER new
     # mail — new mail always wins a haiku-budget race, the backlog is
     # strictly lower priority than today's own inbox.
-    n_drained, n_deferred_remaining = drain_deferred_budget(env, domain_map, whitelist)
+    n_drained, n_deferred_remaining = drain_deferred_budget(env, domain_map, whitelist,
+                                                            suppressed=suppressed)
+    if suppressed:
+        ap.notice(f"email-intake: model call suppressed (pause), {len(suppressed)} "
+                  "message(s) left for the next run")
 
     # T-0168 ruling-1: backfill provider_match for any PARTNER_REPLY row a
     # PRIOR run inserted before its thread was labeled, then write/refresh the
@@ -1883,6 +1924,8 @@ def selftest():
     """Pure-logic checks — no DB, no IMAP, no real model call. See
     selftest_db() for the DB-backed end-to-end path (disposable postgres,
     same pattern as incident-engine.py's own --selftest-db)."""
+    global FLEET_PAUSE_PATH  # never read the host's real pause file
+    FLEET_PAUSE_PATH = "/tmp/autopilot-ap7-selftest-no-pause-file"
     # --- money-boundary LAW, checked at THIS module's own mapping, not just
     # routing.json's loader (belt and suspenders, same style as
     # incident-cli.py's selftest re-checking the shipped routing.json raw). ---
@@ -2352,6 +2395,8 @@ def selftest_db():
     Python values."""
     import time
 
+    global FLEET_PAUSE_PATH  # never read the host's real pause file
+    FLEET_PAUSE_PATH = "/tmp/autopilot-ap7-selftest-no-pause-file"
     name = "autopilot-ap7-selftest-pg"
     subprocess.run(["docker", "rm", "-f", name], capture_output=True)
     print("selftest-db: starting disposable postgres:16.2-alpine ...")
@@ -2872,6 +2917,108 @@ def selftest_db():
         )
         print("selftest-db: world 8b (PARTNER_REPLY operator files: one per reply, correct "
               "provider label including 'unknown' for the aged-out row, idempotent re-run) OK")
+
+        # World 9 (FLEET-RECORD-PAUSE-1223 ruling-6): a call suppressed by a fleet
+        # pause is no verdict. Real run(), real schema, a fake `claude` on PATH.
+        global EMAIL_HEARTBEAT_FILE
+        scratch = tempfile.mkdtemp(prefix="autopilot-ap7-selftest-pause-")
+        saved = (IMAP_ENV_PATH, fetch_messages, _discover_spam_folder, FLEET_PAUSE_PATH,
+                 HAIKU_COUNTER_PATH, EMAIL_HEARTBEAT_FILE, os.environ.get("PATH", ""))
+        try:
+            calls = os.path.join(scratch, "calls")
+            answer = os.path.join(scratch, "answer")
+            status = os.path.join(scratch, "status")
+            with open(os.path.join(scratch, "claude"), "w", encoding="utf-8") as f:
+                f.write(f"#!/bin/sh\necho x >> '{calls}'\ncat '{answer}'\nexit $(cat '{status}')\n")
+            os.chmod(os.path.join(scratch, "claude"), 0o700)
+            os.environ["PATH"] = scratch + os.pathsep + saved[-1]
+            IMAP_ENV_PATH = os.path.join(scratch, "imap-env")
+            with open(IMAP_ENV_PATH, "w", encoding="utf-8") as f:
+                f.write("IMAP_HOST=imap.example.com\nIMAP_USER=test@example.com\nIMAP_APP_PASSWORD=xxxx\n")
+            os.chmod(IMAP_ENV_PATH, 0o600)
+            FLEET_PAUSE_PATH = os.path.join(scratch, "fleet-paused-until")
+            EMAIL_HEARTBEAT_FILE = os.path.join(scratch, "heartbeat")
+            _discover_spam_folder = lambda env, override=None: None
+            valid = json.dumps({"structured_output": {"class": "MAINTENANCE", "action_required": False}})
+
+            def _pause_notices():
+                with open(ap.NOTICES_LOG, encoding="utf-8") as f:
+                    return [ln for ln in f if "model call suppressed (pause)" in ln]
+
+            def _write(path, text):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+
+            def _world(mid, out, rc_claude=0, pause_offset=None):
+                """One run() over one message that needs the model. Returns
+                (rc of run, stored class or "", model calls, new pause notices)."""
+                global HAIKU_COUNTER_PATH, fetch_messages
+                HAIKU_COUNTER_PATH = os.path.join(scratch, "haiku.count")
+                _write(answer, out)
+                _write(status, str(rc_claude))
+                _write(calls, "")
+                if os.path.exists(FLEET_PAUSE_PATH):
+                    os.remove(FLEET_PAUSE_PATH)
+                if pause_offset is not None:
+                    _write(FLEET_PAUSE_PATH, f"{int(time.time()) + pause_offset}\nselftest\n")
+                fetch_messages = lambda env, folder=None: [{
+                    "msg_id": mid, "received_at": ap.now_iso(), "from": "notices@testprov.example",
+                    "subject": "Hello", "body": "Please confirm your details.",
+                }]
+                before = len(_pause_notices())
+                rc_run = run()
+                row, rc_sql = ap.psql(f"SELECT class FROM email_events WHERE msg_id = {ap.sql_literal(mid)}")
+                assert rc_sql == 0, row
+                with open(calls, encoding="utf-8") as f:
+                    n_calls = len(f.read().splitlines())
+                return rc_run, row.strip(), n_calls, _pause_notices()[before:]
+
+            ap.psql("DELETE FROM email_events")
+            _write(ap.NOTICES_LOG, "")
+
+            got = _world("<p-a@testprov.example>", "  \n")
+            assert got[:3] == (0, "", 1), f"9a empty answer must store nothing: {got}"
+            assert len(got[3]) == 1 and "1 message(s) left for the next run" in got[3][0], got
+            got = _world("<p-a@testprov.example>", valid)
+            assert got == (0, "MAINTENANCE", 1, []), f"9a the next run must take the message again: {got}"
+            print("selftest-db: world 9a (empty answer: nothing stored, next run classifies) OK")
+
+            os.remove(HAIKU_COUNTER_PATH)
+            got = _world("<p-b@testprov.example>", valid, pause_offset=600)
+            assert got[:3] == (0, "", 0), f"9b live pause must make no call: {got}"
+            assert len(got[3]) == 1, got
+            assert not os.path.exists(HAIKU_COUNTER_PATH), "9b a paused run must not spend the daily budget"
+            print("selftest-db: world 9b (live pause file: no call, nothing stored) OK")
+
+            got = _world("<p-c@testprov.example>", valid, pause_offset=-600)
+            assert got == (0, "MAINTENANCE", 1, []), f"9c expired pause must call: {got}"
+            print("selftest-db: world 9c (expired pause file: the call is made) OK")
+
+            got = _world("<p-d@testprov.example>", "not json")
+            assert got == (0, "UNMATCHED", 1, []), f"9d bad output: {got}"
+            got = _world("<p-e@testprov.example>", "", rc_claude=1)
+            assert got == (0, "UNMATCHED", 1, []), f"9d non-zero rc: {got}"
+            print("selftest-db: world 9d (bad output or non-zero rc: UNMATCHED as before) OK")
+
+            ap.psql("DELETE FROM email_events")
+            ap.psql("INSERT INTO email_events (msg_id, received_at, from_domain, provider_match, class, "
+                    "action_required, summary) VALUES ('<p-f@testprov.example>', now(), 'testprov.example', "
+                    "'testprov', 'DEFERRED_BUDGET', FALSE, 'queued')")
+            _write(FLEET_PAUSE_PATH, f"{int(time.time()) + 600}\n")
+            left = []
+            drained = drain_deferred_budget(
+                {}, domain_map, whitelist, imap_open_fn=_fake_imap_open,
+                fetch_by_id_fn=lambda c, m: ("Hello", "Please confirm your details.", "testprov.example"),
+                suppressed=left,
+            )
+            row, _ = ap.psql("SELECT class, summary FROM email_events")
+            assert drained == (0, 1) and left == ["<p-f@testprov.example>"], (drained, left)
+            assert row.split(ap.SEP) == ["DEFERRED_BUDGET", "queued"], row
+            print("selftest-db: world 9e (drain under a pause: the queued row is untouched) OK")
+        finally:
+            (IMAP_ENV_PATH, fetch_messages, _discover_spam_folder, FLEET_PAUSE_PATH,
+             HAIKU_COUNTER_PATH, EMAIL_HEARTBEAT_FILE, os.environ["PATH"]) = saved
+            shutil.rmtree(scratch, ignore_errors=True)
 
         print("selftest-db: ALL WORLDS OK")
         return 0
