@@ -87,6 +87,7 @@ see the knowledge entry for the exact line to add once this is promoted.
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -1750,25 +1751,35 @@ def _src_storefront_down():
 
 
 JOB_STALE_FACTOR = 3  # T-0322: a job is stale after this many expected intervals without finishing
+JOB_RARE_EVERY_S = 604800  # T-1221: from this interval (7 days) up, the next run is too far away to repair a failure
+JOB_FAILED_AGE_HOURS = 24  # T-1221: how long a rare job's failed last run stands before it is JOB_STALE
 
 
 def _src_job_stale():
     """worker_job_runs rows whose job has not finished within 3 x expect_every_s. A job that never
     finished counts only when it was started (runs_total = 0, last_started_at set) and that start is
     itself older than the threshold; a never-started job is not stale (it may not be due yet).
-    last_ok = false on a fresh row is NOT stale: job errors are logged elsewhere."""
+    last_ok = false on a fresh row is NOT stale for a job that runs more often than every 7 days
+    (job errors are logged elsewhere). A job that runs every 7 days or less often IS stale when its
+    last run failed more than 24 hours ago (T-1221)."""
     late = f"now() - ({JOB_STALE_FACTOR} * expect_every_s) * interval '1 second'"
-    rows = _rows(
-        "SELECT job, expect_every_s::text, COALESCE(last_finished_at::text, ''), COALESCE(last_ok::text, ''), "
-        "regexp_replace(COALESCE(last_error, ''), '[\\r\\n]+', ' ', 'g') FROM worker_job_runs WHERE "
+    overdue = (
         f"(last_finished_at IS NOT NULL AND last_finished_at < {late}) OR "
         f"(last_finished_at IS NULL AND runs_total = 0 AND last_started_at IS NOT NULL AND last_started_at < {late})")
+    failed = (f"last_ok = false AND expect_every_s >= {JOB_RARE_EVERY_S} "
+              f"AND last_finished_at < now() - interval '{JOB_FAILED_AGE_HOURS} hours'")
+    rows = _rows(
+        "SELECT job, expect_every_s::text, COALESCE(last_finished_at::text, ''), COALESCE(last_ok::text, ''), "
+        f"regexp_replace(COALESCE(last_error, ''), '[\\r\\n]+', ' ', 'g'), ({overdue})::text "
+        f"FROM worker_job_runs WHERE {overdue} OR ({failed})")
     sigs = []
-    for job, every, finished, ok, err in rows:
+    for job, every, finished, ok, err, is_overdue in rows:
         job = _clean(job)
         sigs.append(_sig(
             "JOB_STALE", f"worker:{job}",
-            f"worker job {job} has not finished in {JOB_STALE_FACTOR}x its expected interval of {every}s",
+            f"worker job {job} has not finished in {JOB_STALE_FACTOR}x its expected interval of {every}s"
+            if is_overdue == "true" else
+            f"worker job {job} failed its last run and runs again only every {every}s",
             {"job": job, "expect_every_s": int(every), "last_finished_at": finished or None,
              "last_ok": {"true": True, "false": False}.get(ok), "last_error": _clean(err, " ", 200) or None},
             template=None))
@@ -2474,16 +2485,17 @@ def selftest():
     _t22_orig = ap.psql, ap.open_or_merge_incident
     try:
         ap.psql, ap.open_or_merge_incident = _t22_db, _t22_open_or_merge
-        # I2 / I3: nothing selected (fresh row, also a fresh row with last_ok=false) -> no incident.
+        # I2 / I3: nothing selected (fresh row, also a frequent job's fresh row with last_ok=false) -> no incident.
         sigs, evaluated = collect_merchant_signals()
         assert [x for x in sigs if x["kind"] == "JOB_STALE"] == [] and "JOB_STALE" in evaluated, "I2"
         pred = _t22_sql[-1].split("WHERE", 1)[1]
-        assert "last_ok" not in pred, "I3: last_ok must not be in the stale predicate"
+        assert pred.count("last_ok") == 1 and "last_ok = false AND expect_every_s >= 604800" in pred, \
+            "I3: last_ok counts only for a job that runs every 7 days or less often"
         assert "3 * expect_every_s" in pred and "runs_total = 0" in pred, "predicate"
         assert "last_started_at IS NOT NULL" in pred, "a never-started job must not be stale"
         assert open_merchant_incidents(sigs) == 0 and not _t22_created, "I2/I3: no incident opened"
         # I1: finished 20 min ago with expect_every_s=300 -> JOB_STALE for worker:<job>.
-        _t22_rows.append(["shop-sla-sweeper", "300", "2026-10-12 10:00:00+00", "true", ""])
+        _t22_rows.append(["shop-sla-sweeper", "300", "2026-10-12 10:00:00+00", "true", "", "true"])
         sigs, _ = collect_merchant_signals()
         assert open_merchant_incidents(sigs) == 1, "I1"
         assert _t22_created[0][:2] == ("JOB_STALE", "merchant:worker:shop-sla-sweeper"), _t22_created
@@ -2501,6 +2513,67 @@ def selftest():
     finally:
         ap.psql, ap.open_or_merge_incident = _t22_orig
     print("T-0322 I1-I4 (JOB_STALE): OK")
+
+    # T-1221 I5..I8: the fake DB evaluates the real WHERE clause and the real overdue column in sqlite
+    # (timestamps as epoch seconds), so a changed condition changes which rows come back.
+    _t1221_now = 2_000_000_000
+    _t1221_row = []
+
+    def _t1221_db(query):
+        if "to_regclass" in query:
+            return "t", 0
+        if "SELECT dedup_key FROM incidents" in query:
+            return "", 0
+        if "FROM worker_job_runs" not in query:
+            raise AssertionError(f"unexpected query in T-1221 selftest: {query}")
+        flag, pred = re.search(r", (\(.*\))::text FROM worker_job_runs WHERE (.*)$", query).groups()
+
+        def _to_sqlite(sql):
+            sql = re.sub(r"now\(\) - interval '(\d+) hours'", lambda m: f"({_t1221_now} - {int(m[1]) * 3600})", sql)
+            return re.sub(r"now\(\) - (\([^()]*\)) \* interval '1 second'", rf"({_t1221_now} - \1)", sql)
+
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE worker_job_runs (job, expect_every_s, last_started_at, last_finished_at, "
+                   "last_ok, last_error, runs_total)")
+        every, age_s, ok, err = _t1221_row
+        db.execute("INSERT INTO worker_job_runs VALUES ('geo-db-refresh', ?, ?, ?, ?, ?, 5)",
+                   (every, _t1221_now - age_s, _t1221_now - age_s, ok, err))
+        got = db.execute(f"SELECT {_to_sqlite(flag)} FROM worker_job_runs WHERE {_to_sqlite(pred)}").fetchall()
+        db.close()
+        return "\n".join(ap.SEP.join([
+            "geo-db-refresh", str(every), "2026-12-03 03:40:00+00", "true" if ok else "false", err or "",
+            "true" if stale else "false"]) for (stale,) in got), 0
+
+    def _t1221_signals(every, age_s, ok, err=None):
+        _t1221_row[:] = [every, age_s, ok, err]
+        sigs, evaluated = collect_merchant_signals()
+        assert "JOB_STALE" in evaluated, "T-1221: the source must have run"
+        return [x for x in sigs if x["kind"] == "JOB_STALE"]
+
+    _t1221_orig = ap.psql
+    try:
+        ap.psql = _t1221_db
+        _month, _day, _hour = 2_678_400, 86_400, 3_600
+        _err = "mktemp: Permission denied"
+        got = _t1221_signals(_month, 25 * _hour, False, _err)
+        assert len(got) == 1 and got[0]["evidence"]["last_error"] == _err and got[0]["evidence"]["last_ok"] is False, \
+            f"I5: {got}"
+        assert got[0]["what"] == f"worker job geo-db-refresh failed its last run and runs again only every {_month}s", \
+            f"I5 summary: {got}"
+        print("  I5 monthly, failed 25 h ago -> 1 JOB_STALE:", got[0]["what"], "| last_error:",
+              got[0]["evidence"]["last_error"])
+        assert _t1221_signals(_month, 2 * _hour, False, _err) == [], "I6: failed 2 h ago must not signal"
+        print("  I6 monthly, failed 2 h ago -> none")
+        assert _t1221_signals(_day, 25 * _hour, False, _err) == [], "I7: a daily job's failure must not signal"
+        print("  I7 daily, failed 25 h ago -> none")
+        assert _t1221_signals(_month, 10 * _day, True) == [], "I8: a successful monthly run must not signal"
+        print("  I8 monthly, ok 10 d ago -> none")
+        assert len(_t1221_signals(604_800, 25 * _hour, False, _err)) == 1, "I5: a weekly job counts as rare"
+        got = _t1221_signals(_day, 4 * _day, False, _err)
+        assert len(got) == 1 and "has not finished in 3x" in got[0]["what"], f"overdue summary: {got}"
+    finally:
+        ap.psql = _t1221_orig
+    print("T-1221 I5-I8 (JOB_STALE, failed rare job): OK")
 
     # T-0370 R1-R4 / G1-G2: JOB_STALE self-close from REMEDIATION_QUEUED + card age gate.
     import shutil as _shutil_t70
