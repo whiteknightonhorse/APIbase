@@ -29,7 +29,8 @@ const UA = 'APIbase.pro/1.0 (https://apibase.pro; mailto:contact@apibase.pro)';
  */
 export class DataCiteAdapter extends BaseAdapter {
   constructor() {
-    super({ provider: 'datacite', baseUrl: API_BASE });
+    // One timeout retry: 25 s + 1 s + 25 s = 51 s, under nginx's 60 s proxy_read_timeout.
+    super({ provider: 'datacite', baseUrl: API_BASE, timeoutMs: 25_000 });
   }
 
   protected buildRequest(req: ProviderRequest): {
@@ -59,7 +60,21 @@ export class DataCiteAdapter extends BaseAdapter {
       }
 
       case 'datacite.doi.lookup': {
-        const doi = encodeURIComponent(String(p.doi));
+        const bare = (typeof p.doi === 'string' ? p.doi.trim() : '').replace(
+          /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:)/i,
+          '',
+        );
+        if (!/^10\.\d{4,9}\/\S+$/.test(bare)) {
+          throw {
+            code: ProviderErrorCode.INPUT_REJECTED,
+            httpStatus: 422,
+            message: 'doi must look like 10.5281/zenodo.3233118',
+            provider: this.provider,
+            toolId: req.toolId,
+            durationMs: 0,
+          };
+        }
+        const doi = encodeURIComponent(bare);
         return { url: `${API_BASE}/dois/${doi}`, method: 'GET', headers };
       }
 

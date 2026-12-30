@@ -2704,7 +2704,11 @@
     "docs_url": "https://support.datacite.org/docs/api",
     "limit_proof": "DataCite REST API is fully public and open; no authentication required, no documented rate limits for read-only queries, CC0 metadata",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "timeout_ms": 25000
+    }
   },
   "ssbnorway": {
     "display_name": "Statistics Norway (SSB)",
