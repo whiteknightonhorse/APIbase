@@ -999,13 +999,7 @@
     "docs_url": "https://resend.com/pricing",
     "limit_proof": "Free: 3,000 emails/month, 100/day cap, 1 domain.",
     "moderation_class": "action",
-    "moderation_class_reviewed": true,
-    "probe": {
-      "url": "https://api.resend.com/domains",
-      "auth_env": "PROVIDER_KEY_RESEND",
-      "expect_status": [200],
-      "observe": true
-    }
+    "moderation_class_reviewed": true
   },
   "mastodon": {
     "display_name": "Mastodon (Fediverse)",
@@ -1629,7 +1623,7 @@
   },
   "geocodio": {
     "display_name": "Geocodio",
-    "health_url": "https://api.geocod.io/v1.7/lists?api_key=${PROVIDER_KEY_GEOCODIO}",
+    "health_url": "https://api.geocod.io/v1.7/geocode?q=1600+Pennsylvania+Ave+NW+Washington+DC&limit=1&api_key=${PROVIDER_KEY_GEOCODIO}",
     "limit_type": "daily",
     "free_limit": 2500,
     "reset_period": "daily",
@@ -1640,7 +1634,8 @@
     "probe": {
       "method": "GET",
       "expect_status": [200],
-      "observe": true
+      "observe": true,
+      "max_per_day": 4
     }
   },
   "autodev": {
@@ -3422,7 +3417,7 @@
   },
   "opentopography": {
     "display_name": "OpenTopography",
-    "health_url": "https://portal.opentopography.org/API/globaldem?demtype=SRTMGL1&south=46.498&north=46.502&west=7.998&east=8.002&outputFormat=AAIGrid&API_Key=${PROVIDER_KEY_OPENTOPO}",
+    "health_url": "https://portal.opentopography.org/API/otCatalog?productFormat=Raster&minx=-122&miny=37&maxx=-121&maxy=38&outputFormat=json&API_Key=${PROVIDER_KEY_OPENTOPO}",
     "limit_type": "daily",
     "free_limit": 5000,
     "reset_period": "daily",
@@ -3431,12 +3426,7 @@
     "pricing_note": "No public page states the config number in server-rendered text (JS-rendered, response-header-observed or sign-up-gated); checked 2026-10-05, verify in the vendor account. Missing on pages: 5000.",
     "limit_proof": "Free registered API key: 5,000 requests per 24-hour period (portal.opentopography.org/requestApiKey). Demo key: 50 req/day.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true,
-    "probe": {
-      "method": "GET",
-      "expect_status": [200],
-      "observe": true
-    }
+    "moderation_class_reviewed": true
   },
   "oecd-stats": {
     "display_name": "OECD Statistics",
@@ -3555,11 +3545,12 @@
     "moderation_class": "data",
     "moderation_class_reviewed": true,
     "probe": {
-      "url": "https://api.africa-api.com/v1/account/me",
+      "url": "https://api.africa-api.com/v1/countries?per_page=1",
       "auth_env": "PROVIDER_KEY_AFRICAAPI",
       "auth_optional": true,
       "expect_status": [200],
-      "observe": true
+      "observe": true,
+      "max_per_day": 4
     }
   },
   "hf_inference": {
