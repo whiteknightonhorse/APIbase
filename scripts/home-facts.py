@@ -81,6 +81,15 @@ def _num(n):
     return "{:,}".format(int(n))
 
 
+PREMIUM_PATH = "/api/v1/tools?tier=premium"
+
+
+def premium_cell(count):
+    if not count:
+        return "No tool on sale in this tier today"
+    return "%d tools today, listed at %s" % (count, PREMIUM_PATH)
+
+
 def token_values():
     """T-0532: {{tiers}}, {{rate_limits}}, {{free_tools_count}} rendered between comment markers."""
     d = _site_facts()
@@ -99,6 +108,8 @@ def token_values():
     vals = {
         "tiers": tiers,
         "tiers:premium": "$1+ (%d tools)" % t["premium"]["count"],
+        # T-1229: the third cell of the Premium row of the pricing table.
+        "tiers:premium-cell": premium_cell(t["premium"]["count"]),
         "rate-limits": limits,
         "free-tools": str(int(d["free_tools_count"])),
     }
@@ -119,7 +130,7 @@ def token_values():
 
 
 TOKEN_RE = re.compile(
-    r"<!--(tiers(?::premium)?|alert-rules|rate-limits|free-tools|cache-ttl|appeal-days|doc-date:[a-z]+)-->.*?"
+    r"<!--(tiers(?::premium(?:-cell)?)?|alert-rules|rate-limits|free-tools|cache-ttl|appeal-days|doc-date:[a-z]+)-->.*?"
     r"<!--/(?:tiers|alert-rules|rate-limits|free-tools|cache-ttl|appeal-days|doc-date)-->",
     re.S,
 )
@@ -131,6 +142,7 @@ TOKEN_RE = re.compile(
 # fails when a row matches zero or more than once (the anchor was edited away).
 MD_ANCHORS = [
     ("static/pricing.md", "tiers", r"(?m)^(Micro \(\d+ of the tools, under .*?\$1 and above\)\.)$"),
+    ("static/pricing.md", "tiers:premium-cell", r"(?m)^\| Premium \| \$1 and above \| (.+?) \|$"),
     ("static/pricing.md", "cache-ttl", r"cached per its own TTL \((.+?)\)"),
     ("static/pricing.md", "rate-limits", r"(?m)^Rate limits: (free: .*?)\.$"),
     ("static/llms.txt", "tiers:premium", r"tier=premium +# (.+)$"),
@@ -178,6 +190,8 @@ def render_tokens(s, path):
 
     def sub(m):
         v = vals[m.group(1)]
+        if m.group(1) == "tiers:premium-cell":  # only the HTML marker form links the path
+            v = v.replace(PREMIUM_PATH, '<a href="%s">%s</a>' % (PREMIUM_PATH, PREMIUM_PATH))
         return "<!--%s-->%s<!--/%s-->" % (m.group(1), v, m.group(1).split(":")[0])
 
     return TOKEN_RE.sub(sub, s)

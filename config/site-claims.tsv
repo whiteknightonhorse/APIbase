@@ -220,3 +220,5 @@ docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbas
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	Compare it as a decimal number, not as text	-	T-1124
 static/auth.md	https://apibase.pro/auth.md	must-contain	30 calls per address per hour	-	T-1142
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	settled even when the provider marks it as partial	-	T-1156
+static/pricing.html	https://apibase.pro/pricing	must-not-contain	Domain registration	-	T-1229
+static/pricing.md	https://apibase.pro/pricing.md	must-not-contain	Domain registration	-	T-1229

@@ -210,7 +210,7 @@ Every tool has a fixed, published USD price, set at or above the provider's cost
 |---|---|---|
 | Micro | under $0.01 | Free-upstream data — public government datasets, open-source lookups, simple reference data |
 | Standard | $0.01 – $0.99 | Most tools — weather, finance, geocoding, entertainment, e-commerce lookups |
-| Premium | $1 and above | Domain registration |
+| Premium | $1 and above | No tool on sale in this tier today |
 
 Micro (1266 of the tools, under $0.01). Standard (21 of the tools, $0.01–$0.99). Premium (0 of the tools, $1 and above).
 

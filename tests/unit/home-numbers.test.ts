@@ -281,3 +281,48 @@ describe('H5 status line', () => {
     );
   });
 });
+
+describe('T-1229 the Premium row of the pricing table follows the tier count', () => {
+  const render = (count: number) => {
+    const dir = mkdtempSync(join(tmpdir(), 'premium-cell-'));
+    mkdirSync(join(dir, 'static/.well-known'), { recursive: true });
+    for (const f of ['static/pricing.html', 'static/pricing.md', 'static/.well-known/mcp.json']) {
+      copyFileSync(join(ROOT, f), join(dir, f));
+    }
+    // Start from the stale hand-written cell, so only the generator can produce the expected text.
+    const stale = (f: string, rx: RegExp) =>
+      writeFileSync(join(dir, f), read(f).replace(rx, '$1Domain registration$2'));
+    stale('static/pricing.html', /(<!--tiers:premium-cell-->).*?(<!--\/tiers-->)/);
+    stale('static/pricing.md', /^(\| Premium \| \$1 and above \| ).*( \|)$/m);
+    const facts = JSON.parse(read('static/.well-known/site-facts.json'));
+    facts.tiers.premium.count = count;
+    writeFileSync(join(dir, 'static/.well-known/site-facts.json'), JSON.stringify(facts));
+    const run = () =>
+      execFileSync('python3', [join(ROOT, 'scripts/home-facts.py'), 'render'], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+    run();
+    const files = () =>
+      ['static/pricing.html', 'static/pricing.md'].map((f) => readFileSync(join(dir, f), 'utf8'));
+    const first = files();
+    expect(run()).toBe('');
+    expect(files()).toEqual(first);
+    return first;
+  };
+
+  it('count 0 says that no tool is on sale', () => {
+    const [html, md] = render(0);
+    expect(html).toContain(
+      '<!--tiers:premium-cell-->No tool on sale in this tier today<!--/tiers-->',
+    );
+    expect(md).toContain('| Premium | $1 and above | No tool on sale in this tier today |');
+  });
+
+  it('count 2 says `2 tools today`, with a link in the HTML page only', () => {
+    const [html, md] = render(2);
+    const path = '/api/v1/tools?tier=premium';
+    expect(html).toContain(`2 tools today, listed at <a href="${path}">${path}</a><!--/tiers-->`);
+    expect(md).toContain(`| Premium | $1 and above | 2 tools today, listed at ${path} |`);
+  });
+});
