@@ -116,7 +116,8 @@ describe('seed --only --dry-run on the drift ids (real config)', () => {
     for (const r of rows) {
       if (Number(r.price_usd) === 0) expect(r.status).toBe('unavailable');
     }
-    expect(rows.find((r) => r.tool_id === 'epa-aqs.monitors')?.status).toBe('healthy');
+    // T-1223: epa-aqs has no evidence for a zero cost, so a newly seeded row is not sold
+    expect(rows.find((r) => r.tool_id === 'epa-aqs.monitors')?.status).toBe('unavailable');
     expect(rows.find((r) => r.tool_id === 'clevelandart.artwork_search')?.status).toBe('healthy');
   });
 

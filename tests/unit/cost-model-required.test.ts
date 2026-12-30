@@ -40,6 +40,14 @@ export function costModelViolations(tools: Tool[], listed: Set<string>): string[
         );
       }
     }
+    if (has && Number(t.upstream_cost_usd) === 0) {
+      const freeModel = t.upstream_cost_model === 'free' || t.upstream_cost_model === 'free_tier';
+      if (!freeModel || !note) {
+        out.push(
+          `${where}: rule "zero-needs-evidence" — a zero upstream_cost_usd needs upstream_cost_model free or free_tier and a non-empty upstream_cost_note`,
+        );
+      }
+    }
     if (!(Number(t.price_usd) > 0)) continue;
     if (has) continue;
     const metered =
@@ -79,6 +87,23 @@ describe('T-SITE-E cost-model-required gate', () => {
     expect(v).toHaveLength(1);
     expect(v[0]).toContain('x.paid (x)');
     expect(v[0]).toContain('cost-model-required');
+  });
+
+  it('accepts a zero upstream cost only with a free model and a note', () => {
+    const base = { tool_id: 'z.a', provider: 'z', price_usd: '0.001', upstream_cost_usd: '0' };
+    const note = 'https://z.example/terms - no key';
+    const run = (extra: Partial<Tool>) => costModelViolations([{ ...base, ...extra }], new Set());
+    for (const bad of [
+      {},
+      { upstream_cost_model: 'free' },
+      { upstream_cost_model: 'flat', upstream_cost_note: note },
+    ]) {
+      const v = run(bad);
+      expect(v).toHaveLength(1);
+      expect(v[0]).toContain('zero-needs-evidence');
+    }
+    expect(run({ upstream_cost_model: 'free', upstream_cost_note: note })).toEqual([]);
+    expect(run({ upstream_cost_model: 'free_tier', upstream_cost_note: note })).toEqual([]);
   });
 
   it('rejects unknown model, missing note/URL, and stale md sections', () => {

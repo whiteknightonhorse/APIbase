@@ -90,7 +90,9 @@ describe('T-0352 margin-gate coverage', () => {
 
     spawnSync('python3', [script, '--apply']);
     const after = readFileSync(y, 'utf8');
-    expect(after).toContain('    price_usd: "0.001"\n    upstream_cost_usd: "0"\n');
-    expect(after.replace(/    upstream_cost_usd: "0"\n/g, '')).toBe(yamlText);
+    const added =
+      /    upstream_cost_usd: "0"\n    upstream_cost_model: free\n    upstream_cost_note: "[^\n]+"\n/;
+    expect(after).toMatch(new RegExp(`    price_usd: "0.001"\n${added.source}`));
+    expect(after.replace(added, '')).toBe(yamlText);
   });
 });
