@@ -306,7 +306,6 @@
     "education.paper_search": "healthy",
     "education.pubmed_search": "healthy",
     "email.validate": "healthy",
-    "email_verify.check": "healthy",
     "emsc.event_detail": "healthy",
     "emsc.search_earthquakes": "healthy",
     "ensembl.gene_lookup": "healthy",
@@ -1138,7 +1137,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 379,
+  "providers_count": 378,
   "rails": [
     "x402",
     "mpp",
@@ -1180,12 +1179,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 21,
+      "count": 20,
       "max_usd": 0.026,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1278,
+  "tools_count": 1277,
   "version": "2.3.0"
 }

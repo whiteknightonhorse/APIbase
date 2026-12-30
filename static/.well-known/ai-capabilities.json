@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-30T00:00:00Z",
-  "tools_count": 1278,
-  "providers_count": 379,
+  "tools_count": 1277,
+  "providers_count": 378,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1278 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1277 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -135,8 +135,8 @@
     },
     {
       "name": "messaging",
-      "tools": 10,
-      "providers": "Email Verify, Resend, Telegram, Twilio, Zerobounce",
+      "tools": 9,
+      "providers": "Resend, Telegram, Twilio, Zerobounce",
       "examples": "Call apibase.discover with category=\"messaging\" for the current tool list and descriptions."
     },
     {

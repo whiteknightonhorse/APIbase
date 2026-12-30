@@ -343,7 +343,6 @@ education.paper_details	education	0.002
 education.paper_search	education	0.002
 education.pubmed_search	education	0.002
 email.validate	zerobounce	0.026
-email_verify.check	email_verify	0.01
 emsc.event_detail	emsc	0.001
 emsc.search_earthquakes	emsc	0.002
 ensembl.gene_lookup	ensembl	0.002
