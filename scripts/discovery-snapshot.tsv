@@ -264,6 +264,10 @@ data-europa.theme_list	data-europa	0.001
 data-usa.cubes	data-usa	0.001
 data-usa.members	data-usa	0.001
 data-usa.query	data-usa	0.003
+datacite.client.search	datacite	0.001
+datacite.doi.lookup	datacite	0.001
+datacite.doi.search	datacite	0.001
+datacite.works.stats	datacite	0.002
 dblp.author	dblp	0.001
 dblp.search	dblp	0.001
 dbnomics.datasets	dbnomics	0.001
@@ -311,6 +315,9 @@ drought.national_stats	drought-monitor	0.001
 drought.weeks_in_drought	drought-monitor	0.001
 duckduckgo.instant_answer	duckduckgo	0.001
 duckduckgo.related_topics	duckduckgo	0.001
+dutchopendata.address_check	dutchopendata	0.007
+dutchopendata.knmi_observations	dutchopendata	0.007
+dutchopendata.water_level	dutchopendata	0.007
 ea-hydrology.readings_latest	ea-hydrology	0.001
 ea-hydrology.readings_range	ea-hydrology	0.002
 ea-hydrology.station_measures	ea-hydrology	0.001
@@ -508,6 +515,9 @@ global-health-covid.location_search	global-health-covid	0.001
 govuk.content	govuk	0.002
 govuk.organisations	govuk	0.001
 govuk.search	govuk	0.002
+gus-poland.data	gus-poland	0.002
+gus-poland.subjects	gus-poland	0.001
+gus-poland.variables	gus-poland	0.001
 hackernews.best_stories	hackernews	0.001
 hackernews.item_details	hackernews	0.001
 hackernews.new_stories	hackernews	0.001

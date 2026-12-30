@@ -55941,6 +55941,484 @@
         ]
       }
     },
+    "/api/v1/tools/datacite.doi.search/call": {
+      "post": {
+        "operationId": "datacite_doi_search",
+        "summary": "DataCite DOI Search",
+        "description": "Search 70M+ DataCite-registered DOIs for research outputs: datasets, software, preprints, journal articles, dissertations, and more. Filter by keyword, resource type (dataset/software/preprint/etc.), publication year, repository (Zenodo, Figshare, Dryad), or funder. Returns normalized metadata including title, creators, publisher, year, abstract, license, subjects, and usage metrics (views, downloads, citations). Results include facets for resource types and top providers. DataCite covers outputs from 3,500+ repositories worldwide including arXiv, Zenodo, Mendeley Data, and IEEE DataPort.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "datacite.doi.search"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Full-text search query across DOI metadata: titles, abstracts, creator names, subjects. Examples: \"climate change\", \"CRISPR gene editing\", \"COVID-19 epidemiology\"."
+                  },
+                  "resource_type": {
+                    "type": "string",
+                    "enum": [
+                      "dataset",
+                      "software",
+                      "text",
+                      "image",
+                      "audiovisual",
+                      "collection",
+                      "preprint",
+                      "journal-article",
+                      "conference-paper",
+                      "dissertation",
+                      "report",
+                      "model",
+                      "workflow",
+                      "computational-notebook",
+                      "other"
+                    ],
+                    "description": "Filter by DataCite resource type. \"dataset\" returns data files, \"software\" returns code repositories, \"preprint\" returns preprints (mostly arXiv/Zenodo), \"text\" includes general text outputs."
+                  },
+                  "publication_year": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2030,
+                    "description": "Filter by publication year (e.g. 2023). Returns only DOIs published in that calendar year."
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "description": "Filter by DataCite repository/client ID. Examples: \"cern.zenodo\" (Zenodo), \"figshare.ars\" (figshare), \"bl.mendeley\" (Mendeley Data), \"cos.osf\" (Open Science Framework). Get IDs from datacite.client.search."
+                  },
+                  "funder_id": {
+                    "type": "string",
+                    "description": "Filter by funder ROR ID or Crossref Funder ID. Examples: \"https://doi.org/10.13039/100000001\" (US NSF), \"https://doi.org/10.13039/100004440\" (Wellcome Trust)."
+                  },
+                  "sort": {
+                    "type": "string",
+                    "enum": [
+                      "relevance",
+                      "published",
+                      "-published",
+                      "created",
+                      "-created"
+                    ],
+                    "description": "Sort order for results. \"relevance\" (default) uses full-text score. \"-published\" returns newest first. \"published\" returns oldest first."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Number of results per page (1–50, default 10)."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Page number for pagination (default 1)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/datacite.doi.lookup/call": {
+      "post": {
+        "operationId": "datacite_doi_lookup",
+        "summary": "DataCite DOI Lookup",
+        "description": "Get full metadata for a specific DataCite DOI. Returns the complete scholarly metadata record: title, all creators with ORCID identifiers and affiliations, publisher, publication year, resource type, abstract, subjects, license, funding references (funder name, award number), related identifiers, language, formats, usage metrics (views, downloads, citations), and registration/update timestamps. Accepts bare DOI (e.g. \"10.5281/zenodo.3490396\") or full URL form. Most Zenodo, Dryad, Figshare, and institutional repository DOIs are registered with DataCite.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "datacite.doi.lookup"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "doi": {
+                    "type": "string",
+                    "description": "The DOI to look up. Accepts bare DOI (e.g. \"10.5281/zenodo.3490396\") or full URL form (\"https://doi.org/10.5281/zenodo.3490396\"). Must be a DataCite-registered DOI."
+                  }
+                },
+                "required": [
+                  "doi"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/datacite.works.stats/call": {
+      "post": {
+        "operationId": "datacite_works_stats",
+        "summary": "DataCite Works Statistics",
+        "description": "Get aggregated statistics across DataCite research outputs. Returns total DOI count, breakdown by resource type (datasets 70M+, software, preprints, journal articles, dissertations), registration year distribution, top contributing organizations (arXiv, CERN/Zenodo, Figshare, Mendeley), and top repositories. Optionally scope to a keyword query or specific resource type/year to get focused analytics. Useful for understanding the research landscape in a topic area — e.g. how many climate datasets exist, which repositories host the most neuroscience data.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "datacite.works.stats"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Optional keyword query to scope the statistics (e.g. \"machine learning\" returns stats only for ML-related DOIs). If omitted, stats cover all 70M+ DataCite works."
+                  },
+                  "resource_type": {
+                    "type": "string",
+                    "enum": [
+                      "dataset",
+                      "software",
+                      "text",
+                      "image",
+                      "audiovisual",
+                      "collection",
+                      "preprint",
+                      "journal-article",
+                      "conference-paper",
+                      "dissertation",
+                      "report",
+                      "model",
+                      "workflow",
+                      "computational-notebook",
+                      "other"
+                    ],
+                    "description": "Scope statistics to a single resource type (e.g. \"dataset\" to see dataset-specific provider breakdowns)."
+                  },
+                  "publication_year": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2030,
+                    "description": "Scope statistics to a specific publication year."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/datacite.client.search/call": {
+      "post": {
+        "operationId": "datacite_client_search",
+        "summary": "DataCite Repository Search",
+        "description": "Search the 3,500+ DataCite member repositories (called \"clients\") by name or keyword. Returns repository ID, name, symbol (short code like \"cern.zenodo\"), description, URL, and total DOI count. Repository IDs can be used with datacite.doi.search to filter results to a specific repository. Examples: Zenodo (cern.zenodo, 150K+ DOIs), figshare (figshare.ars, 42K+ DOIs), Mendeley Data (bl.mendeley, 10K+ DOIs), IEEE DataPort (ieee.dataport, 5K+ DOIs), Open Science Framework (cos.osf, 4K+ DOIs).",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "datacite.client.search"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Search DataCite member repositories by name or keyword. Examples: \"zenodo\", \"dryad\", \"figshare\", \"harvard\", \"pangaea\". Returns matching repositories with their DOI counts."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Number of repositories per page (1–50, default 10)."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Page number for pagination (default 1)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
     "/api/v1/tools/ssbnorway.search/call": {
       "post": {
         "operationId": "ssbnorway_search",
@@ -114366,6 +114844,349 @@
         ]
       }
     },
+    "/api/v1/tools/gus-poland.subjects/call": {
+      "post": {
+        "operationId": "gus-poland_subjects",
+        "summary": "Browse GUS Poland BDL Subject Tree",
+        "description": "Browse the topic hierarchy of Poland's official Local Data Bank (Bank Danych Lokalnych, GUS statistics office) — prices, demography, finance, environment, labour market, and more. Omit parent_id to list the 33 root topics, or pass a parent_id to list its children. Leaf subjects (has_variables=true) can be passed to gus-poland.variables. Data: bdl.stat.gov.pl (GUS BDL API v1), no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gus-poland.subjects"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parent_id": {
+                    "type": "string",
+                    "description": "BDL subject-tree node id to list children of (e.g. \"K15\" for PRICES, \"G186\" for a sub-topic). Omit to list the 33 root-level topic categories."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based page number (default 0)."
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Results per page, 1-100 (default 20)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/gus-poland.variables/call": {
+      "post": {
+        "operationId": "gus-poland_variables",
+        "summary": "Search GUS Poland BDL Variables",
+        "description": "Search for Polish official statistical variables by keyword (e.g. \"population\", \"unemployment\", \"average salary\"), or list all variables under a subject_id from gus-poland.subjects. Returns each variable's numeric variable_id and measurement unit, for use with gus-poland.data. Data: bdl.stat.gov.pl (GUS BDL API v1), no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.001000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "1000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gus-poland.variables"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Search variables by keyword in their name, e.g. \"population\", \"unemployment\", \"average salary\". Either query or subject_id is required."
+                  },
+                  "subject_id": {
+                    "type": "string",
+                    "description": "List all variables under a leaf subject id (hasVariables=true) from gus-poland.subjects, e.g. \"P1458\". Either query or subject_id is required."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based page number (default 0)."
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Results per page, 1-100 (default 20)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/gus-poland.data/call": {
+      "post": {
+        "operationId": "gus-poland_data",
+        "summary": "Get GUS Poland BDL Statistical Data",
+        "description": "Get statistical values for a variable_id from gus-poland.variables, broken down by territorial unit. Use unit_level (0=Poland, 1=macroregion, 2=voivodeship, 3=region, 4=subregion, 5=powiat, 6=gmina, 7=locality; default 2) to get all units at that level, or a specific unit_id (12-digit TERYT code, e.g. \"000000000000\" for all of Poland) for one unit's full series. Optionally filter by year(s). Data: bdl.stat.gov.pl (GUS BDL API v1), no auth required.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.002000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "2000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gus-poland.data"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "variable_id": {
+                    "type": "integer",
+                    "description": "Numeric variable id from gus-poland.variables (e.g. 4859 for \"wheat 1 dt\" procurement price)."
+                  },
+                  "unit_id": {
+                    "type": "string",
+                    "description": "BDL 12-digit territorial unit code to fetch a single unit's series (e.g. \"000000000000\" for all of Poland, \"011200000000\" for Małopolskie voivodeship). If set, unit_level is ignored."
+                  },
+                  "unit_level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7,
+                    "description": "Administrative level to break the data down by when unit_id is not set: 0=Poland, 1=macroregion, 2=voivodeship, 3=region, 4=subregion, 5=powiat (county), 6=gmina (municipality), 7=statistical locality. Default 2 (voivodeship)."
+                  },
+                  "year": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 10,
+                    "description": "One or more specific years to filter by, e.g. [2022, 2023]. Omit to return the full available history."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based page number (default 0)."
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Territorial units per page, 1-100 (default 20)."
+                  }
+                },
+                "required": [
+                  "variable_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
     "/api/v1/tools/inaturalist.taxa_search/call": {
       "post": {
         "operationId": "inaturalist_taxa_search",
@@ -140043,6 +140864,306 @@
                 },
                 "required": [
                   "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/dutchopendata.address_check/call": {
+      "post": {
+        "operationId": "dutchopendata_address_check",
+        "summary": "Dutch Open Data Address Check",
+        "description": "The provider checks one Dutch address per call (postcode and house number, or street, number and city) against the Dutch address register. Data: BAG (Kadaster), CC0; CBS figures, where included, CBS, CC BY 4.0. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.007000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dutchopendata.address_check"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "description": "One Dutch address: postcode and house number, or street, number and city (e.g. \"1012JS 1\" or \"Coolsingel 40 Rotterdam\")",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "q"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/dutchopendata.knmi_observations/call": {
+      "post": {
+        "operationId": "dutchopendata_knmi_observations",
+        "summary": "Dutch Open Data KNMI Observations",
+        "description": "The provider returns the current weather observations of one KNMI station in the Netherlands, chosen by station id, WMO number or name. Data: KNMI, CC BY 4.0. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.007000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dutchopendata.knmi_observations"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "station": {
+                    "type": "string",
+                    "description": "KNMI station: id (e.g. \"0-20000-0-06260\"), WMO number (e.g. \"06260\") or name (e.g. \"De Bilt\")",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "station"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/dutchopendata.water_level/call": {
+      "post": {
+        "operationId": "dutchopendata_water_level",
+        "summary": "Dutch Open Data Water Level",
+        "description": "The provider returns the water level at one Rijkswaterstaat location in the Netherlands, chosen by gauge code or name. Data: Rijkswaterstaat, public domain. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Dutch Open Data API.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.007000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "7000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dutchopendata.water_level"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string",
+                    "description": "Rijkswaterstaat gauge code (e.g. \"hoekvanholland\") or location name (e.g. \"Vlissingen\", \"Lobith\")",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "location"
                 ]
               }
             }

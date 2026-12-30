@@ -285,6 +285,9 @@
     "drought.weeks_in_drought": "healthy",
     "duckduckgo.instant_answer": "healthy",
     "duckduckgo.related_topics": "healthy",
+    "dutchopendata.address_check": "healthy",
+    "dutchopendata.knmi_observations": "healthy",
+    "dutchopendata.water_level": "healthy",
     "earthquake.count": "healthy",
     "earthquake.feed": "healthy",
     "earthquake.search": "healthy",
@@ -1133,7 +1136,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 377,
+  "providers_count": 380,
   "rails": [
     "x402",
     "mpp",
@@ -1167,7 +1170,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1253,
+      "count": 1263,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1181,6 +1184,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1273,
+  "tools_count": 1283,
   "version": "2.3.0"
 }
