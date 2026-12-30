@@ -189,7 +189,7 @@ Some providers are themselves paid per call over x402 or MPP. For them APIbase p
 - **Only paid buyers.** An upstream-paid tool is served only to a call paid over x402 or MPP; a prepaid-balance call gets 503 `tool_unavailable`. A paid upstream request is never retried.
 - **Receipt.** The public receipt carries the optional key `upstream_tx` (the provider-side settlement transaction) when the provider returned one.
 - **Partial results.** A provider's 200 answer is delivered unchanged and settled even when the provider marks it as partial (for example "degraded": true). The tool description says so where the provider has stated it.
-- **Metrics and alerts.** `upstream_pay_total{provider,result}`, `upstream_spend_usd_total{provider}`, `upstream_payer_balance_usd{rail}`; alerts: payer balance low (`UPSTREAM_PAYER_LOW_BALANCE_USD`, $5), daily cap hit, `upstream_loss` in the last hour.
+- **Metrics and alerts.** `upstream_pay_total{provider,result}`, `upstream_spend_usd_total{provider}`, `upstream_payer_balance_usd{rail}`; alerts: payer balance low (`UPSTREAM_PAYER_LOW_BALANCE_USD`, $5), daily cap hit, `upstream_loss` in the last hour. Each loss also writes one `upstream_loss` outbox row (once per request id, x402 and MPP buyers) that pages the operator.
 
 ## Authentication
 

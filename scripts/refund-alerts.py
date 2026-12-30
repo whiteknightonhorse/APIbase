@@ -9,6 +9,7 @@ REFUND-WALLET-1026 ruling-1). Replaces mpp-refund-owed-alerts.py. Scheduled ever
    recipient mismatch and key mismatch are CRITICAL and never deduped. Then marks the event processed.
 2. mpp_settle_unknown / mpp_settle_unmatched outbox events: paged once each (carried over).
    Kill file present: one page per UTC day while it exists.
+   upstream_loss (T-1222): paged once each, then marked processed (nothing is left to resolve).
 3. Debt side, from refund_ledger rows with status owed (external only; internal rows have their
    own status and are a QA line in the weekly summary): one row >= $1.00 (once per row), one
    wallet >= $5.00 in 24 h, >= 100 rows in the last hour.
@@ -147,19 +148,23 @@ def fetch_owed():
 
 
 def fetch_settle_events():
-    """mpp_settle_unknown / mpp_settle_unmatched outbox events not yet paged (payload.alerted_at).
-    Carried over from mpp-refund-owed-alerts.py: nobody else pages them. They are NOT marked processed
+    """mpp_settle_unknown / mpp_settle_unmatched / upstream_loss outbox events not yet paged
+    (payload.alerted_at): nobody else pages them. The mpp_settle_* rows are NOT marked processed
     (an operator resolves them); alerted_at only stops the repeat page."""
     raw, code = rc.sql("SELECT json_build_object('id', id, 'kind', event_type, 'payload', payload) FROM outbox "
-                       "WHERE event_type IN ('mpp_settle_unknown', 'mpp_settle_unmatched') "
+                       "WHERE event_type IN ('mpp_settle_unknown', 'mpp_settle_unmatched', 'upstream_loss') "
                        "AND processed = false AND payload->>'alerted_at' IS NULL ORDER BY id LIMIT 50")
     return None if code != 0 else [json.loads(x) for x in raw.splitlines() if x.strip()]
 
 
 def settle_page(ev, tg, internal_wallets=frozenset()):
     """Pure. mpp_settle_unmatched has its own text and an internal-wallet suffix (internal payers are
-    still paged); every other kind keeps the mpp_settle_unknown text."""
+    still paged); upstream_loss has its own text; every other kind keeps the mpp_settle_unknown text."""
     p = ev["payload"] if isinstance(ev["payload"], dict) else {}
+    if ev["kind"] == "upstream_loss":
+        return tg["refund_upstream_loss"].format(
+            provider=p.get("provider", "?"), tool=p.get("tool_id", "?"), amount=rc.fmt(p.get("loss_usd")),
+            tx=p.get("upstream_tx") or "unknown", event_id=ev["id"])
     payer = p.get("refund_to") or p.get("payer") or "?"
     fields = dict(kind=ev["kind"], tool=p.get("tool_id", "?"), amount=rc.fmt(p.get("amount_usd", p.get("amount"))),
                   payer=payer, tx=p.get("tx_hash", "unknown"), event_id=ev["id"])
@@ -171,7 +176,8 @@ def settle_page(ev, tg, internal_wallets=frozenset()):
 
 
 def mark_settle_alerted(ids):
-    return rc.sql("UPDATE outbox SET payload = payload || jsonb_build_object('alerted_at', now()::text) "
+    return rc.sql("UPDATE outbox SET payload = payload || jsonb_build_object('alerted_at', now()::text), "
+                  "processed = processed OR event_type = 'upstream_loss' "
                   f"WHERE id IN ({','.join(str(int(i)) for i in ids)})")[1]
 
 
@@ -290,6 +296,12 @@ def selftest():
     unk = settle_page({"id": 7, "kind": "mpp_settle_unknown", "payload": {"payer": "0xabc"}}, tg, {"0xabc"})
     assert unk == tg["refund_ev_settle_unknown"].format(kind="mpp_settle_unknown", tool="?", amount=rc.fmt(None),
                                                         payer="0xabc", tx="unknown", event_id=7)
+    loss = settle_page({"id": 11, "kind": "upstream_loss", "payload": {
+        "provider": "upmock", "tool_id": "upmock.read", "loss_usd": 0.02, "upstream_tx": "0xfeed"}}, tg)
+    assert loss == tg["refund_upstream_loss"].format(provider="upmock", tool="upmock.read", amount="0.02",
+                                                     tx="0xfeed", event_id=11)
+    assert "upmock" in loss and "0.02" in loss and "0xfeed" in loss and "{" not in loss
+    assert "unknown" in settle_page({"id": 12, "kind": "upstream_loss", "payload": {"upstream_tx": None}}, tg)
     event_page("refund_alert_unknown", "not-a-dict", tg)
     for kind, data in (("row", row(7, 1.5)), ("wallet", {"payer": "0x1", "total": Decimal(6), "n": 3}),
                        ("rate", {"n": 100, "tools": "t.x (100)"})):

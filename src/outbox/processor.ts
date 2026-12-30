@@ -42,6 +42,7 @@ const SHOP_WEBHOOK_EVENT_TYPES = [
  *   - form_submission / contact_message      → scripts/inbound-messages-alerts.py (processed=true there means "paged")
  *   - x402_settle_failed                     → scripts/x402-settle-leak-alerts.py
  *       (processed=true there means "paged")
+ *   - upstream_loss                          → scripts/refund-alerts.py (processed=true there means "paged")
  *   - mpp_refund_owed                        → legacy rows only; refunds owed are rows of
  *       refund_ledger since T-0551 (REFUND-WALLET-1026 ruling-1, see
  *       src/pipeline/stages/escrow-finalize.stage.ts). The worker must never

@@ -2,7 +2,7 @@ import { logger } from '../../config/logger';
 import { resolveAdapter } from '../../adapters/registry';
 import { isSideEffectTool } from '../side-effect-tools';
 import { type ProviderError, ProviderErrorCode } from '../../types/provider';
-import { type Stage, ok, err } from '../types';
+import { type Stage, type PipelineContext, ok, err } from '../types';
 import { recordProbeResult, type ProbeResult } from '../../jobs/provider-health.job';
 import { getPrisma } from '../../services/prisma.service';
 import { getSharedRedis } from '../../services/redis.service';
@@ -172,6 +172,7 @@ export const providerCallStage: Stage = {
       // with reason upstream_failed:<code> (the x402 buyer is simply never settled: the pipeline
       // stops here, before ESCROW_FINALIZE). A loss (paid upstream, no 200) goes into the note.
       const up = (error as { upstream?: UpstreamOutcome }).upstream;
+      if (up && up.lossUsd > 0) await recordUpstreamLoss(ctx, toolId, up);
       if (up && ctx.mppPaid) {
         // Lazy: escrow-finalize pulls the x402 settle stack (ESM jose) into every importer.
         const { recordMppRefundOwed } = await import('./escrow-finalize.stage');
@@ -209,6 +210,37 @@ export const providerCallStage: Stage = {
     }
   },
 };
+
+/**
+ * T-1222: one outbox row per request id for a loss (paid upstream, nothing delivered), any buyer
+ * rail; scripts/refund-alerts.py pages it. A failed insert never changes the buyer's response.
+ */
+async function recordUpstreamLoss(
+  ctx: PipelineContext,
+  toolId: string,
+  up: UpstreamOutcome,
+): Promise<void> {
+  const payload = {
+    request_id: ctx.requestId,
+    provider: up.provider,
+    tool_id: toolId,
+    loss_usd: up.lossUsd,
+    upstream_tx: up.tx,
+    buyer_rail: ctx.mppPaid ? 'mpp' : 'x402',
+  };
+  try {
+    await getPrisma().$executeRawUnsafe(
+      `INSERT INTO outbox (event_type, payload)
+       SELECT 'upstream_loss', $2::jsonb
+        WHERE NOT EXISTS (SELECT 1 FROM outbox
+                           WHERE event_type = 'upstream_loss' AND payload->>'request_id' = $1)`,
+      ctx.requestId,
+      JSON.stringify(payload),
+    );
+  } catch (err) {
+    logger.error({ err, ...payload }, 'upstream_loss outbox insert failed: nobody will be paged');
+  }
+}
 
 /**
  * T-09b: a failed PROVIDER_CALL never reaches LEDGER_WRITE — pipeline.ts

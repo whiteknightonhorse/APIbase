@@ -27,9 +27,11 @@ jest.mock('../../../src/jobs/provider-health.job', () => ({
 // not yet due (future timestamp), unlike the old static `{ __fake: 'prisma'
 // }` stub which had no providerStatus at all.
 let mockFindUnique: jest.Mock;
+const mockExecuteRaw = jest.fn();
 jest.mock('../../../src/services/prisma.service', () => ({
   getPrisma: jest.fn(() => ({
     providerStatus: { findUnique: (...args: unknown[]) => mockFindUnique(...args) },
+    $executeRawUnsafe: (...args: unknown[]) => mockExecuteRaw(...args),
   })),
 }));
 
@@ -50,6 +52,11 @@ function createFakeRedis() {
 }
 jest.mock('../../../src/services/redis.service', () => ({
   getSharedRedis: jest.fn(() => createFakeRedis()),
+}));
+
+// The MPP branch lazy-imports escrow-finalize (x402 settle stack); not under test here.
+jest.mock('../../../src/pipeline/stages/escrow-finalize.stage', () => ({
+  recordMppRefundOwed: jest.fn().mockResolvedValue(undefined),
 }));
 
 import { providerCallStage } from '../../../src/pipeline/stages/provider-call.stage';
@@ -439,5 +446,60 @@ describe('providerCallStage passive health signal (T-09b)', () => {
       expect(result.error.code).toBe(504);
       expect(result.error.error).toBe(ProviderErrorCode.TIMEOUT);
     }
+  });
+});
+
+describe('T-1222: an upstream loss writes an outbox row', () => {
+  beforeEach(() => {
+    mockResolveAdapter.mockReset();
+    mockExecuteRaw.mockReset().mockResolvedValue(1);
+    fakeRedisStore = new Map();
+    mockFindUnique = jest.fn().mockResolvedValue(null);
+  });
+
+  async function fail(rail: 'x402' | 'mpp', lossUsd: number) {
+    mockResolveAdapter.mockReturnValue({
+      call: jest.fn().mockRejectedValue({
+        code: ProviderErrorCode.UNAVAILABLE,
+        httpStatus: 502,
+        message: 'Upstream answered 500 after payment; you are not charged',
+        provider: 'upmock',
+        upstream: { provider: 'upmock', rail: 'x402', result: 'loss', lossUsd, tx: '0xfeed' },
+      }),
+    });
+    const ctx = makeCtx();
+    if (rail === 'x402') ctx.x402Paid = true;
+    else ctx.mppPaid = true;
+    return providerCallStage.execute(ctx);
+  }
+
+  it.each(['x402', 'mpp'] as const)('%s buyer: lossUsd 0.02 writes one row', async (rail) => {
+    await fail(rail, 0.02);
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(1);
+    const [sql, requestId, payload] = mockExecuteRaw.mock.calls[0] as [string, string, string];
+    expect(sql).toContain("SELECT 'upstream_loss'");
+    expect(requestId).toBe('req-1');
+    expect(JSON.parse(payload)).toEqual({
+      request_id: 'req-1',
+      provider: 'upmock',
+      tool_id: 'test.tool',
+      loss_usd: 0.02,
+      upstream_tx: '0xfeed',
+      buyer_rail: rail,
+    });
+  });
+
+  it('lossUsd 0 writes none', async () => {
+    await fail('x402', 0);
+    await fail('mpp', 0);
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+
+  it('an insert that throws leaves the error to the buyer unchanged', async () => {
+    const clean = await fail('x402', 0.02);
+    mockExecuteRaw.mockRejectedValue(new Error('pg down'));
+    const broken = await fail('x402', 0.02);
+    expect(broken.ok).toBe(false);
+    expect(broken.ok === false && broken.error).toEqual(clean.ok === false && clean.error);
   });
 });

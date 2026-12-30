@@ -351,6 +351,7 @@ groups:
       # T-0652 MppSettleUnmatched — critical
       # A USDC.e transfer into the revenue wallet matches no ledger/receipt/payment row.
       # -----------------------------------------------------------------------
+      # Voice: outbox mpp_settle_unmatched, paged by scripts/refund-alerts.py.
       - alert: MppSettleUnmatched
         expr: increase(mpp_settle_unmatched_total[1h]) > 0
         labels:
@@ -440,6 +441,7 @@ groups:
         annotations:
           summary: "a refund payout failed or expired in the last 24 h; its rows are owed again"
 
+      # Voice: outbox refund_alert, paged by scripts/refund-alerts.py.
       - alert: RefundRecipientMismatch
         expr: increase(refund_alerts_total{kind="refund_recipient_mismatch"}[24h]) > 0
         labels:
@@ -447,6 +449,7 @@ groups:
         annotations:
           summary: "a refund payout recipient differed from the ledger payer; the run was aborted"
 
+      # Voice: outbox refund_alert, paged by scripts/refund-alerts.py.
       - alert: RefundWalletKeyMismatch
         expr: increase(refund_alerts_total{kind="refund_wallet_key_mismatch"}[24h]) > 0
         labels:
@@ -470,6 +473,7 @@ groups:
         annotations:
           summary: "an upstream-paid provider reached UPSTREAM_DAILY_CAP_USD_PER_PROVIDER; its tools answer tool_unavailable until 00:00 UTC"
 
+      # Voice: outbox upstream_loss, paged by scripts/refund-alerts.py.
       - alert: UpstreamLoss
         expr: increase(upstream_pay_total{result="loss"}[1h]) > 0
         labels:
