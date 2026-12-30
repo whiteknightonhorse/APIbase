@@ -319,6 +319,13 @@ export const geoDbLoaded = new client.Gauge({
   registers: [register],
 });
 
+/** T-1220: modification time of the loaded database file, for the age alert. */
+export const geoDbFileMtimeSeconds = new client.Gauge({
+  name: 'geo_db_file_mtime_seconds',
+  help: 'Unix time of the loaded IP country database file (0 when none)',
+  registers: [register],
+});
+
 // ---------------------------------------------------------------------------
 // x402 self-hosted facilitator metrics (X402_FACILITATOR_MODE=local)
 // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /**
  * T-0567 L1-L5: UC-22 in-process IP country lookup (DB-IP Country Lite MMDB, fixture generated here).
  */
-import { mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('node:fs') as typeof import('node:fs');
 import { tmpdir } from 'node:os';
@@ -15,6 +15,7 @@ jest.mock('../../src/config/logger', () => ({
 
 import { countryOf, resetGeoLookupForTests } from '../../src/shop/geo-lookup';
 import { geoOf } from '../../src/shop/geo-headers';
+import { geoDbFileMtimeSeconds } from '../../src/services/metrics.service';
 
 const dir = mkdtempSync(join(tmpdir(), 'geo-'));
 const mmdb = join(dir, 'fixture.mmdb');
@@ -70,6 +71,28 @@ describe('countryOf / geoOf', () => {
     expect(geoOf({ headers, ip: '203.0.113.7' }).ip_country).toBe('CU');
     process.env.INTEGRATOR_GEO_HEADERS = 'trusted';
     expect(geoOf({ headers, ip: '203.0.113.7' }).ip_country).toBe('DE');
+  });
+});
+
+describe('T-1220 database file age gauge', () => {
+  const gauge = async (): Promise<number> => (await geoDbFileMtimeSeconds.get()).values[0].value;
+
+  it('after a load equals the file mtime in seconds', async () => {
+    const when = new Date('2026-10-28T09:47:00Z');
+    const f = join(dir, 'aged.mmdb');
+    writeFileSync(f, buildCountryMmdb([{ cidr: '203.0.113.0/24', country: 'CU' }]));
+    utimesSync(f, when, when);
+    process.env.GEO_MMDB_PATH = f;
+    expect(countryOf('203.0.113.7')).toBe('CU');
+    expect(await gauge()).toBe(statSync(f).mtimeMs / 1000);
+    expect(await gauge()).toBe(when.getTime() / 1000);
+  });
+
+  it('is 0 with no file', async () => {
+    geoDbFileMtimeSeconds.set(123);
+    process.env.GEO_MMDB_PATH = join(dir, 'absent.mmdb');
+    expect(countryOf('203.0.113.7')).toBeNull();
+    expect(await gauge()).toBe(0);
   });
 });
 

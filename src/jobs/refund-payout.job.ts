@@ -267,8 +267,27 @@ async function refreshLedgerGauges(): Promise<void> {
   }
 }
 
+/**
+ * T-1220: restore the last-run gauge after a worker restart. A missing or broken key leaves it
+ * untouched (0 = run time unknown). Never throws.
+ */
+export async function seedLastRunGauge(): Promise<void> {
+  try {
+    const redis = await ensureRedisConnected();
+    const raw = await redis.get(LAST_RUN_KEY);
+    if (raw === null) return;
+    const at = (JSON.parse(raw) as { at?: unknown } | null)?.at;
+    if (typeof at !== 'string') return;
+    const ms = Date.parse(at);
+    if (Number.isFinite(ms)) refundPayoutLastRunTimestamp.set(ms / 1000);
+  } catch (e) {
+    logger.warn({ err: String(e) }, 'refund payout: last run time not restored');
+  }
+}
+
 /** Worker boot: key guard + recovery of payouts a crash left behind. Never throws. */
 export async function bootRefundWallet(): Promise<void> {
+  await seedLastRunGauge();
   try {
     const store = makePrismaStore();
     const keys = currentKeys();

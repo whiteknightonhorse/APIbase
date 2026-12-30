@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import { resolve } from 'node:path';
 import { Reader, type CountryResponse } from 'mmdb-lib';
 import { logger } from '../config/logger';
-import { geoDbLoaded } from '../services/metrics.service';
+import { geoDbFileMtimeSeconds, geoDbLoaded } from '../services/metrics.service';
 
 /**
  * UC-22 IP country source of truth: an in-process lookup in the DB-IP Country Lite MMDB
@@ -47,10 +47,14 @@ function ensureLoaded(): Reader<CountryResponse> | null {
       closeSync(fd);
     }
     geoDbLoaded.set(1);
+    geoDbFileMtimeSeconds.set(loadedMtimeMs / 1000);
     return reader;
   } catch (err) {
     // an unreadable file after a refresh keeps the previous in-memory database serving
-    if (!reader) geoDbLoaded.set(0);
+    if (!reader) {
+      geoDbLoaded.set(0);
+      geoDbFileMtimeSeconds.set(0);
+    }
     warnOnce(err instanceof Error ? err.message : 'unreadable');
     return reader;
   }

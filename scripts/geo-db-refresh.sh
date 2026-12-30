@@ -25,7 +25,15 @@ fetch() { # url dest
 }
 
 THIS_MONTH="$(date -u +%Y-%m)"
-PREV_MONTH="$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m 2>/dev/null || true)"
+# Shell arithmetic: busybox `date` has no `-d`. The leading zero is cut so 08 and 09 are not octal.
+YEAR="$(date -u +%Y)"
+MONTH="$(date -u +%m)"
+MONTH="${MONTH#0}"
+if [ "$MONTH" -eq 1 ]; then
+  PREV_MONTH="$((YEAR - 1))-12"
+else
+  PREV_MONTH="$(printf '%s-%02d' "$YEAR" "$((MONTH - 1))")"
+fi
 
 GOT=""
 for ym in "$THIS_MONTH" $PREV_MONTH; do

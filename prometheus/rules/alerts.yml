@@ -375,7 +375,7 @@ groups:
       # Fix: run scripts/geo-db-refresh.sh (the monthly worker job geo-db-refresh failed or never ran).
       # -----------------------------------------------------------------------
       - alert: GeoDbMissing
-        expr: geo_db_loaded == 0
+        expr: geo_db_loaded{job="api"} == 0
         for: 1h
         labels:
           severity: warning
@@ -424,8 +424,10 @@ groups:
         annotations:
           summary: "a refund wallet is above the ceiling (REFUND_WALLET_CEILING_USD): stop funding it"
 
+      # 0 means the run time is unknown (no Redis key at boot); voice: JOB_STALE on worker_job_runs refund-payout
       - alert: RefundPayoutRunStale
-        expr: time() - refund_payout_last_run_timestamp > 8 * 86400
+        expr: time() - refund_payout_last_run_timestamp{job="worker"} > 8 * 86400
+        for: 1h
         labels:
           severity: warning
         annotations:
@@ -474,3 +476,15 @@ groups:
           severity: critical
         annotations:
           summary: "APIbase paid an upstream 402 without a delivered result (upstream_loss, bounded by max_price_usd); see the upstream_loss log line"
+
+      # -----------------------------------------------------------------------
+      # 41. GeoDbStale — warning (T-1220, AUDIT-1226-ALERTS)
+      # The loaded IP country database file is old: the monthly refresh is not landing.
+      # -----------------------------------------------------------------------
+      - alert: GeoDbStale
+        expr: geo_db_file_mtime_seconds{job="api"} > 0 and time() - geo_db_file_mtime_seconds{job="api"} > 45 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "IP country database older than 45 days - the monthly geo-db-refresh job is failing; see worker_job_runs"
