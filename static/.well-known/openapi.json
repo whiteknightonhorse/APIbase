@@ -141414,6 +141414,105 @@
         ]
       }
     },
+    "/api/v1/tools/scktokenrisk.token_risk/call": {
+      "post": {
+        "operationId": "scktokenrisk_token_risk",
+        "summary": "Space Command Kits Token Risk",
+        "description": "The provider returns its own risk score (0-100) for one token contract address, with a breakdown of liquidity, holder concentration and contract flags. The score is the provider's assessment, not APIbase's. The provider may have a chain paused; such a call fails and is not charged. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Space Command Kits.",
+        "x-payment-info": {
+          "protocols": [
+            "x402",
+            "mpp"
+          ],
+          "pricingMode": "fixed",
+          "price": "0.013000",
+          "offers": [
+            {
+              "method": "tempo",
+              "intent": "charge",
+              "amount": "13000",
+              "currency": "0x20C000000000000000000000b9537d11c60E8b50",
+              "chainId": 4217
+            },
+            {
+              "method": "evm",
+              "intent": "charge",
+              "amount": "13000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "chainId": 8453
+            }
+          ]
+        },
+        "x-payment-required": true,
+        "parameters": [
+          {
+            "name": "toolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scktokenrisk.token_risk"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "description": "Token contract address: 0x followed by 40 hex characters (e.g. \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\")",
+                    "maxLength": 42
+                  }
+                },
+                "required": [
+                  "address"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool execution result"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized — missing or invalid API key"
+          },
+          "402": {
+            "description": "Payment Required"
+          },
+          "404": {
+            "description": "Tool not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "description": "Internal server error"
+          },
+          "502": {
+            "description": "Provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "mppPayment": []
+          }
+        ]
+      }
+    },
     "/api/v1/tools/sckdnsaudit.email_security_audit/call": {
       "post": {
         "operationId": "sckdnsaudit_email_security_audit",

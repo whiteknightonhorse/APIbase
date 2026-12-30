@@ -8,7 +8,7 @@
       {
         "name": "apibase-tools",
         "type": "api-aggregation",
-        "description": "1283 API tools from 380 providers under one MCP endpoint, pay-per-call via x402 or MPP",
+        "description": "1284 API tools from 381 providers under one MCP endpoint, pay-per-call via x402 or MPP",
         "endpoint": "https://apibase.pro/mcp",
         "catalog": "https://apibase.pro/api/v1/tools"
       }
@@ -40,8 +40,8 @@
       "price_range_usd": {
         "min": 0.0005,
         "max": 0.026,
-        "p90": 0.002,
-        "text": "$0.0005–$0.026 per call (p90 $0.002)"
+        "p90": 0.003,
+        "text": "$0.0005–$0.026 per call (p90 $0.003)"
       },
       "wallet": "0x50EbDa9dA5dC19c302Ca059d7B9E06e264936480"
     },

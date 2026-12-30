@@ -991,6 +991,7 @@ scb.table_metadata	scb	0.002
 scb.table_query	scb	0.003
 sckcvecheck.package_cve_check	sckcvecheck	0.013
 sckdnsaudit.email_security_audit	sckdnsaudit	0.013
+scktokenrisk.token_risk	scktokenrisk	0.013
 screenshot.capture	apiflash	0.0091
 sdwis.enforcement	sdwis	0.001
 sdwis.service_areas	sdwis	0.001

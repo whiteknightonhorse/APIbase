@@ -1,6 +1,6 @@
 {
   "name": "APIbase",
-  "description": "Unified MCP gateway to 1283 API tools from 380 providers across 24 categories. Pay-per-call in USDC via x402 on Base (MCP and REST) or MPP on Tempo (REST).",
+  "description": "Unified MCP gateway to 1284 API tools from 381 providers across 24 categories. Pay-per-call in USDC via x402 on Base (MCP and REST) or MPP on Tempo (REST).",
   "url": "https://apibase.pro",
   "version": "2.3.0",
   "protocol": "MCP",
@@ -10,8 +10,8 @@
     "tools",
     "prompts"
   ],
-  "tools_count": 1283,
-  "providers_count": 380,
+  "tools_count": 1284,
+  "providers_count": 381,
   "authentication": {
     "schemes": [
       "bearer"

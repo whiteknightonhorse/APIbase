@@ -2,15 +2,15 @@
   "platform": "APIbase",
   "version": "2.3.0",
   "updated_at": "2026-12-30T00:00:00Z",
-  "tools_count": 1283,
-  "providers_count": 380,
+  "tools_count": 1284,
+  "providers_count": 381,
   "mcp_endpoint": "https://apibase.pro/mcp",
   "discovery": {
     "method": "MCP tool apibase.discover / GET /api/v1/discover",
     "tool_name": "apibase.discover",
     "rest_endpoint": "https://apibase.pro/api/v1/discover",
     "legacy_prompt": "discover_tools (kept for backward compatibility)",
-    "description": "Call apibase.discover to find tools by intent or category across 1283 tools instead of loading all schemas into context.",
+    "description": "Call apibase.discover to find tools by intent or category across 1284 tools instead of loading all schemas into context.",
     "examples": [
       {
         "args": {},
@@ -105,8 +105,8 @@
     },
     {
       "name": "crypto",
-      "tools": 26,
-      "providers": "Asterdex, Coingecko, Edgesignals, Hyperliquid, Polymarket",
+      "tools": 27,
+      "providers": "Asterdex, Coingecko, Edgesignals, Hyperliquid, Polymarket, Scktokenrisk",
       "examples": "Call apibase.discover with category=\"crypto\" for the current tool list and descriptions."
     },
     {

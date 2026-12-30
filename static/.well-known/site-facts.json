@@ -798,6 +798,7 @@
     "scb.table_query": "healthy",
     "sckcvecheck.package_cve_check": "healthy",
     "sckdnsaudit.email_security_audit": "healthy",
+    "scktokenrisk.token_risk": "healthy",
     "screenshot.capture": "healthy",
     "sdwis.enforcement": "healthy",
     "sdwis.service_areas": "healthy",
@@ -1122,12 +1123,12 @@
     "CACHE_SET",
     "RESPONSE"
   ],
-  "price_p90_usd": 0.002,
+  "price_p90_usd": 0.003,
   "price_range_usd": {
     "max": 0.026,
     "min": 0.0005,
-    "p90": 0.002,
-    "text": "$0.0005–$0.026 per call (p90 $0.002)"
+    "p90": 0.003,
+    "text": "$0.0005–$0.026 per call (p90 $0.003)"
   },
   "protocol_versions": [
     "2025-11-25",
@@ -1136,7 +1137,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 380,
+  "providers_count": 381,
   "rails": [
     "x402",
     "mpp",
@@ -1178,12 +1179,12 @@
       "min_usd": null
     },
     "standard": {
-      "count": 20,
+      "count": 21,
       "max_usd": 0.026,
       "min_usd": 0.01
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1283,
+  "tools_count": 1284,
   "version": "2.3.0"
 }
