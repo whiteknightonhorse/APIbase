@@ -993,10 +993,6 @@
     "who.indicator_data": "healthy",
     "who.indicator_search": "healthy",
     "who.indicators": "healthy",
-    "whois.availability": "healthy",
-    "whois.dns_lookup": "healthy",
-    "whois.lookup": "healthy",
-    "whois.reverse": "healthy",
     "whoisjson.ssl_check": "healthy",
     "whoisjson.subdomains": "healthy",
     "wikidata.entity": "healthy",
@@ -1123,12 +1119,12 @@
     "CACHE_SET",
     "RESPONSE"
   ],
-  "price_p90_usd": 0.003,
+  "price_p90_usd": 0.002,
   "price_range_usd": {
     "max": 0.026,
     "min": 0.0005,
-    "p90": 0.003,
-    "text": "$0.0005–$0.026 per call (p90 $0.003)"
+    "p90": 0.002,
+    "text": "$0.0005–$0.026 per call (p90 $0.002)"
   },
   "protocol_versions": [
     "2025-11-25",
@@ -1137,7 +1133,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 378,
+  "providers_count": 377,
   "rails": [
     "x402",
     "mpp",
@@ -1171,7 +1167,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1257,
+      "count": 1253,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1185,6 +1181,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1277,
+  "tools_count": 1273,
   "version": "2.3.0"
 }
