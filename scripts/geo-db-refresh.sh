@@ -11,6 +11,8 @@ TARGET="${GEO_MMDB_PATH:-$ROOT/data/geo/dbip-country-lite.mmdb}"
 BASE="https://download.db-ip.com/free"
 MIN_BYTES=1000000
 
+command -v strings >/dev/null 2>&1 || { echo "geo-db-refresh: strings not found" >&2; exit 1; }
+
 DIR="$(dirname "$TARGET")"
 mkdir -p "$DIR"
 TMP="$(mktemp -d "$DIR/.geo-refresh.XXXXXX")"
@@ -48,7 +50,8 @@ gzip -t "$TMP/db.gz" || { echo "geo-db-refresh: corrupt gzip" >&2; exit 1; }
 gzip -dc "$TMP/db.gz" >"$TMP/db.mmdb"
 SIZE="$(wc -c <"$TMP/db.mmdb")"
 [ "$SIZE" -ge "$MIN_BYTES" ] || { echo "geo-db-refresh: database too small ($SIZE bytes)" >&2; exit 1; }
-grep -qa "MaxMind.com" "$TMP/db.mmdb" || { echo "geo-db-refresh: not an MMDB file" >&2; exit 1; }
+# The marker lies in the last 128 KiB of an MMDB file, and BusyBox grep does not match it in raw binary.
+tail -c 131072 "$TMP/db.mmdb" | strings | grep -q "MaxMind.com" || { echo "geo-db-refresh: not an MMDB file" >&2; exit 1; }
 
 chmod 0644 "$TMP/db.mmdb"
 mv -f "$TMP/db.mmdb" "$TARGET"
