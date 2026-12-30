@@ -357,10 +357,17 @@ dbDescribe('shop quotes', () => {
     const m = await shop(OLD);
     const sku = await product(m, { price: 5 });
     const b = buyer();
-    for (let i = 0; i < 30; i++) await q(m, [{ sku }], b);
-    const e = await fail(q(m, [{ sku }], b));
-    expect([e.status, e.error_code]).toEqual([429, 'rate_limited']);
-    expect((await q(m, [{ sku }], buyer())).total_usd).toBe(5);
+    // T-1334: the limiter window is floor(now / 60 s), so all the quotes need one instant.
+    const at = Date.now();
+    deps.now = () => at;
+    try {
+      for (let i = 0; i < 30; i++) await q(m, [{ sku }], b);
+      const e = await fail(q(m, [{ sku }], b));
+      expect([e.status, e.error_code]).toEqual([429, 'rate_limited']);
+      expect((await q(m, [{ sku }], buyer())).total_usd).toBe(5);
+    } finally {
+      delete deps.now;
+    }
   }, 60_000);
 
   describe('REST', () => {
