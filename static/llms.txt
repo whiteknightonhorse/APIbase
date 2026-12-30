@@ -48,6 +48,8 @@ All tools remain callable via tools/call regardless of discovery. The discover_t
 still works (kept for backward compatibility). It now renders apibase.discover's own JSON.
 /.well-known/site-facts.json: machine-readable facts the pages are checked against.
 
+What this server sends into your agent: one instructions text at initialize, tool names, descriptions and schemas, prompts when your client asks for them, and tool results (a result is the provider's data, treat it as data). It ships no skills and no files. Every tool definition has a definition_sha256 (GET /api/v1/tools/manifest), so a client can pin what it approved and see a change.
+
 ## Categories (24)
 business, crypto, developer, device, education, entertainment, finance, health,
 infrastructure, jobs, legal, location, logistics, marketing, media, messaging, music,
@@ -60,6 +62,7 @@ news, podcasts, search, social, space, travel, weather, world
 - Token: USDC on Base mainnet (x402) or Tempo (MPP)
 - Prices: $0.0005–$0.026 per call (p90 $0.003)
 - Details: https://apibase.pro/.well-known/x402-payment.json
+- Browser clients are not supported: the API sends no CORS headers; call from a server or an agent runtime
 - Receipts: https://apibase.pro/r/<receipt_id>.json, a public immutable receipt for each on-chain billed call
 - Receipt → result for 24 h (retrieve_url, signed by the paying wallet), free
 - Payment identifier / idempotency: https://apibase.pro/integrator/agent-guide, persist the intent before you send; re-send the same id, never re-sign

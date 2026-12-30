@@ -36,6 +36,10 @@ On x402 a failed provider call is not settled, so nothing leaves your wallet. Re
 
 What counts as delivered: APIbase wrote a 2xx result that carries the provider's answer. An answer with no matches (an empty list) is delivered and charged. A provider error, a timeout, an unreadable answer or an empty one is a failed call: on x402 it is not settled, on MPP the refund is owed automatically. APIbase passes the fields of a provider's answer through unchanged and does not judge them; where a provider has told us that it charges for a partial answer, the tool description says so.
 
+## Can a web page in a browser call and pay?
+
+No. Calls are made from a server or an agent runtime. The API sends no CORS headers, so a script in a browser cannot read the PAYMENT-REQUIRED header, and an API key must never be placed in a web page.
+
 ## Are payments screened for sanctions?
 
 Yes. Paying wallets are screened before each settlement; a match is refused and the attempt is not charged. The countries and rules are in the [Terms, section 12a](/terms#12a-sanctions).

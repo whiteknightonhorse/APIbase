@@ -40,7 +40,7 @@ function validate(b: any, canonical: string): void {
       expect(b.publisher.sameAs).toContain('https://github.com/whiteknightonhorse/APIbase');
       break;
     case 'FAQPage':
-      expect(b.mainEntity).toHaveLength(12);
+      expect(b.mainEntity).toHaveLength(13);
       for (const q of b.mainEntity) {
         expect(q['@type']).toBe('Question');
         expect(q.name).toMatch(/\?$/);

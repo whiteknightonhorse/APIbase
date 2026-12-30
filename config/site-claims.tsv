@@ -225,3 +225,7 @@ static/pricing.md	https://apibase.pro/pricing.md	must-not-contain	Domain registr
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	What counts as delivered	-	T-1230
 static/pricing.html	https://apibase.pro/pricing	must-contain	What counts as delivered	-	T-1230
 static/faq.md	https://apibase.pro/faq.md	must-contain	What counts as delivered	-	T-1230
+static/llms.txt	https://apibase.pro/llms.txt	must-contain	Browser clients are not supported	-	T-1231
+static/llms.txt	https://apibase.pro/llms.txt	must-contain	It ships no skills and no files	-	T-1231
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	using the payer credential	-	T-1231
+static/faq.md	https://apibase.pro/faq.md	must-contain	Can a web page in a browser call and pay?	-	T-1231
