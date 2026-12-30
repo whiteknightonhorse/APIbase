@@ -337,6 +337,43 @@ groups:
           summary: "x402 local settle error rate > 5% over 10m — investigate RPC / operator signer"
 
       # -----------------------------------------------------------------------
+      # T-1226 Base RPC reserve share: reserve successes over all successful requests.
+      # -----------------------------------------------------------------------
+      - alert: X402RpcReserveShareHigh
+        expr: |
+          sum(increase(x402_rpc_fallback_used_total[1h]))
+            / (sum(increase(x402_rpc_requests_total{outcome="success"}[1h])) > 0) > 0.25
+        labels:
+          severity: warning
+        annotations:
+          summary: "more than 25% of successful Base RPC requests over 1h were served by the reserve host"
+
+      - alert: X402RpcReserveShareCritical
+        expr: |
+          sum(increase(x402_rpc_fallback_used_total[6h]))
+            / (sum(increase(x402_rpc_requests_total{outcome="success"}[6h])) > 0) > 0.60
+        labels:
+          severity: critical
+        annotations:
+          summary: "more than 60% of successful Base RPC requests over 6h were served by the reserve host"
+
+      # The gauge is set by the hourly x402-health probe, so one failed probe holds until the next.
+      - alert: X402RpcFallbackProbeFailed
+        expr: x402_rpc_fallback_ok == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "the Base RPC fallback host does not answer the hourly probe"
+
+      - alert: X402SettleRpcOutage
+        expr: increase(x402_settle_rpc_outage_total[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "an x402 settle did not succeed while all configured Base RPC hosts were failing"
+
+      # -----------------------------------------------------------------------
       # T-0652 MppRefundLedgerGap — warning
       # The settlement-side reconcile job booked a refund-owed row the writer lost.
       # -----------------------------------------------------------------------

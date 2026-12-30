@@ -119,6 +119,30 @@ export const x402RpcFallbackUsedTotal = new client.Counter({
   registers: [register],
 });
 
+// T-1226: every Base RPC request per host; `error` = the request to that host threw (after retries).
+export const x402RpcRequestsTotal = new client.Counter({
+  name: 'x402_rpc_requests_total',
+  help: 'Base RPC requests by host and outcome',
+  labelNames: ['host', 'outcome'] as const, // outcome: success | error
+  registers: [register],
+});
+
+// T-1226: reserve reachability as last seen by the hourly probe. The label keeps the series absent
+// in processes that never probe (an unlabeled gauge would read 0 there).
+export const x402RpcFallbackOk = new client.Gauge({
+  name: 'x402_rpc_fallback_ok',
+  help: 'Last probe of the Base RPC fallback host answered (1) or not (0)',
+  labelNames: ['host'] as const,
+  registers: [register],
+});
+
+// T-1226: a settle that did not succeed while every configured Base RPC host failed a request.
+export const x402SettleRpcOutageTotal = new client.Counter({
+  name: 'x402_settle_rpc_outage_total',
+  help: 'x402 settles that did not succeed while all configured Base RPC hosts failed',
+  registers: [register],
+});
+
 // T-0339 (finding 048): a paid request reached LEDGER_WRITE with no escrow and no on-chain ledger
 // entry, so nothing recorded it. Expected to stay 0.
 export const ledgerPaidWithoutEscrowTotal = new client.Counter({

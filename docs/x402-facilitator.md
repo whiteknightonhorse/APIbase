@@ -129,6 +129,10 @@ Alerts in `prometheus/rules/alerts.yml`:
 
 - `X402OperatorWalletLowBalance` (critical) — fires at <0.005 ETH for 5 min.
 - `X402LocalSettleErrorRate` (warning) — fires at error rate >5% over 10 min.
+- `X402RpcReserveShareHigh` (warning) — the reserve served >25% of successful Base RPC requests over 1 h.
+- `X402RpcReserveShareCritical` (critical) — the reserve served >60% of them over 6 h.
+- `X402RpcFallbackProbeFailed` (critical) — the reserve's hourly probe has read as failed for 10 min.
+- `X402SettleRpcOutage` (critical) — a settle did not succeed while all configured Base RPC hosts were failing.
 
 ## Reproducing the pattern
 
@@ -182,7 +186,7 @@ That's the whole thing.
 - Operator wallet **never** holds USDC. If the key is compromised, attacker gets unspent gas (small dollar amount). Customer USDC is on the receiver wallet which has no private key in the runtime environment at all.
 - The operator wallet also broadcasts the refund authorizations that the Base refund wallet signs (EIP-3009 `transferWithAuthorization`, see [payments.md](payments.md#refunds-owed-by-apibase)). It still pays gas only and never holds or signs USDC.
 - Operator key rotation: generate new key, drain remaining ETH from old → new, swap value in `.env`, restart api+worker.
-- Public RPC (`https://mainnet.base.org`) has no SLA; the optional private reserve is described in [payments.md](payments.md) (Base RPC).
+- Public RPC (`https://mainnet.base.org`) has no SLA; the optional private reserve is described in [payments.md](payments.md) (Base RPC). Requests are counted per host in `x402_rpc_requests_total{host,outcome}`, reserve successes also in `x402_rpc_fallback_used_total{host}`.
 
 ## Status
 

@@ -9,6 +9,7 @@ import type {
   SupportedResponse,
 } from '@x402/core/types';
 import { encodeFunctionData, getAddress, parseAbi, parseSignature, type Hex } from 'viem';
+import { watchSettleRpc } from './base-transport';
 import { getOperatorWallet } from './operator-signer';
 import { withOperatorLock } from './operator-lock';
 
@@ -142,6 +143,13 @@ export class LocalFacilitatorClient implements FacilitatorClient {
     paymentPayload: PaymentPayload,
     paymentRequirements: PaymentRequirements,
   ): Promise<SettleResponse> {
+    return watchSettleRpc(() => this.settleOnce(paymentPayload, paymentRequirements));
+  }
+
+  private async settleOnce(
+    paymentPayload: PaymentPayload,
+    paymentRequirements: PaymentRequirements,
+  ): Promise<SettleResponse> {
     const start = performance.now();
     try {
       const result = await withOperatorLock(this.operatorAddress, () =>
@@ -184,6 +192,15 @@ export class LocalFacilitatorClient implements FacilitatorClient {
    * cannot settle this shape.
    */
   async settleFeeSplit(
+    auth1: Eip3009Authorization,
+    sig1: string,
+    auth2: Eip3009Authorization,
+    sig2: string,
+  ): Promise<SettleResponse> {
+    return watchSettleRpc(() => this.settleFeeSplitOnce(auth1, sig1, auth2, sig2));
+  }
+
+  private async settleFeeSplitOnce(
     auth1: Eip3009Authorization,
     sig1: string,
     auth2: Eip3009Authorization,

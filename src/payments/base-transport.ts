@@ -5,9 +5,14 @@
  * serves a request on the reserve host after the primary failed. Only the hostname is ever
  * logged or used as a metric label: reserve URLs may carry an API key in the path.
  */
-import { fallback, http, type Transport } from 'viem';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { fallback, http, HttpRequestError, TimeoutError, type Transport } from 'viem';
 import { logger } from '../config/logger';
-import { x402RpcFallbackUsedTotal } from '../services/metrics.service';
+import {
+  x402RpcFallbackUsedTotal,
+  x402RpcRequestsTotal,
+  x402SettleRpcOutageTotal,
+} from '../services/metrics.service';
 
 export interface BaseTransportConfig {
   readonly baseRpcUrls: readonly string[];
@@ -38,6 +43,55 @@ function noteFallbackUsed(url: unknown): void {
     lastLogAt = now;
     logger.warn({ host }, `x402 rpc: primary failed, fallback ${host} used`);
   }
+}
+
+const settleWatch = new AsyncLocalStorage<{ allHostsFailed: boolean }>();
+
+/** T-1226: count a settle that did not succeed while all Base RPC hosts failed one of its requests. */
+export async function watchSettleRpc<T extends { success: boolean }>(
+  settle: () => Promise<T>,
+): Promise<T> {
+  const seen = { allHostsFailed: false };
+  let succeeded = false;
+  try {
+    const result = await settleWatch.run(seen, settle);
+    succeeded = result.success;
+    return result;
+  } finally {
+    if (!succeeded && seen.allHostsFailed) x402SettleRpcOutageTotal.inc();
+  }
+}
+
+/**
+ * Count each request of one host. `last` marks the host tried last: when it fails to answer
+ * (HTTP error or timeout, not an RPC verdict such as a revert), every configured host has failed.
+ */
+function counted(t: Transport, url: string, last: boolean): Transport {
+  const host = rpcHost(url);
+  // Start both series at 0 so increase() sees the first event.
+  x402RpcRequestsTotal.inc({ host, outcome: 'success' }, 0);
+  x402RpcRequestsTotal.inc({ host, outcome: 'error' }, 0);
+  return ((args) => {
+    const inner = t(args);
+    const req = inner.request;
+    return {
+      ...inner,
+      request: async (...a: Parameters<typeof req>) => {
+        try {
+          const result = await req(...a);
+          x402RpcRequestsTotal.inc({ host, outcome: 'success' });
+          return result;
+        } catch (err) {
+          x402RpcRequestsTotal.inc({ host, outcome: 'error' });
+          const seen = settleWatch.getStore();
+          if (last && seen && (err instanceof HttpRequestError || err instanceof TimeoutError)) {
+            seen.allHostsFailed = true;
+          }
+          throw err;
+        }
+      },
+    };
+  }) as Transport;
 }
 
 /** Replace every configured RPC URL (and its path, which may carry a key) with its host. */
@@ -110,14 +164,14 @@ export function baseTransport(cfg: BaseTransportConfig): Transport {
   const [primary, reserve] = cfg.baseRpcUrls;
   if (!reserve) {
     return sanitized(
-      http(primary, { retryCount: 2, retryDelay: 200, timeout: 10_000 }),
+      counted(http(primary, { retryCount: 2, retryDelay: 200, timeout: 10_000 }), primary, true),
       cfg.baseRpcUrls,
     );
   }
   const inner = fallback(
     [
-      http(primary, { retryCount: 2, retryDelay: 200, timeout: 10_000 }),
-      http(reserve, { retryCount: 1, timeout: 10_000 }),
+      counted(http(primary, { retryCount: 2, retryDelay: 200, timeout: 10_000 }), primary, false),
+      counted(http(reserve, { retryCount: 1, timeout: 10_000 }), reserve, true),
     ],
     { rank: false, retryCount: 0 },
   );

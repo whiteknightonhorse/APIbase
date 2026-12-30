@@ -5,7 +5,8 @@ import { getCdpConfig } from '../config/cdp.config';
 import { getX402Config } from '../config/x402.config';
 import { buildCdpAuthHeadersFn } from '../services/cdp-jwt.service';
 import { getOperatorWallet, weiToEth } from '../payments/operator-signer';
-import { x402OperatorEthBalance } from '../services/metrics.service';
+import { x402OperatorEthBalance, x402RpcFallbackOk } from '../services/metrics.service';
+import { rpcHost } from '../payments/base-transport';
 import { getMppConfig } from '../config/mpp.config';
 import { getPrisma } from '../services/prisma.service';
 
@@ -94,9 +95,11 @@ async function probeRpc(url: string): Promise<boolean> {
 async function runBaseRpcProbe(redis: Redis): Promise<void> {
   const [primary, reserve] = getX402Config().baseRpcUrls;
   const primaryOk = await probeRpc(primary);
+  const reserveOk = reserve ? await probeRpc(reserve) : undefined;
+  if (reserve) x402RpcFallbackOk.set({ host: rpcHost(reserve) }, reserveOk ? 1 : 0);
   const fields: Record<string, string> = {
     rpc_primary_ok: String(primaryOk),
-    rpc_fallback_ok: reserve ? String(await probeRpc(reserve)) : 'n/a',
+    rpc_fallback_ok: reserveOk === undefined ? 'n/a' : String(reserveOk),
     last_check: new Date().toISOString(),
   };
   try {
