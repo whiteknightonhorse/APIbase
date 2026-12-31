@@ -2,7 +2,7 @@
   "absent_endpoints": [
     "/api/v1/agents/rotate"
   ],
-  "alert_rules_count": 50,
+  "alert_rules_count": 51,
   "cache_ttl_seconds": {
     "max": 2592000,
     "max_days": 30,
