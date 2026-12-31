@@ -35,6 +35,8 @@ export interface BatchCallResult {
   error?: string;
   cost_usd: number;
   duration_ms: number;
+  /** T-1238: the item is the stored answer of an earlier call with the same idempotency key. */
+  idempotent_replay?: boolean;
 }
 
 export interface BatchResponse {

@@ -31,6 +31,8 @@ export const X_PAYER_ADDRESS = 'x-payer-address';
 export const X_PAYER_SIGNATURE = 'x-payer-signature';
 /** T-0526: 'false' when the answer was served inside the dedup window without a charge. */
 export const X_APIBASE_CHARGED = 'x-apibase-charged';
+/** T-1238: 'true' when a repeat of a finished keyed call is answered with the stored first answer. */
+export const X_APIBASE_IDEMPOTENT_REPLAY = 'x-apibase-idempotent-replay';
 /** T-0596: x402 settle outcome the REST response could not carry in PAYMENT-RESPONSE: pending | failed. */
 export const X_APIBASE_SETTLE = 'x-apibase-settle';
 export const X_ROBOTS_TAG = 'x-robots-tag';

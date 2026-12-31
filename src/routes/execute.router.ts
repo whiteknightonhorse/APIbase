@@ -26,6 +26,7 @@ import {
   X_APIBASE_RECEIPT,
   X_APIBASE_RETRIEVE,
   X_APIBASE_CHARGED,
+  X_APIBASE_IDEMPOTENT_REPLAY,
   X_APIBASE_SETTLE,
   resolveX402PaymentHeader,
 } from '../config/http-headers';
@@ -137,6 +138,15 @@ executeRouter.post(
       }
 
       const status = result.error.code || 500;
+
+      // T-1238: a repeat of a finished keyed call returns the stored first answer as it was. The
+      // record belongs to the first call, so nothing is finalized, settled or recorded here.
+      if (result.error.error === 'idempotency_hit') {
+        res.setHeader(X_APIBASE_IDEMPOTENT_REPLAY, 'true');
+        if (status >= 200 && status < 300) res.setHeader(X_APIBASE_CHARGED, 'false');
+        res.status(status).type('application/json').send(result.error.message);
+        return;
+      }
 
       if (status === 402) {
         const priceUsd = (result.error.extra?.price_usd as number) ?? 0;

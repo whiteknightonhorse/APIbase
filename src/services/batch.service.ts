@@ -137,7 +137,7 @@ async function executeSingleCall(
 
   if (result.ok) {
     await finalizePipelineIdempotency(
-      ctx,
+      result.value,
       'SUCCESS',
       result.value.responseStatus || 200,
       JSON.stringify(result.value.responseBody),
@@ -149,6 +149,11 @@ async function executeSingleCall(
       cost_usd: result.value.finalCost ?? 0,
       duration_ms: durationMs,
     };
+  }
+
+  // T-1238: a repeat of a finished keyed item returns the stored first answer, not charged.
+  if (result.error.error === 'idempotency_hit') {
+    return replayedItem(call.tool_id, result.error.code, result.error.message, durationMs);
   }
 
   const errorMessage = explainBatchError(call, result.error);
@@ -165,4 +170,32 @@ async function executeSingleCall(
     cost_usd: 0,
     duration_ms: durationMs,
   };
+}
+
+function replayedItem(
+  toolId: string,
+  status: number,
+  body: string,
+  durationMs: number,
+): BatchCallResult {
+  const base = {
+    tool_id: toolId,
+    cost_usd: 0,
+    duration_ms: durationMs,
+    idempotent_replay: true,
+  };
+  if (status >= 200 && status < 300) {
+    return { ...base, status: 'success', data: JSON.parse(body) as unknown };
+  }
+  return { ...base, status: 'error', error: storedErrorMessage(body) };
+}
+
+/** The `message` of a stored error body, else the stored text. */
+function storedErrorMessage(body: string): string {
+  try {
+    const message = (JSON.parse(body) as { message?: unknown } | null)?.message;
+    return typeof message === 'string' ? message : body;
+  } catch {
+    return body;
+  }
 }

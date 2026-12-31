@@ -183,6 +183,7 @@ jest.mock('../../src/pipeline/stages/response.stage', () => ({
 import { registerTools, type PaymentContext } from '../../src/mcp/tool-adapter';
 import { TOOL_DEFINITIONS } from '../../src/mcp/tool-definitions';
 import { executeRouter } from '../../src/routes/execute.router';
+import { runBatch } from '../../src/services/batch.service';
 
 const KEY = 'k'.repeat(20);
 const def = TOOL_DEFINITIONS[0];
@@ -332,7 +333,7 @@ describe('REST keyed call (T-1104)', () => {
     expect((await post()).status).toBe(422);
     const repeat = await post();
     expect(repeat.status).toBe(422);
-    expect(await repeat.json()).toMatchObject({ error: 'idempotency_hit', cached: true });
+    expect(await repeat.json()).toMatchObject({ error: 'provider_rejected' });
     expect(mockSeen.provider).toBe(1);
   });
 
@@ -342,5 +343,101 @@ describe('REST keyed call (T-1104)', () => {
     mockPlan.rateLimited = false;
     expect((await post()).status).toBe(200);
     expect(mockSeen).toEqual({ escrow: 1, provider: 1, settle: 1 });
+  });
+});
+
+describe('replay shape on REST and in a batch (T-1238)', () => {
+  let server: http.Server;
+  let url: string;
+  beforeAll((done) => {
+    const app = express();
+    app.use(express.json());
+    app.use(executeRouter);
+    server = app.listen(0, () => {
+      url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/tools/x.y/call`;
+      done();
+    });
+  });
+  afterAll((done) => {
+    server.close(done);
+  });
+
+  const post = (key: string | null = KEY) =>
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(key ? { 'x-idempotency-key': key } : {}),
+      },
+      body: '{}',
+    });
+
+  // No pre-set agent id: the REST batch path, AUTH returns a copy.
+  const batch = (key: string | null = KEY) =>
+    runBatch({
+      parentRequestId: 'req-b',
+      calls: [{ tool_id: 'x.y', params: {}, ...(key ? { idempotency_key: key } : {}) }],
+      maxParallel: 1,
+    });
+
+  it('a (m1): a REST repeat of a success is the first answer itself, not charged', async () => {
+    const first = await post();
+    const firstBody = await first.text();
+    const repeat = await post();
+    expect(repeat.status).toBe(200);
+    expect(await repeat.text()).toBe(firstBody);
+    expect(repeat.headers.get('x-apibase-idempotent-replay')).toBe('true');
+    expect(repeat.headers.get('x-apibase-charged')).toBe('false');
+    expect(repeat.headers.get('content-type')).toBe(first.headers.get('content-type'));
+    expect(repeat.headers.get('payment-response')).toBeNull();
+    expect(mockSeen).toEqual({ escrow: 1, provider: 1, settle: 1 });
+  });
+
+  it('b: a REST repeat of a failure is the same status and bytes, no charged header', async () => {
+    mockPlan.providerFail = true;
+    const first = await post();
+    const firstBody = await first.text();
+    mockPlan.providerFail = false;
+    const repeat = await post();
+    expect(first.status).toBe(422);
+    expect(repeat.status).toBe(422);
+    expect(await repeat.text()).toBe(firstBody);
+    expect(repeat.headers.get('x-apibase-idempotent-replay')).toBe('true');
+    expect(repeat.headers.get('x-apibase-charged')).toBeNull();
+    expect(mockSeen.provider).toBe(1);
+  });
+
+  it('c (m2): a repeated batch item returns the first data, cost 0', async () => {
+    const first = (await batch()).results[0];
+    const repeat = (await batch()).results[0];
+    expect(first.status).toBe('success');
+    expect(repeat).toMatchObject({ status: 'success', cost_usd: 0, idempotent_replay: true });
+    expect(repeat.data).toEqual(first.data);
+    expect(mockSeen.provider).toBe(1);
+  });
+
+  it('d: a repeated failed batch item returns the same error', async () => {
+    mockPlan.providerFail = true;
+    const first = (await batch()).results[0];
+    mockPlan.providerFail = false;
+    const repeat = (await batch()).results[0];
+    expect(first.status).toBe('error');
+    expect(repeat).toMatchObject({
+      status: 'error',
+      error: first.error,
+      cost_usd: 0,
+      idempotent_replay: true,
+    });
+    expect(mockSeen.provider).toBe(1);
+  });
+
+  it('e: an unkeyed REST call and batch item carry no replay header or field', async () => {
+    for (let i = 0; i < 2; i++) {
+      const res = await post(null);
+      expect(res.headers.get('x-apibase-idempotent-replay')).toBeNull();
+      expect(res.headers.get('x-apibase-charged')).toBeNull();
+      expect((await batch(null)).results[0]).not.toHaveProperty('idempotent_replay');
+    }
+    expect(mockSeen.provider).toBe(4);
   });
 });

@@ -301,6 +301,8 @@ function fakeRes() {
     status: (c: number) => typeof res;
     json: (b: unknown) => typeof res;
     setHeader: (k: string, v: string) => void;
+    type: (t: string) => typeof res;
+    send: (b: string) => typeof res;
   } = {
     statusCode: 200,
     _body: undefined,
@@ -315,6 +317,14 @@ function fakeRes() {
     },
     setHeader(k, v) {
       res._headers[k] = v;
+    },
+    type(t) {
+      res._headers['content-type'] = t;
+      return res;
+    },
+    send(b) {
+      res._body = b;
+      return res;
     },
   };
   return res;
@@ -953,11 +963,17 @@ describe('BATCH entry point (runBatch) — real batch.service code', () => {
     });
     // Fixed 2026-09-02: item 1 now actually succeeds (reserve() funds it)
     // instead of both 402ing at ESCROW as before — but the point of this
-    // test is still IDEMPOTENCY dedup, not payment: the second call must be
-    // rejected as a duplicate of the first, never independently re-attempting
+    // test is still IDEMPOTENCY dedup, not payment: the second call is answered
+    // with the first result (T-1238), never independently re-attempting
     // reserve() or the provider call.
     expect(result.results).toHaveLength(2);
-    expect(result.results[1].error).toMatch(/in progress/i);
+    expect(result.results[1]).toMatchObject({
+      status: 'success',
+      cost_usd: 0,
+      idempotent_replay: true,
+    });
+    expect(result.results[1].data).toEqual(result.results[0].data);
+    expect(mockReserve).toHaveBeenCalledTimes(1);
     expect(mockAdapterCall).toHaveBeenCalledTimes(1);
   });
 });
@@ -1057,6 +1073,7 @@ describe('BALANCE ESCROW — authenticated agent, no signed payment (Fable fix, 
     // (same 200), never a fresh reserve() call.
     expect(mockReserve).toHaveBeenCalledTimes(1);
     expect(second.status).toBe(200);
+    expect(second.body).toBe(JSON.stringify(first.body));
   });
 
   it('BOUNDARY: zero and negative tool price never call reserve() — a free (or malformed-price) tool skips escrow entirely, unaffected by this fix', async () => {
