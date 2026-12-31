@@ -20,6 +20,7 @@ import {
   shouldRetryWithGet,
   probeDetail,
   applyObserve,
+  withCacheBust,
   type TransitionInput,
 } from '../../src/jobs/provider-health.job';
 
@@ -808,5 +809,35 @@ describe('recordProbeResult — provider_status + probe_log writes', () => {
       result: 'FAIL_DETERMINISTIC',
       http_status: 401,
     });
+  });
+});
+
+describe('withCacheBust', () => {
+  const url = 'https://alpha.test/books/?search=dickens';
+
+  it.each([undefined, ''])('param %p returns the URL unchanged', (param) => {
+    expect(withCacheBust(url, param, 'abc')).toBe(url);
+  });
+
+  it('appends with & to a URL that has a query', () => {
+    expect(withCacheBust(url, 'probe', 'abc')).toBe(`${url}&probe=abc`);
+  });
+
+  it('appends with ? to a URL without a query', () => {
+    expect(withCacheBust('https://alpha.test/health', 'probe', 'abc')).toBe(
+      'https://alpha.test/health?probe=abc',
+    );
+  });
+
+  it('keeps a fragment last', () => {
+    expect(withCacheBust('https://alpha.test/health#top', 'probe', 'abc')).toBe(
+      'https://alpha.test/health?probe=abc#top',
+    );
+  });
+
+  it('encodes the parameter name', () => {
+    expect(withCacheBust('https://alpha.test/health', 'a b&c', 'abc')).toBe(
+      'https://alpha.test/health?a%20b%26c=abc',
+    );
   });
 });

@@ -980,3 +980,48 @@ describe('run() - probe.observe (T-1113)', () => {
     });
   });
 });
+
+describe('run() - probe.cache_bust (T-1249)', () => {
+  const HEALTH_URL = 'https://alpha.test/health';
+  const PROBE = { method: 'GET', expect_status: [200], cache_bust: 'probe' };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  async function runAlpha(probe: Record<string, unknown>, status: number, ticks = 1) {
+    const fetchMock = jest.fn().mockResolvedValue(new Response(null, { status }));
+    globalThis.fetch = fetchMock;
+    const db = createFakeDb();
+    const redis = createFakeRedis();
+    const { run } = loadJobModule(db, mockProviderLimits({ alpha: { probe } }));
+    const nowSpy = jest.spyOn(Date, 'now');
+    for (let tick = 1; tick <= ticks; tick++) {
+      nowSpy.mockReturnValue(tick * 1_000_000);
+      const row = db.statuses.get('alpha');
+      if (row) row.next_probe_at = new Date(0); // due again
+      await run(redis as never);
+    }
+    return {
+      urls: fetchMock.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('alpha')),
+      log: db.probeLogs.find((l) => l.provider === 'alpha'),
+    };
+  }
+
+  it('each tick fetches a URL with a new value of the parameter', async () => {
+    const { urls } = await runAlpha(PROBE, 200, 2);
+    expect(urls).toHaveLength(2);
+    for (const u of urls) expect(u).toMatch(/[?&]probe=[0-9a-z]+$/);
+    expect(urls[0]).not.toBe(urls[1]);
+  });
+
+  it('an origin 503 is recorded as get / FAIL_TRANSIENT', async () => {
+    const { log } = await runAlpha(PROBE, 503);
+    expect(log).toMatchObject({ kind: 'get', result: 'FAIL_TRANSIENT' });
+  });
+
+  it('control: without cache_bust the fetch URL is the health_url', async () => {
+    const { urls } = await runAlpha({ method: 'GET', expect_status: [200] }, 200);
+    expect(urls).toEqual([HEALTH_URL]);
+  });
+});

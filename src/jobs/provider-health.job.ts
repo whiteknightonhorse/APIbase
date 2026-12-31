@@ -128,6 +128,11 @@ interface ProbeConfig {
    *  would have given. Removed by a card once the status with the live key is
    *  measured. */
   observe?: boolean;
+  /** INC-GUTENDEX-1227: name of a query parameter the achievability probe appends
+   *  with a value that is new on every request, so a CDN or proxy cache cannot
+   *  answer for the origin. Set only for a provider measured to answer its
+   *  health_url from a cache. Not applied by probeAuth. */
+  cache_bust?: string;
 }
 
 /**
@@ -620,6 +625,16 @@ export function probeDetail(outcome: ProbeOutcome, timeoutMs: number): string | 
   return undefined;
 }
 
+/** See ProbeConfig.cache_bust. A `#fragment` stays at the end of the URL. */
+export function withCacheBust(url: string, param: string | undefined, nonce: string): string {
+  if (!param) return url;
+  const hashAt = url.indexOf('#');
+  const base = hashAt === -1 ? url : url.slice(0, hashAt);
+  const fragment = hashAt === -1 ? '' : url.slice(hashAt);
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}${encodeURIComponent(param)}=${nonce}${fragment}`;
+}
+
 /**
  * G2 budget: `probe:budget:{provider}:{date}` INCR, gated against the
  * cost-class cap. A skipped probe is not left un-recorded — the caller
@@ -957,6 +972,7 @@ async function probeHead(
     /TOKEN_FROM_ENV_([A-Z0-9_]+)/g,
     (_match, varName: string) => process.env[varName] ?? '',
   );
+  healthUrl = withCacheBust(healthUrl, cfg.probe?.cache_bust, Date.now().toString(36));
 
   // T-07/A6: a provider's `probe.method: "GET"` (provider-limits.json) skips
   // the HEAD attempt entirely — for a provider already proven to answer HEAD

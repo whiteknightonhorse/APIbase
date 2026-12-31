@@ -2295,14 +2295,15 @@
   },
   "gutendex": {
     "display_name": "Gutendex (Project Gutenberg)",
-    "health_url": "https://gutendex.com/books/?ids=1342",
+    "health_url": "https://gutendex.com/books/?search=dickens",
     "docs_url": "https://gutendex.com",
     "limit_proof": "MIT-licensed open source. Public-instance limit not documented; self-hostable for SLA.",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": { "method": "GET", "expect_status": [200], "cache_bust": "probe", "timeout_ms": 12000 }
   },
   "librivox": {
     "display_name": "LibriVox",
