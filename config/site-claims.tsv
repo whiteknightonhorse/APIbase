@@ -233,3 +233,6 @@ static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	th
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	is replaced only for the buyer it was made for	-	T-1344
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	policy/paid-traffic.json	-	T-1234
 static/llms.txt	https://apibase.pro/llms.txt	must-contain	policy/paid-traffic.json	-	T-1234
+static/terms.html	https://apibase.pro/terms	must-not-contain	NameSilo	-	T-1235
+static/terms.html	https://apibase.pro/terms	must-not-contain	Domain registration fees	-	T-1235
+static/terms.html	https://apibase.pro/terms	must-contain	APIbase does not register domains	-	T-1235

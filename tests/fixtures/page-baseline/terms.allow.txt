@@ -28,3 +28,11 @@ request (auto-registration).
 October
 Automated pre-call filtering for this
 in development;
+# T-1235: terms 2.1, domain registration passages removed; old sequences:
+domain registration, DNS management,
+Domain registration fees include the upstream registrar cost plus a service markup.
+Domains for illegal purposes — domains registered through our Service must not be used for any of the prohibited activities listed above.
+Domain Registration Domains are registered through third-party registrars (currently NameSilo) on behalf of the agent. The agent is the beneficial owner and is solely responsible for content hosted on registered domains. APIbase is a reseller/intermediary, not the domain host or content provider. We reserve the right to cooperate with ICANN, law enforcement, and registrar abuse teams regarding domain complaints. Domains used for prohibited activities may be reported to the registrar for suspension.
+Domain registrations are logged with the purchasing agent_id and transaction details.
+Domain ownership is not affected by account suspension.
+APIbase is not liable for content hosted on domains registered through the Service.
