@@ -86,14 +86,13 @@ describe('T-0669 every published sha256 is reproducible from source_url', () => 
     }
     const r = await fetch(`${s.base}/legal/dpa.src.md?version=2.0`);
     expect(await r.text()).toContain('V2 TEXT');
-    // terms/privacy 2.0 are scheduled in config/site-docs-register.json
-    for (const id of ['terms', 'privacy']) {
+    // terms 2.1 and privacy 2.0 are scheduled (at NOW) in config/site-docs-register.json
+    for (const [id, version, effective_from] of [
+      ['terms', '2.1', '2027-02-04'],
+      ['privacy', '2.0', '2026-12-10'],
+    ]) {
       const e = next.find((x) => x.doc_id === id)!;
-      expect(e).toMatchObject({
-        version: '2.0',
-        effective_from: '2026-12-10',
-        hash_of: 'legal-body',
-      });
+      expect(e).toMatchObject({ version, effective_from, hash_of: 'legal-body' });
     }
     await s.close();
   });
