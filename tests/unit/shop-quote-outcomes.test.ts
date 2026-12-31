@@ -405,6 +405,38 @@ dbDescribe('T-0826 partner read of quote outcomes (DB)', () => {
     expect(listed).toMatchObject({ client: 'python-httpx', challenges: 0, pay_attempts: 0 });
   });
 
+  it('T-1237: a quote refused with fulfillment_unavailable is stored once and read by the partner', async () => {
+    const s = await shop();
+    await x(
+      `INSERT INTO shop_products (moderation_status, merchant_id, sku, title, price_usd, category, fulfillment_mode)
+       VALUES ('ok', $1::uuid, 'inst', 'T', 5, 'books', 'instant'), ('ok', $1::uuid, 'made', 'T', 5, 'books', 'merchant')`,
+      s.id,
+    );
+    await expect(
+      createQuoteRecorded(
+        deps,
+        s.id,
+        { identity: `agent:${tag()}` },
+        {
+          items: [
+            { sku: 'inst', qty: 1 },
+            { sku: 'made', qty: 1 },
+          ],
+        },
+        null,
+      ),
+    ).rejects.toMatchObject({ status: 409, error_code: 'fulfillment_unavailable' });
+    const stored = await q(
+      `SELECT error_code, skus FROM shop_quote_refusals WHERE merchant_id = $1::uuid`,
+      s.id,
+    );
+    expect(stored).toEqual([{ error_code: 'fulfillment_unavailable', skus: ['inst', 'made'] }]);
+    const ref = (await (await get(s.slug, 'quote-refusals')).json()) as Row;
+    expect(ref.refusals).toEqual([
+      { at: expect.any(String), error_code: 'fulfillment_unavailable', skus: ['inst', 'made'] },
+    ]);
+  });
+
   it('refusals: ordered by at then id, 90-day window, a page never ends inside a tie', async () => {
     const s = await shop();
     const at = (iso: string, code: string) =>

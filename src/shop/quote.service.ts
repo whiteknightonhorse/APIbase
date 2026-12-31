@@ -260,6 +260,19 @@ export async function countPaidTestOrders24h(
   return Number(rows[0]?.c ?? 0);
 }
 
+/** T-1237: can the store receive an order: an active `order.paid` endpoint, or a live key that reads orders. */
+export async function canReceiveOrders(db: ShopTx, merchant_id: string): Promise<boolean> {
+  const rows = await db.$queryRawUnsafe<Array<{ ok: boolean }>>(
+    `SELECT EXISTS (SELECT 1 FROM shop_webhook_endpoints
+                     WHERE merchant_id = $1::uuid AND status = 'active' AND 'order.paid' = ANY(events))
+         OR EXISTS (SELECT 1 FROM shop_merchant_keys
+                     WHERE merchant_id = $1::uuid AND revoked_at IS NULL
+                       AND 'orders:read' = ANY(scopes)) AS ok`,
+    merchant_id,
+  );
+  return rows[0]?.ok === true;
+}
+
 /** Seconds until the oldest counted paid test order leaves the 24 h window (fallback 86400). */
 async function testCapRetryAfter(db: ShopTx, merchant_id: string, at: number): Promise<number> {
   try {
@@ -680,6 +693,19 @@ export async function createQuote(
   const is_test = lines.some((l) => l.product.is_test || l.product.sku === TEST_SKU);
   if (is_test && (lines.length !== 1 || lines[0].line.qty !== 1)) {
     throw bad('the test SKU is bought alone, quantity 1');
+  }
+
+  const delivered =
+    renewal || is_test ? undefined : lines.find((l) => l.product.fulfillment_mode !== 'instant');
+  if (delivered && !(await canReceiveOrders(d.db, merchant_id))) {
+    const sku = delivered.line.sku;
+    throw new QuoteError(
+      409,
+      'fulfillment_unavailable',
+      `product ${sku} cannot be bought now: the store has no way to receive the order; nothing was held or charged`,
+      'use_different_tool',
+      { sku, documentation_url: DOCS },
+    );
   }
 
   const subtotalCents = lines.reduce((s, l) => s + l.unit_cents * l.line.qty, 0);

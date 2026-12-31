@@ -236,3 +236,5 @@ static/llms.txt	https://apibase.pro/llms.txt	must-contain	policy/paid-traffic.js
 static/terms.html	https://apibase.pro/terms	must-not-contain	NameSilo	-	T-1235
 static/terms.html	https://apibase.pro/terms	must-not-contain	Domain registration fees	-	T-1235
 static/terms.html	https://apibase.pro/terms	must-contain	APIbase does not register domains	-	T-1235
+static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	409 fulfillment_unavailable	-	T-1237
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	fulfillment_unavailable	-	T-1237

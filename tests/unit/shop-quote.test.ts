@@ -128,21 +128,38 @@ dbDescribe('shop quotes', () => {
   const OLD = `, created_at = now() - interval '90 days'`;
   async function product(
     merchant_id: string,
-    o: { sku?: string; price?: number; stock?: number | null; test?: boolean; cat?: string } = {},
+    o: {
+      sku?: string;
+      price?: number;
+      stock?: number | null;
+      test?: boolean;
+      cat?: string;
+      mode?: string;
+    } = {},
   ) {
     const sku = o.sku ?? `sku-${tag()}`;
     await prisma.$executeRawUnsafe(
-      `INSERT INTO shop_products (moderation_status, merchant_id, sku, title, price_usd, available, is_test, category, fulfillment_mode)
-       VALUES ('ok', $1::uuid, $2, 'Thing', $3::numeric, $4::int, $5, $6, 'instant')`,
+      `INSERT INTO shop_products (moderation_status, merchant_id, sku, title, price_usd, available, is_test, category, fulfillment_mode, shipping_options)
+       VALUES ('ok', $1::uuid, $2, 'Thing', $3::numeric, $4::int, $5, $6, $7,
+               '[{"id": "std", "label": "Standard", "price_usd": 5}]'::jsonb)`,
       merchant_id,
       sku,
       o.price ?? 10,
       o.stock === undefined ? null : o.stock,
       o.test ?? false,
       o.cat ?? 'books',
+      o.mode ?? 'instant',
     );
     return sku;
   }
+  const endpoint = (merchant_id: string, events = ['order.paid'], status = 'active') =>
+    prisma.$executeRawUnsafe(
+      `INSERT INTO shop_webhook_endpoints (merchant_id, url, secret_hash, events, status)
+       VALUES ($1::uuid, 'https://hook.example/h', 'x', $2::text[], $3)`,
+      merchant_id,
+      events,
+      status,
+    );
   const q = (id: string, items: Array<{ sku: string; qty?: number }>, b = buyer()) =>
     createQuote(deps, id, b, { items: items.map((i) => ({ sku: i.sku, qty: i.qty ?? 1 })) });
   const fail = async (p: Promise<unknown>) =>
@@ -710,6 +727,7 @@ dbDescribe('shop quotes', () => {
 
   it('QT17: shipping option price moved -> changes.shipping_usd old/new', async () => {
     const m = await shop();
+    await endpoint(m);
     const sku = `sku-${tag()}`;
     await prisma.$executeRawUnsafe(
       `INSERT INTO shop_products (moderation_status, merchant_id, sku, title, price_usd, available,
@@ -782,6 +800,111 @@ dbDescribe('shop quotes', () => {
       changed: false,
       total_usd: { old: 10, new: 10 },
       lines: [],
+    });
+  });
+
+  // T-1237: a seller-delivered item is not quoted while the store has no way to receive the order.
+  describe('T-1237 fulfillment_unavailable', () => {
+    const key = (m: string, scopes: string[]) =>
+      prisma.$executeRawUnsafe(
+        `INSERT INTO shop_merchant_keys (key_hash, merchant_id, scopes)
+         VALUES (md5($2) || md5($2), $1::uuid, $3::text[])`,
+        m,
+        tag(),
+        scopes,
+      );
+    const quotes = async (m: string) =>
+      (await row(`SELECT count(*)::int AS c FROM shop_quotes WHERE merchant_id = $1::uuid`, m)).c;
+    const refused = async (m: string, items: Array<{ sku: string; qty?: number }>, sku: string) => {
+      const before = await quotes(m);
+      const e = await fail(q(m, items));
+      expect(e).toBeInstanceOf(QuoteError);
+      expect([e.status, e.error_code, e.suggested_action]).toEqual([
+        409,
+        'fulfillment_unavailable',
+        'use_different_tool',
+      ]);
+      expect(e.message).toBe(
+        `product ${sku} cannot be bought now: the store has no way to receive the order; nothing was held or charged`,
+      );
+      expect(e.extra).toEqual({ sku, documentation_url: '/integrator/docs#quotes' });
+      expect(await quotes(m)).toBe(before);
+      expect(await reserved(m, sku)).toBe(0);
+    };
+    const own = async () => {
+      const m = await shop(OLD);
+      return { m, sku: await product(m, { stock: 5, mode: 'merchant' }) };
+    };
+
+    it('no endpoint and no key: refused, no quote row, no hold; an active order.paid endpoint: issued', async () => {
+      const { m, sku } = await own();
+      await refused(m, [{ sku }], sku);
+      await endpoint(m);
+      expect((await q(m, [{ sku }])).total_usd).toBe(10);
+      expect(await reserved(m, sku)).toBe(1);
+    });
+
+    it('an endpoint for order.confirmed only, or a deleted order.paid endpoint, does not count', async () => {
+      const { m, sku } = await own();
+      await endpoint(m, ['order.confirmed']);
+      await refused(m, [{ sku }], sku);
+      await endpoint(m, ['order.paid'], 'deleted');
+      await refused(m, [{ sku }], sku);
+    });
+
+    it('a live key with orders:read counts; revoked, or with the scopes of a grant key only, it does not', async () => {
+      const { m, sku } = await own();
+      await key(m, ['catalog:write', 'webhooks:write']);
+      await refused(m, [{ sku }], sku);
+      await key(m, ['catalog:write', 'orders:read']);
+      expect((await q(m, [{ sku }])).total_usd).toBe(10);
+      const r = await own();
+      await key(r.m, ['orders:read']);
+      await prisma.$executeRawUnsafe(
+        `UPDATE shop_merchant_keys SET revoked_at = now() WHERE merchant_id = $1::uuid`,
+        r.m,
+      );
+      await refused(r.m, [{ sku: r.sku }], r.sku);
+    });
+
+    it("another store's endpoint and key do not count", async () => {
+      const { m, sku } = await own();
+      const other = await shop();
+      await endpoint(other);
+      await key(other, ['orders:read']);
+      await refused(m, [{ sku }], sku);
+    });
+
+    it('a physical item behaves as the merchant item', async () => {
+      const m = await shop(OLD);
+      const sku = await product(m, { stock: 5, mode: 'physical' });
+      const ask = () =>
+        createQuote(deps, m, buyer(), { items: [{ sku, qty: 1 }], shipping_option: 'std' });
+      const e = await fail(ask());
+      expect([e.status, e.error_code, e.extra.sku]).toEqual([409, 'fulfillment_unavailable', sku]);
+      expect([await quotes(m), await reserved(m, sku)]).toEqual([0, 0]);
+      await endpoint(m);
+      expect((await ask()).total_usd).toBe(15);
+    });
+
+    it('an instant item and the test SKU (of any mode) are quoted in the store with neither', async () => {
+      const m = await shop(OLD);
+      const sku = await product(m, { stock: 5 });
+      expect((await q(m, [{ sku }])).total_usd).toBe(10);
+      const t = await product(m, {
+        sku: '__apibase_test',
+        price: 0.01,
+        test: true,
+        mode: 'merchant',
+      });
+      expect((await q(m, [{ sku: t }])).total_usd).toBe(0.01);
+    });
+
+    it('a mixed quote names the merchant SKU and holds nothing of the instant one', async () => {
+      const { m, sku } = await own();
+      const inst = await product(m, { stock: 5 });
+      await refused(m, [{ sku: inst }, { sku }], sku);
+      expect(await reserved(m, inst)).toBe(0);
     });
   });
 });

@@ -105,6 +105,12 @@ dbDescribe('T-0867 the registration contact email stays private', () => {
       sku,
       `canaryword${tag} gadget`,
     );
+    // T-1237: the item (default mode merchant) is quoted only while the store can receive the order
+    await q(
+      `INSERT INTO shop_webhook_endpoints (merchant_id, url, secret_hash, events)
+       VALUES ($1::uuid, 'https://hook.example/h', 'x', ARRAY['order.paid'])`,
+      merchant_id,
+    );
     const quote = (
       await q(
         `INSERT INTO shop_quotes (merchant_id, buyer_identity, items, subtotal, total_usd, expires_at, status)

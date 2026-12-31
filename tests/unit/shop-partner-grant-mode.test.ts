@@ -26,6 +26,7 @@ import {
 } from '../../src/shop/routes/integrator.router';
 import { createMerchantRouter } from '../../src/shop/routes/merchant.router';
 import { createOwnerRouter } from '../../src/shop/routes/owner.router';
+import { createQuote } from '../../src/shop/quote.service';
 import { searchCatalog } from '../../src/shop/catalog.read.service';
 import { bindHandoff } from '../../src/shop/partner/handoff.service';
 import { changeIdentity } from '../../src/shop/auth/identity.service';
@@ -1317,7 +1318,23 @@ dbDescribe('T-0747 partner-mode grants', () => {
     it('grant again after a stop', async () => {
       const g = await granted();
       expect((await putCatalog(g.slug, [ITEM], PKEY)).status).toBe(200);
+      // T-1237: a store without a key of its own, so the grant's endpoint is its only delivery path
+      const quote = () =>
+        createQuote(
+          deps,
+          g.id,
+          { identity: `agent:${tag()}` },
+          { items: [{ sku: 'p-1', qty: 1 }] },
+        ).then(
+          (r) => ({ status: 201, code: undefined, total: r.total_usd }),
+          (e) => ({ status: e.status, code: e.error_code, total: undefined }),
+        );
       await stop(g);
+      await x(
+        `UPDATE shop_merchant_keys SET revoked_at = now() WHERE merchant_id = $1::uuid`,
+        g.id,
+      );
+      expect(await quote()).toMatchObject({ status: 409, code: 'fulfillment_unavailable' });
 
       const grants = await json(
         await http('GET', `/api/v1/shop/partners/merchants/${g.slug}/grants`, undefined, PKEY),
@@ -1330,7 +1347,7 @@ dbDescribe('T-0747 partner-mode grants', () => {
         await http('GET', `/api/v1/shop/partners/merchants/${g.slug}/quotes`, undefined, PKEY),
       );
       expect([q403.status, q403.body.error_code]).toEqual([403, 'grant_revoked']);
-      // the item stays on sale
+      // the item stays listed
       const found = await searchCatalog(prisma as never, { merchant: g.slug });
       expect(found.products.map((p) => p.sku)).toContain('p-1');
 
@@ -1340,6 +1357,8 @@ dbDescribe('T-0747 partner-mode grants', () => {
       expect(again.status).toBe(201);
       expect(again.body.grant_id).not.toBe(g.grant_id);
       expect(again.body.scopes).toEqual(SCOPES3);
+      // T-1237: the new grant's endpoint is enough, no other step
+      expect(await quote()).toMatchObject({ status: 201, total: 5 });
       const read = await readHandoff(h2);
       expect(read).toMatchObject({ state: 'granted', slug: g.slug, wallet_match: true });
       expect(read.grant).toMatchObject({ state: 'granted', mode: 'partner', scopes: SCOPES3 });

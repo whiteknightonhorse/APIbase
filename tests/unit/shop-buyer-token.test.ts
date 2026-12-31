@@ -61,6 +61,12 @@ dbDescribe('buyer token against a real Postgres', () => {
   async function setup() {
     const m = await mkMerchant(prisma, tag());
     await x(`UPDATE shop_merchants SET status = 'active' WHERE merchant_id = $1::uuid`, m);
+    // T-1237: merchant and physical items are quoted only while the store can receive the order
+    await x(
+      `INSERT INTO shop_webhook_endpoints (merchant_id, url, secret_hash, events)
+       VALUES ($1::uuid, 'https://hook.example/h', 'x', ARRAY['order.paid'])`,
+      m,
+    );
     const sku = `sku-${tag()}`;
     await x(
       `INSERT INTO shop_products (moderation_status, merchant_id, sku, title, price_usd, available, category,

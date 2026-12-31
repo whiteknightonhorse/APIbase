@@ -86,7 +86,7 @@ export function registerOrderTools(
     {
       title: 'Quote an order',
       description:
-        'Price snapshot for items of one merchant (slug): total_usd, expiry (15 min by default; act on pay_before, expires_at minus 60 s), cancel_url (POST it to drop an unpaid quote), stock held until then. Pay with x402 using pay.x402 (payTo, amount, network, asset, extra.quote_id). Physical items need shipping_option (an id from the product shipping_options; its price is added as shipping_usd) and, when the product lists delivery_slots, delivery_slot (held until the quote expires). A subscription item is quoted alone with subscribe: true (422 if the item has no subscription); the quote is period 1. Errors: 409 out_of_stock (alternatives), 409 slot_unavailable (alternatives = free slots), 429 test_sku_daily_cap.',
+        'Price snapshot for items of one merchant (slug): total_usd, expiry (15 min by default; act on pay_before, expires_at minus 60 s), cancel_url (POST it to drop an unpaid quote), stock held until then. Pay with x402 using pay.x402 (payTo, amount, network, asset, extra.quote_id). Physical items need shipping_option (an id from the product shipping_options; its price is added as shipping_usd) and, when the product lists delivery_slots, delivery_slot (held until the quote expires). A subscription item is quoted alone with subscribe: true (422 if the item has no subscription); the quote is period 1. Errors: 409 out_of_stock (alternatives), 409 slot_unavailable (alternatives = free slots), 409 fulfillment_unavailable (the store cannot receive the order now; nothing held), 429 test_sku_daily_cap.',
       inputSchema: {
         merchant: z.string().describe('Merchant slug.'),
         items: z

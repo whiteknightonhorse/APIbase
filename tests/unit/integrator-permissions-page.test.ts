@@ -129,7 +129,7 @@ describe('T-0942 /integrator/permissions page (jsdom)', () => {
     });
     expect(p.out().hidden).toBe(false);
     expect(p.out().textContent).toBe(
-      'Soukbase no longer sells for your store. You can allow it again from Soukbase. Items already in your store stay on sale. Soukbase is no longer told about new orders.',
+      'Soukbase no longer sells for your store. You can allow it again from Soukbase. Items already in your store stay listed. An item that the seller delivers cannot be bought while your store has no way to receive orders. Soukbase is no longer told about new orders.',
     );
   });
 
@@ -295,7 +295,7 @@ describe('T-1042 stop outcome links back to the partner', () => {
     }
   });
 
-  it('P2: after a successful stop the outcome holds one link to that address and the stay-on-sale sentence', async () => {
+  it('P2: after a successful stop the outcome holds one link to that address and says what stays listed', async () => {
     const p = await boot();
     p.rows()[0].querySelector('[data-stop]').click();
     await p.settle();
@@ -304,7 +304,10 @@ describe('T-1042 stop outcome links back to the partner', () => {
     expect(links[0].getAttribute('href')).toBe(reg.permission_url ?? reg.manage_url);
     expect(links[0].textContent).toBe('Soukbase');
     expect(links[0].getAttribute('rel')).toBe('noopener');
-    expect(p.out().textContent).toContain('Items already in your store stay on sale.');
+    expect(p.out().textContent).toContain(
+      'Items already in your store stay listed. An item that the seller delivers cannot be bought while your store has no way to receive orders.',
+    );
+    expect(p.out().textContent).not.toContain('stay on sale');
     expect(p.out().textContent).toContain('Soukbase is no longer told about new orders.');
   });
 

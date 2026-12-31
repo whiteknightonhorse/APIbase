@@ -19,9 +19,9 @@
   "hasTools": false,
   "toolsManifestUrl": "https://apibase.pro/api/v1/tools/manifest",
   "shop_tools": {
-    "version": "19",
+    "version": "20",
     "count": 29,
-    "sha256": "4c87b926a25364333dedf4c4d11d34bcaea4f7c5a27222fb3725c2707eee1859"
+    "sha256": "f2290a1b86cda06c6b2d668c8d5dcbd1d9fe3a0989c736967de22279c91e52bf"
   },
   "prompts": [
     {

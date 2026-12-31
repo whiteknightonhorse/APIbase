@@ -78,6 +78,12 @@ dbDescribe('physical orders', () => {
       m,
       JSON.stringify(policy),
     );
+    // T-1237: merchant and physical items are quoted only while the store can receive the order
+    await x(
+      `INSERT INTO shop_webhook_endpoints (merchant_id, url, secret_hash, events)
+       VALUES ($1::uuid, 'https://hook.example/h', 'x', ARRAY['order.paid'])`,
+      m,
+    );
     return m;
   }
   async function product(m: string, o: { slots?: boolean; mode?: string; days?: number } = {}) {

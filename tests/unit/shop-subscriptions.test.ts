@@ -395,6 +395,32 @@ dbDescribe('subscriptions: agent-renewed on both rails', () => {
     expect(await events('renewed', id)).toBe(1);
   });
 
+  it('T-1237: a renewal quote on a merchant item is issued in a store with no endpoint and no key; a new subscribe quote is refused', async () => {
+    const s = await shop();
+    await prisma.$executeRawUnsafe(
+      `UPDATE shop_products SET fulfillment_mode = 'merchant' WHERE merchant_id = $1::uuid AND sku = $2`,
+      s.m,
+      s.sku,
+    );
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO shop_webhook_endpoints (merchant_id, url, secret_hash, events)
+       VALUES ($1::uuid, 'https://hook.example/h', 'x', ARRAY['order.paid'])`,
+      s.m,
+    );
+    const { who, id, sub } = await subscribed(s);
+    await prisma.$executeRawUnsafe(
+      `UPDATE shop_webhook_endpoints SET status = 'deleted' WHERE merchant_id = $1::uuid`,
+      s.m,
+    );
+    const e = await refusal(
+      createQuote(deps, s.m, buyer(), { items: [{ sku: s.sku, qty: 1 }], subscribe: true }),
+    );
+    expect([e.status, e.error_code]).toEqual([409, 'fulfillment_unavailable']);
+    clock = new Date(sub.next_charge_at).getTime() - 71 * HOUR_MS;
+    const v = await getSubscription(deps, who, id);
+    expect(v.renew).toMatchObject({ period_no: 2, total_usd: 5 });
+  });
+
   it('SB4: period_end + 1 h unpaid -> past_due and get is 402 subscription_renewal_due with renew; +25 h one past_due event; +73 h canceled/unpaid + event', async () => {
     const s = await shop();
     const { who, id } = await subscribed(s);

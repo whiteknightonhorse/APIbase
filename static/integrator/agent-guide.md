@@ -95,7 +95,7 @@ With the wallet from the preconditions, act as a buyer of your own shop:
 3. A `200` with `state` of `FULFILLED` or `CLOSED` and fulfillment text `test ok` means the order is paid. At most three paid test orders per day are allowed.
 4. To make a retry safe, add `extensions["payment-identifier"].info.id` (16-128 characters, listed in the 402 `extensions`) to the payment payload. The same id with the same payment returns the stored answer (`order_id`, `state`, `tx_hash`; read the fulfillment with `GET /api/v1/shop/orders/<order_id>`) without a second verify or settle for 24 hours. Without an id nothing changes. (buyer side: /integrator/buyers#buy-step-by-step-rest)
 
-Errors: `quote_expired`, `out_of_stock`, `test_sku_daily_cap`, `payment_required`, `payment_amount_mismatch`, `payment_pending`, `quote_already_paying`, `payment_identifier_conflict`, `payment_in_flight`, `already_placed`, `pii_required`, `pii_plaintext_rejected`.
+Errors: `quote_expired`, `out_of_stock`, `fulfillment_unavailable`, `test_sku_daily_cap`, `payment_required`, `payment_amount_mismatch`, `payment_pending`, `quote_already_paying`, `payment_identifier_conflict`, `payment_in_flight`, `already_placed`, `pii_required`, `pii_plaintext_rejected`.
 
 ## Step 8. payment_verified
 
@@ -195,6 +195,10 @@ HTTP 410. The quote is past `expires_at`. The reply carries a fresh quote in `ex
 ### `out_of_stock`
 
 HTTP 409. Another buyer took the last unit. The reply has `available` and up to three `alternatives`.
+
+### `fulfillment_unavailable`
+
+HTTP 409 on a quote. The store cannot receive an order for this item now. Nothing was held or charged. Buy another item or try later; details in [the quotes docs](/integrator/docs#quotes).
 
 ### `payment_required`
 
