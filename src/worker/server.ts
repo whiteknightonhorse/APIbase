@@ -16,6 +16,7 @@ import { run as runProviderHealth } from '../jobs/provider-health.job';
 import { run as runX402Health } from '../jobs/x402-health.job';
 import { run as runPartitionCreate } from '../jobs/partition-create.job';
 import { run as runToolQuality } from '../jobs/tool-quality.job';
+import { run as runPaidTraffic } from '../jobs/paid-traffic-public.job';
 import { run as runPartitionCleanup } from '../jobs/partition-cleanup.job';
 import { run as runOfacSdnSync } from '../jobs/ofac-sdn-sync.job';
 import {
@@ -205,6 +206,20 @@ registerJob({
   expect_every_s: 600,
   run: async () => {
     await runToolQualitySafe();
+  },
+});
+
+// MARKET-SIGNALS-APIBASE-1226 ruling-2: hourly counts behind /policy/paid-traffic.json.
+registerJob({
+  name: 'paid-traffic-public',
+  cron: '25 * * * *',
+  expect_every_s: 3600,
+  run: async () => {
+    const r = getRedis();
+    if (r.status === 'wait') {
+      await r.connect();
+    }
+    await runPaidTraffic(r);
   },
 });
 

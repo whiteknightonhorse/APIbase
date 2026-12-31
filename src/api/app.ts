@@ -22,6 +22,7 @@ import { createMerchantRouter } from '../shop/routes/merchant.router';
 import { createPartnerRouter } from '../shop/routes/partner.router';
 import { createOrderRouter } from '../shop/routes/order.router';
 import { createLegalRouter } from '../shop/routes/legal.router';
+import { createPaidTrafficRouter } from '../routes/paid-traffic.router';
 import { createIntegratorRouter } from '../shop/routes/integrator.router';
 import { createOwnerRouter } from '../shop/routes/owner.router';
 import { createStorefrontRouter } from '../shop/routes/storefront.router';
@@ -87,6 +88,9 @@ export function createApp(): express.Express {
 
   // --- Public legal documents (GET only, own rate limit) ---
   app.use(createLegalRouter());
+
+  // --- Public paid-call counts: GET /policy/paid-traffic.json (own rate limit) ---
+  app.use(createPaidTrafficRouter());
 
   // --- Public merchant storefront pages: /shops, /m/:slug… (GET only, own rate limit) ---
   app.use(createOwnerRouter());
