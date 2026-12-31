@@ -6,6 +6,7 @@ import { X_IDEMPOTENCY_KEY } from '../../config/http-headers';
 /**
  * IDEMPOTENCY stage (§12.43 stage 2, §12.171).
  * Check X-Idempotency-Key header. Set PENDING if new.
+ * T-1345: a call whose paying wallet is not known is handled as a call without a key.
  *
  * 2026-09-01: was reading ctx.headers['idempotency-key'], but BOTH real
  * callers (execute.router.ts, batch.service.ts) populate the context under
@@ -34,7 +35,7 @@ export const idempotencyStage: Stage = {
     const executionId = randomUUID();
     ctx.executionId = executionId;
 
-    if (!key || !ctx.agentId) {
+    if (!key || !ctx.agentId || ctx.payerUnknown === true) {
       return ok(ctx);
     }
 

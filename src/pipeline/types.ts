@@ -65,6 +65,13 @@ export const STAGE_NAMES = [
 export type StageName = (typeof STAGE_NAMES)[number];
 
 // ---------------------------------------------------------------------------
+// MPP payer
+// ---------------------------------------------------------------------------
+
+/** The MPP payer recorded when the paying wallet cannot be read. */
+export const UNKNOWN_MPP_PAYER = 'unknown-mpp-payer';
+
+// ---------------------------------------------------------------------------
 // Pipeline context (accumulated through stages)
 // ---------------------------------------------------------------------------
 
@@ -88,6 +95,8 @@ export interface PipelineContext {
   // AUTH stage output
   agentId?: string;
   tier?: 'free' | 'paid' | 'enterprise';
+  /** T-1345: the paying wallet is not known; the call has no idempotent replay. */
+  payerUnknown?: boolean;
 
   // Tool resolution
   toolId?: string;

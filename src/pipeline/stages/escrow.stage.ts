@@ -6,6 +6,7 @@ import {
   type Result,
   ok,
   err,
+  UNKNOWN_MPP_PAYER,
 } from '../types';
 import { reserve, InsufficientFundsError } from '../../services/escrow.service';
 import { logger } from '../../config/logger';
@@ -802,7 +803,7 @@ async function verifyMppQuoteBinding(
 
   const decoded = ctx.mppPaymentHeader ? decodeMppChallenge(ctx.mppPaymentHeader) : null;
   if (!decoded) return refuse('mpp_credential_undecodable');
-  const payer = ctx.mppPayer ?? 'unknown-mpp-payer';
+  const payer = ctx.mppPayer ?? UNKNOWN_MPP_PAYER;
   const screened = await screen(payer);
   if (!screened.ok) {
     await recordMppRefundOwed(ctx, 'escrow_rejected:payer_sanctioned');

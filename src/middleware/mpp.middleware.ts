@@ -5,6 +5,7 @@ import { getToolPriceUsd } from '../pipeline/stages/tool-status.stage';
 import { logger } from '../config/logger';
 import { AppError, ErrorCode } from '../types/errors';
 import { precheckToolCall } from '../pipeline/precheck';
+import { UNKNOWN_MPP_PAYER } from '../pipeline/types';
 import { X_API_KEY } from '../config/http-headers';
 import { acceptsJson } from './content-type.middleware';
 import { recordRefundOwed } from '../services/refund-ledger.service';
@@ -25,7 +26,7 @@ export async function resolveRealPayer(chargeResult: {
   withReceipt(response: globalThis.Response): globalThis.Response;
 }): Promise<{ payer: string; txHash: string; asset: string }> {
   const cfgAsset = getMppConfig().usdcAddress;
-  const FALLBACK = { payer: 'unknown-mpp-payer', txHash: 'unknown', asset: cfgAsset };
+  const FALLBACK = { payer: UNKNOWN_MPP_PAYER, txHash: 'unknown', asset: cfgAsset };
   let knownHash: string | undefined;
   try {
     const { Receipt } = await import('mppx');

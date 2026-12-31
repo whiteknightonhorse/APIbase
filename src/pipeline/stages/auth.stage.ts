@@ -1,5 +1,12 @@
 import { resolveToolPriceUsd } from '../../pricing/audio-minute';
-import { type Stage, type PipelineContext, type PipelineError, ok, err } from '../types';
+import {
+  type Stage,
+  type PipelineContext,
+  type PipelineError,
+  ok,
+  err,
+  UNKNOWN_MPP_PAYER,
+} from '../types';
 import { createHash } from 'node:crypto';
 import { hashApiKey, isValidApiKeyFormat } from '../../services/api-key.service';
 import { getPrisma } from '../../services/prisma.service';
@@ -133,6 +140,11 @@ async function ensureMppAgent(walletAddress: string): Promise<CachedAgent> {
     .catch(() => {});
 
   return cached;
+}
+
+/** T-1345: the context mark of an MPP wallet agent whose paying wallet is not known. */
+function payerMark(ctx: PipelineContext): Pick<PipelineContext, 'payerUnknown'> {
+  return !ctx.mppPayer || ctx.mppPayer === UNKNOWN_MPP_PAYER ? { payerUnknown: true } : {};
 }
 
 /**
@@ -351,6 +363,7 @@ export const authStage: Stage = {
           ...ctx,
           agentId: mppAgent.agent_id,
           tier: mppAgent.tier as PipelineContext['tier'],
+          ...payerMark(ctx),
         });
       }
 
@@ -436,6 +449,7 @@ export const authStage: Stage = {
           ...ctx,
           agentId: mppAgent.agent_id,
           tier: mppAgent.tier as PipelineContext['tier'],
+          ...payerMark(ctx),
         });
       }
 
