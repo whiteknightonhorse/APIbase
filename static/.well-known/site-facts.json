@@ -613,10 +613,6 @@
     "nasaexoplanet.planet_detail": "healthy",
     "nasaexoplanet.search": "healthy",
     "nasaexoplanet.stats": "healthy",
-    "nasantrs.recent": "healthy",
-    "nasantrs.report": "healthy",
-    "nasantrs.search": "healthy",
-    "nasantrs.stats": "healthy",
     "nbi.bridge_detail": "healthy",
     "nbi.condition_stats": "healthy",
     "nbi.nearby": "healthy",
@@ -1178,7 +1174,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1267,
+      "count": 1266,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1192,6 +1188,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1288,
+  "tools_count": 1287,
   "version": "2.3.0"
 }

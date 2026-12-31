@@ -515,6 +515,9 @@ global-health-covid.location_search	global-health-covid	0.001
 govuk.content	govuk	0.002
 govuk.organisations	govuk	0.001
 govuk.search	govuk	0.002
+gus-poland.data	gus-poland	0.002
+gus-poland.subjects	gus-poland	0.001
+gus-poland.variables	gus-poland	0.001
 hackernews.best_stories	hackernews	0.001
 hackernews.item_details	hackernews	0.001
 hackernews.new_stories	hackernews	0.001
@@ -752,10 +755,6 @@ nasaexoplanet.habitable	nasaexoplanet	0.002
 nasaexoplanet.planet_detail	nasaexoplanet	0.001
 nasaexoplanet.search	nasaexoplanet	0.001
 nasaexoplanet.stats	nasaexoplanet	0.001
-nasantrs.recent	nasantrs	0.001
-nasantrs.report	nasantrs	0.001
-nasantrs.search	nasantrs	0.001
-nasantrs.stats	nasantrs	0.001
 nbi.bridge_detail	nbi	0.002
 nbi.condition_stats	nbi	0.001
 nbi.nearby	nbi	0.002
