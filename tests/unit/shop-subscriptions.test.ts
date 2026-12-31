@@ -9,7 +9,7 @@ import { decodeFunctionData, parseAbi } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { toMicroUsdc } from '../../src/config/x402.config';
 import { payQuote } from '../../src/shop/pay.service';
-import { createQuote } from '../../src/shop/quote.service';
+import { createQuote, getQuote } from '../../src/shop/quote.service';
 import { getOrderView } from '../../src/shop/order-payment.service';
 import {
   buildFeeSplitXPayment,
@@ -469,6 +469,104 @@ dbDescribe('subscriptions: agent-renewed on both rails', () => {
     expect(late.status).toBe(409);
     expect(late.body.error_code).toBe('subscription_not_renewable');
     expect((await refusal(getSubscription(deps, who, 'not-a-uuid'))).status).toBe(404);
+  });
+
+  // T-1344: an expired renewal quote is replaced for its own buyer only.
+  /** A subscription inside its renewal window whose period-2 quote is past its TTL. */
+  async function expiredRenewal() {
+    const { who, id } = await subscribed(await shop());
+    clock = new Date((await subRow(id)).next_charge_at).getTime() - 71 * HOUR_MS;
+    const { quote_id } = (await getSubscription(deps, who, id)).renew!;
+    clock += 16 * 60_000; // past the 15 min TTL
+    return { who, id, quote_id };
+  }
+  /** Quotes bound to one period of a subscription. */
+  const boundQuotes = (id: string, period_no = 2) =>
+    count(
+      `SELECT count(*) AS c FROM shop_quotes q
+         JOIN shop_orders o ON o.quote_id = q.quote_id
+         JOIN shop_order_events e ON e.order_id = o.order_id AND e.seq = 1
+        WHERE e.payload->'subscription'->>'subscription_id' = $1
+          AND (e.payload->'subscription'->>'period_no')::int = $2::int`,
+      id,
+      period_no,
+    );
+  const noCredential = () => ({ identity: `ip:${tag()}` });
+  /** `caller` reads the expired renewal quote: 410 without a quote, and no quote row is added. */
+  async function expectNotReplaced(
+    r: { id: string; quote_id: string },
+    caller: { identity: string },
+  ) {
+    const before = await boundQuotes(r.id);
+    const e = await refusal(getQuote(deps, r.quote_id, caller));
+    expect([e.status, e.error_code]).toEqual([410, 'quote_expired']);
+    expect(e.extra).toEqual({ documentation_url: expect.any(String) });
+    expect(JSON.stringify(e.extra)).not.toContain('buyer_token');
+    expect(await boundQuotes(r.id)).toBe(before);
+  }
+
+  it('an expired renewal quote is replaced for its own buyer', async () => {
+    const r = await expiredRenewal();
+    const e = await refusal(getQuote(deps, r.quote_id, r.who));
+    expect([e.status, e.error_code]).toEqual([410, 'quote_expired']);
+    expect(e.extra.quote.quote_id).not.toBe(r.quote_id);
+    expect(e.extra.quote.pay.x402.extra.subscription).toEqual({ id: r.id, period_no: 2 });
+    expect(e.extra.changes).toMatchObject({ changed: false });
+    expect(await boundQuotes(r.id)).toBe(2);
+  });
+
+  it('an expired renewal quote is not replaced for another identity', async () => {
+    await expectNotReplaced(await expiredRenewal(), buyer());
+  });
+
+  it('an expired renewal quote is not replaced for a caller without a credential', async () => {
+    await expectNotReplaced(await expiredRenewal(), noCredential());
+  });
+
+  it('the subscription stays with its buyer', async () => {
+    const r = await expiredRenewal();
+    for (const other of [buyer(), noCredential()]) {
+      await expectNotReplaced(r, other);
+      expect((await refusal(getSubscription(deps, other, r.id))).status).toBe(404);
+      expect((await refusal(cancelSubscription(deps, other, r.id, 'x'))).status).toBe(404);
+    }
+    const view = await getSubscription(deps, r.who, r.id);
+    expect(view).toMatchObject({ status: 'active', period_no: 1, renew: { period_no: 2 } });
+    expect(await cancelSubscription(deps, r.who, r.id, 'done')).toMatchObject({
+      status: 'canceled',
+      status_reason: 'buyer',
+    });
+  });
+
+  it('an expired renewal quote presented for payment is replaced for its own buyer only', async () => {
+    const r = await expiredRenewal();
+    for (const other of [buyer(), noCredential()]) {
+      const before = await boundQuotes(r.id);
+      const no = await payX(r.quote_id, other);
+      expect([no.status, no.body.error_code]).toEqual([410, 'quote_expired']);
+      for (const k of ['quote', 'changes', 'alternatives']) expect(no.body).not.toHaveProperty(k);
+      expect(await boundQuotes(r.id)).toBe(before);
+    }
+    const own = await payX(r.quote_id, r.who);
+    expect([own.status, own.body.error_code]).toEqual([410, 'quote_expired']);
+    expect((own.body.quote as Row).quote_id).not.toBe(r.quote_id);
+    expect(await boundQuotes(r.id)).toBe(2);
+  });
+
+  it('an expired quote without a subscription presented for payment is replaced for any caller', async () => {
+    const s = await shop();
+    const who = buyer();
+    const q = await createQuote(deps, s.m, who, { items: [{ sku: s.plain, qty: 1 }] });
+    clock += 16 * 60_000;
+    const r = await payX(q.quote_id, buyer());
+    expect([r.status, r.body.error_code]).toEqual([410, 'quote_expired']);
+    const fresh = r.body.quote as Row;
+    expect(fresh.quote_id).not.toBe(q.quote_id);
+    const stored = await row(
+      `SELECT buyer_identity FROM shop_quotes WHERE quote_id = $1::uuid`,
+      fresh.quote_id,
+    );
+    expect(stored.buyer_identity).toBe(who.identity);
   });
 
   it('SB7: a merchant lists and cancels only its own subscriptions', async () => {

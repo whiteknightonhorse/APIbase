@@ -1018,11 +1018,15 @@ export async function expireQuote(d: ShopDeps, q: Pick<QuoteRow, 'quote_id' | 'm
   });
 }
 
-/** §6.3 GET /quotes/:id. Open and live -> the §6.1 shape; expired -> 410 + a fresh quote (UC-15). */
+/**
+ * §6.3 GET /quotes/:id. Open and live -> the §6.1 shape; expired -> 410 + a fresh quote (UC-15).
+ * `buyer` owns the fresh quote (default: the expired quote's buyer); `caller` is who asks for it.
+ */
 export async function getQuote(
   d: ShopDeps,
   quote_id: string,
   buyer?: Buyer,
+  caller: Buyer | undefined = buyer,
 ): Promise<QuoteResponse> {
   const t = now(d);
   const q = await loadQuote(d.db, quote_id);
@@ -1059,6 +1063,16 @@ export async function getQuote(
   }
 
   await expireQuote(d, q);
+  // T-1344: an expired renewal quote is replaced for its own buyer only.
+  if (q.subscription?.subscription_id && caller && caller.identity !== q.buyer_identity) {
+    throw new QuoteError(
+      410,
+      'quote_expired',
+      'quote expired; the renewal quote is read from the subscription',
+      'fix_request',
+      { documentation_url: DOCS },
+    );
+  }
   const again = q.items.map((l) => ({ sku: l.sku, variant: l.variant, qty: l.qty }));
   const who = buyer ?? { identity: q.buyer_identity ?? 'unknown' };
   try {

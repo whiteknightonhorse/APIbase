@@ -1115,7 +1115,9 @@ async function escrowQuotePaymentOnce(
   if (!res.ok && res.error.error === 'quote_expired') {
     // The lock is released: now issue the replacement quote (UC-15) — getQuote opens its own tx.
     try {
-      await getQuote(deps, String(res.error.extra?.quote_id));
+      await getQuote(deps, String(res.error.extra?.quote_id), undefined, {
+        identity: ctx.agentId ?? '',
+      });
     } catch (e) {
       const x = e as { error_code?: string; extra?: Record<string, unknown> };
       if (x.error_code === 'quote_expired') {

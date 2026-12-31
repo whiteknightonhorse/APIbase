@@ -674,6 +674,20 @@ dbDescribe('shop quotes', () => {
     expect(shape(e.extra.quote)).toEqual(shape(plain));
   });
 
+  it('an expired quote without a subscription is replaced for any caller', async () => {
+    const m = await shop();
+    const sku = await product(m, { price: 10 });
+    for (const caller of [buyer(), { identity: `ip:${tag()}` }]) {
+      const r = await q(m, [{ sku }]);
+      await expire(r.quote_id);
+      const e = await fail(getQuote(deps, r.quote_id, caller));
+      expect([e.status, e.error_code]).toEqual([410, 'quote_expired']);
+      expect(e.extra.quote.quote_id).not.toBe(r.quote_id);
+      expect(e.extra.quote.total_usd).toBe(10);
+      expect(e.extra.changes.changed).toBe(false);
+    }
+  });
+
   it('QT16: one unit price moved -> one line in changes and both totals', async () => {
     const m = await shop();
     const a = await product(m, { price: 10 });

@@ -205,7 +205,7 @@ async function payQuoteAnswer(deps: ShopDeps, r: PayRequest): Promise<PayRespons
     let pay_before: string | undefined;
     let cancel_url: string | undefined;
     try {
-      const quote = await getQuote(deps, r.quote_id);
+      const quote = await getQuote(deps, r.quote_id, undefined, r.buyer);
       // T-0945: the x402 terms are stated once, in accepts[]; the 402 keeps only the other rails.
       const { x402: _x402, ...rest } = quote.pay as unknown as Record<string, unknown>;
       pay = Object.keys(rest).length > 0 ? rest : undefined;
