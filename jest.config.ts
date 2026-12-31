@@ -4,6 +4,9 @@ const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   setupFilesAfterEnv: ['<rootDir>/tests/setup/wallet-chain.ts'],
+  // Every `require('ioredis')` in a worker, from src, tests or a dependency, loads the guard: no test
+  // reaches a Redis that happens to listen on localhost:6379. A setup file could not swap the class.
+  moduleNameMapper: { '^ioredis$': '<rootDir>/tests/setup/ioredis-guard.ts' },
   testMatch: ['<rootDir>/tests/**/*.test.ts'],
   moduleFileExtensions: ['ts', 'js', 'json'],
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts'],
