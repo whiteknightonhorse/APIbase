@@ -529,3 +529,15 @@ groups:
           severity: warning
         annotations:
           summary: "IP country database older than 45 days - the monthly geo-db-refresh job is failing; see worker_job_runs"
+
+      # -----------------------------------------------------------------------
+      # 42. PromtailDown - warning (T-1289, PROD-LOGS-1228)
+      # A stalled but running promtail still answers: the taskloop watcher prod-logs-fresh covers that.
+      # -----------------------------------------------------------------------
+      - alert: PromtailDown
+        expr: up{job="promtail"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "promtail is not answering Prometheus - production log lines may not reach Loki"

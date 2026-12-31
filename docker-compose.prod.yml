@@ -142,6 +142,8 @@ services:
     command: ["-config.file=/etc/promtail/config.yml"]
     volumes:
       - ./promtail/config.yml:/etc/promtail/config.yml:ro
+      # T-1289: read positions outlive a recreate, so a later change does not replay every log
+      - promtail_positions:/var/lib/promtail
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
       loki:
@@ -387,3 +389,4 @@ volumes:
   prometheus_data:
   grafana_data:
   loki_data:
+  promtail_positions:
