@@ -95,6 +95,8 @@ const MALFORMED_PAYLOAD_REASON: Record<string, string> = {
   '2.31': 'invalid_exact_evm_payload',
   // 2.32: unchanged from 2.31
   '2.32': 'invalid_exact_evm_payload',
+  // 2.33: unchanged from 2.32
+  '2.33': 'invalid_exact_evm_payload',
 };
 /** Recipient mismatch reason, keyed by the installed @x402/evm minor. */
 const PAY_TO_MISMATCH_REASON: Record<string, string> = {
@@ -103,6 +105,8 @@ const PAY_TO_MISMATCH_REASON: Record<string, string> = {
   '2.31': 'invalid_exact_evm_recipient_mismatch',
   // 5511054 (@x402/evm 2.32.0): renamed to the reason the x402 v2 specification lists.
   '2.32': 'invalid_exact_evm_payload_recipient_mismatch',
+  // 2.33: unchanged from 2.32
+  '2.33': 'invalid_exact_evm_payload_recipient_mismatch',
 };
 /** 3c0a740 (@x402/core 2.30.0): a header that decodes to non-object JSON now throws. */
 const NON_OBJECT_HEADER_THROWS: Record<string, boolean> = {
@@ -112,6 +116,8 @@ const NON_OBJECT_HEADER_THROWS: Record<string, boolean> = {
   '2.31': true,
   // 2.32: unchanged from 2.31
   '2.32': true,
+  // 2.33: unchanged from 2.32
+  '2.33': true,
 };
 /** 4f67451 (@x402/evm 2.31.0): v1 networks hemi and hemi-testnet appended to the v1 list. */
 const V1_NETWORKS_ADDED: Record<string, string[]> = {
@@ -120,6 +126,8 @@ const V1_NETWORKS_ADDED: Record<string, string[]> = {
   '2.31': ['hemi', 'hemi-testnet'],
   // 2.32: unchanged from 2.31
   '2.32': ['hemi', 'hemi-testnet'],
+  // 2.33: unchanged from 2.32
+  '2.33': ['hemi', 'hemi-testnet'],
 };
 /** Case (g): requirement amount -> verify result ('valid', the invalidReason, or 'throws'). */
 const NON_CANONICAL_AMOUNT: Record<string, Record<string, string>> = {
@@ -135,6 +143,16 @@ const NON_CANONICAL_AMOUNT: Record<string, Record<string, string>> = {
   },
   // b38d3be (@x402/evm 2.32.0): verify and settle refuse an amount that is not /^[0-9]{1,78}$/.
   '2.32': {
+    '01000': 'valid',
+    '+1000': 'invalid_exact_evm_required_amount',
+    '1000.0': 'invalid_exact_evm_required_amount',
+    '1e3': 'invalid_exact_evm_required_amount',
+    ' 1000': 'invalid_exact_evm_required_amount',
+    '': 'invalid_exact_evm_required_amount',
+    '0': 'valid',
+  },
+  // 2.33: unchanged from 2.32
+  '2.33': {
     '01000': 'valid',
     '+1000': 'invalid_exact_evm_required_amount',
     '1000.0': 'invalid_exact_evm_required_amount',

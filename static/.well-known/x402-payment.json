@@ -1,7 +1,7 @@
 {
   "protocol": "x402",
   "version": "2",
-  "sdk": { "name": "@x402/*", "version": "2.32" },
+  "sdk": { "name": "@x402/*", "version": "2.33" },
   "network": "eip155:8453",
   "networkName": "base",
   "token": "USDC",
