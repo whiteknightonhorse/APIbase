@@ -534,6 +534,98 @@ const spaceCommandSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1242: LastWin Studio AI (upstream-paid, GET; the adapter forwards each field as a query
+// parameter). A call without `domain`, without `anchor` / `days` / `calendars` or without `zones` is
+// answered and charged for the seller's own sample input, so those fields are required here, before
+// any payment. APIbase's own bounds: the `domain` pattern, the `anchor` pattern, the `calendars`
+// pattern (with the refusal of a repeated code), and the patterns and maximum lengths of `zones`
+// and `hours`. No default is written here: an absent optional field is not sent and the provider
+// applies its own default. `.strip()` drops every other key, including the provider's `format`.
+const LASTWIN_CALENDARS =
+  /^(GB-EW|GB-SCT|GB-NIR|US-OPM|JP|JP-BOJ|SG|TARGET)(,(GB-EW|GB-SCT|GB-NIR|US-OPM|JP|JP-BOJ|SG|TARGET)){0,7}$/;
+
+const lastwinSchemas: Record<string, ZodSchema> = {
+  'lastwin.company_by_domain': z
+    .object({
+      domain: z
+        .string()
+        .trim()
+        .min(4)
+        .max(253)
+        .regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/)
+        .describe(
+          'Public website host of the company, ASCII only, no scheme and no path (e.g. "siemens.com")',
+        ),
+    })
+    .strip(),
+  'lastwin.joint_business_days': z
+    .object({
+      anchor: z
+        .string()
+        .regex(/^202[67]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)
+        .describe('Start date, YYYY-MM-DD, in 2026 or 2027; the start date itself never counts'),
+      days: z.number().int().min(1).max(90).describe('Business days to add or subtract, 1 to 90'),
+      calendars: z
+        .string()
+        .max(46)
+        .regex(LASTWIN_CALENDARS)
+        .refine((v) => new Set(v.split(',')).size === v.split(',').length, {
+          message: 'Each calendar code may appear once.',
+        })
+        .describe(
+          'Comma-separated calendar codes: GB-EW, GB-SCT, GB-NIR, US-OPM, JP, JP-BOJ, SG, TARGET (e.g. "GB-EW,US-OPM"); a date is skipped when any selected calendar is closed',
+        ),
+      direction: z
+        .enum(['after', 'before'])
+        .optional()
+        .describe(
+          'Count forward (after) or backward (before); when omitted the provider uses after',
+        ),
+    })
+    .strip(),
+  'lastwinoverlap.work_hours_overlap': z
+    .object({
+      zones: z
+        .string()
+        .max(200)
+        .regex(/^[A-Za-z0-9_+/-]+(,[A-Za-z0-9_+/-]+){1,5}$/)
+        .describe(
+          'Two to six IANA time zone names, comma-separated (e.g. "Europe/Berlin,America/New_York")',
+        ),
+      hours: z
+        .string()
+        .max(120)
+        .regex(/^\d{4}-\d{4}@[1-7]{1,7}(,\d{4}-\d{4}@[1-7]{1,7}){0,5}$/)
+        .optional()
+        .describe(
+          'Work hours as HHMM-HHMM@weekdays with Monday = 1, one rule for all zones or one per zone in zone order (e.g. "0900-1700@12345"); when omitted the provider uses 0900-1700@12345',
+        ),
+      start: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .describe(
+          'First UTC date, YYYY-MM-DD, from 2024-01-01 to two years ahead; when omitted the provider uses the next UTC day',
+        ),
+      days: z
+        .number()
+        .int()
+        .min(1)
+        .max(14)
+        .optional()
+        .describe('Full UTC days to search; when omitted the provider uses 7'),
+      minutes: z
+        .number()
+        .int()
+        .min(15)
+        .max(240)
+        .multipleOf(15)
+        .optional()
+        .describe('Meeting length in minutes; when omitted the provider uses 30'),
+    })
+    .strip(),
+};
+
 // T-1071: ClawFetch.ai (upstream-paid, POST JSON body). `.strip()` drops the provider's optional
 // `headers` / `type` body fields, so they are never forwarded. The extract host rule is APIbase's
 // own (ONBOARD-1207 ruling-3): exact hostnames, no substring or suffix match.
@@ -1071,4 +1163,5 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...dutchOpenDataSchemas,
   ...edgeReportSchemas,
   ...spaceCommandSchemas,
+  ...lastwinSchemas,
 };

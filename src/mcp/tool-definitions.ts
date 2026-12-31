@@ -17546,6 +17546,34 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'marketing',
     annotations: READ_ONLY,
   },
+  // LastWin Studio AI (T-1242, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'lastwin.company_by_domain',
+    mcpName: 'lastwin.business.company_by_domain',
+    title: 'LastWin Company By Domain',
+    description:
+      "Looks up one public website host in the provider's dated edition of company links and returns the candidate legal entities for it: legal name, LEI, jurisdiction, entity and registration status, last update, Wikidata items and the registry URL, with a decision field (one_candidate, review_other_ids or multiple_candidates). The identifiers come from GLEIF and Wikidata. The edition was dated 2026-12-26 when this tool was listed; the provider replaces it without a fixed schedule, the snapshot field of the answer carries its date, and the provider's free file lists the current edition of each of its services: https://lastwin-replay.vocaotri789.chatgpt.site/editions.json. A candidate is not proof of ownership; the notice field of the answer says what to check before relying on it. A host outside the edition is refused by the provider before payment and you are not charged; the provider's free coverage file lists every host it knows: https://lastwin-replay.vocaotri789.chatgpt.site/company-coverage.json. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: LastWin Studio AI.",
+    category: 'business',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'lastwin.joint_business_days',
+    mcpName: 'lastwin.business.joint_business_days',
+    title: 'LastWin Joint Business Days',
+    description:
+      "Adds or subtracts 1 to 90 business days from a start date on the joint calendar of the regions you select, and returns the due date with a day-by-day trace of weekends and closures. Calendars: GB-EW, GB-SCT and GB-NIR (the three UK calendars), US-OPM (US federal offices), JP (Japan), JP-BOJ (Bank of Japan), SG (Singapore) and TARGET. A date is skipped when any selected calendar is closed, and the start date itself never counts. Coverage is 2026 and 2027 only: a start date outside them is refused before payment, and when the result would leave them the call fails and you are not charged. The answer lists the provider's sources and a notice, and its edition field carries the date of the calendar data (2026-12-27 when this tool was listed). Dates are nominal local dates; confirm a critical deadline with the responsible organisation. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: LastWin Studio AI.",
+    category: 'business',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'lastwinoverlap.work_hours_overlap',
+    mcpName: 'lastwinoverlap.business.work_hours_overlap',
+    title: 'LastWin Work Hours Overlap',
+    description:
+      "Compares work hours in two to six IANA time zones over 1 to 14 UTC days and returns the shared ranges in UTC, suggested meeting starts, the daylight-saving transitions in the period and, when the schedules do not meet, the smallest shift changes the provider finds. It works from the zones and hours you give and reads no calendar. Without hours the provider uses 09:00 to 17:00, Monday to Friday, in every zone; without a start date it uses the next UTC day. The provider accepts start dates from 2024-01-01 to two years ahead. The result is the provider's computation and carries no source list. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: LastWin Studio AI.",
+    category: 'business',
+    annotations: READ_ONLY,
+  },
   // Perplexity Search API (UC-820, 1 tool)
   {
     toolId: 'perplexity.search',

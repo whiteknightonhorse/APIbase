@@ -13019,6 +13019,33 @@ tools:
     upstream_cost_note: "https://store.agentexchange.work/brands/check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 50000 = $0.05 per call) - 2026-12-26 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1242: LastWin Studio AI first batch (upstream-paid, ONBOARD-1207 ruling-12 and ruling-13), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed, 3000): 0.01 -> 0.013; 0.02 -> 0.026. One provider id per host.
+  - tool_id: lastwin.company_by_domain
+    name: LastWin Company By Domain
+    provider: lastwin
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://lastwin-replay.vocaotri789.chatgpt.site/v1/company-enrichment answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-27 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: lastwin.joint_business_days
+    name: LastWin Joint Business Days
+    provider: lastwin
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://lastwin-replay.vocaotri789.chatgpt.site/v1/joint-business-days answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-27 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: lastwinoverlap.work_hours_overlap
+    name: LastWin Work Hours Overlap
+    provider: lastwinoverlap
+    price_usd: "0.026"
+    upstream_cost_usd: "0.02"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://lastwin-overlap.worker.beacon.host/v1/windows answers 402 (x402 v2 exact, eip155:8453 USDC, amount 20000 = $0.02 per call) - 2026-12-27 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -13154,3 +13181,33 @@ upstream_pay:
       agentexchange.brand_check:
         method: GET
         url: "https://store.agentexchange.work/brands/check"
+  # T-1242: LastWin Studio AI (MARKET-SIGNALS-1207 E-2: $1 per day for the seller, so $0.5 for each of its two hosts).
+  lastwin:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.01"
+    max_price_usd: "0.01"
+    daily_cap_usd: "0.5"
+    pay_to_allowlist:
+      - "0x378AaE836e4B99FCAe6181C929ABb262346C141C"
+    tools:
+      lastwin.company_by_domain:
+        method: GET
+        url: "https://lastwin-replay.vocaotri789.chatgpt.site/v1/company-enrichment"
+      lastwin.joint_business_days:
+        method: GET
+        url: "https://lastwin-replay.vocaotri789.chatgpt.site/v1/joint-business-days"
+  lastwinoverlap:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.02"
+    max_price_usd: "0.02"
+    daily_cap_usd: "0.5"
+    pay_to_allowlist:
+      - "0x378AaE836e4B99FCAe6181C929ABb262346C141C"
+    tools:
+      lastwinoverlap.work_hours_overlap:
+        method: GET
+        url: "https://lastwin-overlap.worker.beacon.host/v1/windows"
