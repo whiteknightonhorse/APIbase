@@ -130,6 +130,23 @@ export async function getReadiness(): Promise<HealthCheckResult> {
   };
 }
 
+export const READINESS_SHARE_MS = 1000;
+
+let sharedReadiness: Promise<HealthCheckResult> | null = null;
+
+/**
+ * T-1270: getReadiness shared by all callers. One check runs at a time and its result is
+ * reused for READINESS_SHARE_MS after it finishes, so a flood cannot starve the health pool.
+ */
+export function getReadinessShared(): Promise<HealthCheckResult> {
+  sharedReadiness ??= getReadiness().finally(() => {
+    setTimeout(() => {
+      sharedReadiness = null;
+    }, READINESS_SHARE_MS).unref();
+  });
+  return sharedReadiness;
+}
+
 /** Shut down health check connections. Called during graceful shutdown. */
 export async function shutdownHealthConnections(): Promise<void> {
   if (healthRedis) {

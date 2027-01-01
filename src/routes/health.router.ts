@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
-import { getReadiness } from '../services/health.service';
+import { getReadinessShared } from '../services/health.service';
 import { existsSync } from 'node:fs';
 import { getRefundEnv } from '../config/env';
 import { getPrisma } from '../services/prisma.service';
@@ -26,7 +26,7 @@ healthRouter.get('/health/live', (_req: Request, res: Response) => {
 });
 
 healthRouter.get('/health/ready', async (_req: Request, res: Response) => {
-  const result = await getReadiness();
+  const result = await getReadinessShared();
   res.status(result.status === 'ready' ? 200 : 503).json(result);
 });
 
