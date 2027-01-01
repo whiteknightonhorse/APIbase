@@ -627,11 +627,12 @@ export function createMcpRouter(opts: { shopDeps?: ShopDeps } = {}): express.Rou
   };
 
   // Each unknown slug is a query on shop_merchants: one address gets PROBE_LIMIT_PER_MIN unknown or
-  // closed shop answers (404/410) a minute, one bucket for the three methods. Paid requests pass.
+  // closed shop answers (404/410) a minute, one bucket for the three methods. A settled MPP payment
+  // is never refused.
   const unknownShopLimiter = limiter(60_000, PROBE_LIMIT_PER_MIN, {
     skipSuccessfulRequests: true,
     requestWasSuccessful: (_req, res) => res.statusCode !== 404 && res.statusCode !== 410,
-    skip: (req) => req.x402Payment?.verified === true || req.mppPayment?.verified === true,
+    skip: (req) => req.mppPayment?.verified === true,
   });
 
   router.post(

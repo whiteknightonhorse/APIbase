@@ -1,6 +1,7 @@
 /**
  * T-1263: the invalid-key limiter of the REST tool call and the unknown-shop limiter of
- * /mcp/m/:slug count one kind of answer only and never refuse a paid request.
+ * /mcp/m/:slug count one kind of answer only and never refuse a settled MPP payment.
+ * T-1391: an X-Payment header is not proof of payment, so x402 requests are limited too.
  */
 import express from 'express';
 import { readFileSync } from 'node:fs';
@@ -131,19 +132,35 @@ describe('T-1263 paid-safe probe limiters', () => {
     expect((await call(a)).status).toBe(200);
   });
 
-  it.each(['mpp', 'x402'])(
-    'tool call: a paid %s request over the limit is served',
-    async (rail) => {
-      const a = rail === 'mpp' ? '203.0.113.4' : '203.0.113.5';
-      answer(401);
-      await repeat(100, () => call(a), 401);
-      expect((await call(a)).status).toBe(429);
-      answer(200);
-      pipeline.mockClear();
-      expect((await call(a, { 'x-test-pay': rail })).status).toBe(200);
-      expect(pipeline).toHaveBeenCalledTimes(1);
-    },
-  );
+  it('tool call: a paid mpp request over the limit is served', async () => {
+    const a = '203.0.113.4';
+    answer(401);
+    await repeat(100, () => call(a), 401);
+    expect((await call(a)).status).toBe(429);
+    answer(200);
+    pipeline.mockClear();
+    expect((await call(a, { 'x-test-pay': 'mpp' })).status).toBe(200);
+    expect(pipeline).toHaveBeenCalledTimes(1);
+  });
+
+  it('tool call: an x402 header from an address over the limit is refused', async () => {
+    const a = '203.0.113.5';
+    answer(401);
+    await repeat(100, () => call(a), 401);
+    answer(200);
+    pipeline.mockClear();
+    const refused = await call(a, { 'x-test-pay': 'x402' });
+    expect(refused.status).toBe(429);
+    expect(Number(refused.retryAfter)).toBeGreaterThan(0);
+    expect(pipeline).not.toHaveBeenCalled();
+  });
+
+  it('tool call: 401 answers to requests with an x402 header are counted', async () => {
+    const a = '203.0.113.8';
+    answer(401);
+    await repeat(100, () => call(a, { 'x-test-pay': 'x402' }), 401);
+    expect((await call(a, { 'x-test-pay': 'x402' })).status).toBe(429);
+  });
 
   it('/mcp/m: request 101 after 100 unknown slugs gets 429 and the loader is not called', async () => {
     const a = '203.0.113.6';
@@ -172,7 +189,9 @@ describe('T-1263 paid-safe probe limiters', () => {
     }
     expect(loader).not.toHaveBeenCalled();
     expect((await post('/mcp/m/no-such-shop', '203.0.113.7')).status).toBe(404);
-    expect((await post('/mcp/m/no-such-shop', a, { 'x-test-pay': 'x402' })).status).toBe(404);
+    loader.mockClear();
+    expect((await post('/mcp/m/no-such-shop', a, { 'x-test-pay': 'x402' })).status).toBe(429);
+    expect(loader).not.toHaveBeenCalled();
   });
 
   it('the four route registrations name their limiter', () => {

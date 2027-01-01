@@ -44,8 +44,9 @@ import { PROBE_LIMIT_PER_MIN } from '../shop/routes/address-limiter';
 export const executeRouter = Router();
 
 // A key lookup happens in the pipeline, so one address gets PROBE_LIMIT_PER_MIN invalid-key (401)
-// answers a minute. Only 401 counts (every x402 call starts with a 402). A paid request is never
-// refused: an MPP charge is already settled when it reaches this route.
+// answers a minute. Only 401 counts (every x402 call starts with a 402). A settled MPP payment is
+// never refused; an x402 header is not proof of payment before ESCROW, and a refused x402 call is
+// not settled.
 const invalidKeyLimiter = rateLimit({
   windowMs: 60_000,
   limit: PROBE_LIMIT_PER_MIN,
@@ -55,7 +56,7 @@ const invalidKeyLimiter = rateLimit({
   passOnStoreError: true,
   skipSuccessfulRequests: true,
   requestWasSuccessful: (_req, res) => res.statusCode !== 401,
-  skip: (req) => req.x402Payment?.verified === true || req.mppPayment?.verified === true,
+  skip: (req) => req.mppPayment?.verified === true,
   handler: (req, res) => {
     const resetTime = (req as { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
     const retryAfter = resetTime
