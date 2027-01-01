@@ -1250,8 +1250,6 @@ wikipedia.article.summary	wikipedia	0.001
 wikipedia.feed.featured	wikipedia	0.002
 wikipedia.feed.on_this_day	wikipedia	0.002
 wikipedia.search.pages	wikipedia	0.001
-wits-trade.tariff_stats	wits-trade	0.002
-wits-trade.trade_stats	wits-trade	0.002
 wmo-weather.city_search	wmo-weather	0.001
 wmo-weather.climate_normals	wmo-weather	0.001
 wmo-weather.forecast	wmo-weather	0.002
