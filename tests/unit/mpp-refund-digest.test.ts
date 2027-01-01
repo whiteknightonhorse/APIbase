@@ -88,6 +88,15 @@ describe('internal-wallets (T-0280)', () => {
   });
 });
 
+describe('outside-payer-alerts.py classification (T-1250)', () => {
+  it('selftest passes', () => {
+    const out = execFileSync('python3', ['scripts/outside-payer-alerts.py', '--selftest'], {
+      cwd: ROOT,
+    }).toString();
+    expect(out).toContain('selftest ok');
+  });
+});
+
 describe('refund-alerts.py page logic', () => {
   it('selftest passes', () => {
     const out = execFileSync('python3', ['scripts/refund-alerts.py', '--selftest'], {

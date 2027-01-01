@@ -107,18 +107,11 @@ def should_send(key, sent, day):
 
 
 def load_state():
-    try:
-        with open(STATE_FILE) as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    return rc.load_json_state(STATE_FILE)
 
 
 def save_state(state):
-    tmp = STATE_FILE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(state, f)
-    os.replace(tmp, STATE_FILE)
+    rc.save_json_state(STATE_FILE, state)
 
 
 def fetch_events():

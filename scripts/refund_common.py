@@ -34,11 +34,26 @@ def load_internal_wallets():
     return {e["address"] for e in raw}
 
 
-def sql(query):
+def sql(query, role="apibase"):
     out = subprocess.run(
-        ["docker", "exec", "apibase-postgres-1", "psql", "-U", "apibase", "-d", "apibase", "-tAF", "\x1f", "-c", query],
+        ["docker", "exec", "apibase-postgres-1", "psql", "-U", role, "-d", "apibase", "-tAF", "\x1f", "-c", query],
         capture_output=True, text=True)
     return out.stdout.strip(), out.returncode
+
+
+def load_json_state(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_json_state(path, state):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(state, f)
+    os.replace(tmp, path)
 
 
 def health():
