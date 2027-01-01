@@ -355,7 +355,7 @@ async function callExecute(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (l: any) => l.route && l.route.path === '/api/v1/tools/:toolId/call',
   );
-  const handler = layer.route.stack[0].handle;
+  const handler = layer.route.stack.at(-1)!.handle;
 
   const req = {
     headers: {
@@ -479,7 +479,7 @@ describe('EXECUTE entry point (/api/v1/tools/:toolId/call) — real router handl
           }>;
         }
       ).stack.find((l) => l.route && l.route.path === '/api/v1/tools/:toolId/call');
-      const handler = layer!.route!.stack[0].handle;
+      const handler = layer!.route!.stack.at(-1)!.handle;
 
       const req = {
         headers: { 'x-request-id': 'exec-free-tool-bare-call' } as Record<string, string>,
@@ -521,7 +521,7 @@ describe('EXECUTE entry point (/api/v1/tools/:toolId/call) — real router handl
         stack: Array<{ route?: { path: string; stack: Array<{ handle: unknown }> } }>;
       }
     ).stack.find((l) => l.route && l.route.path === '/api/v1/tools/:toolId/call');
-    const handler = layer?.route?.stack[0].handle as (
+    const handler = layer?.route?.stack.at(-1)?.handle as (
       req: unknown,
       res: unknown,
       next: unknown,
@@ -1110,7 +1110,7 @@ describe('BALANCE ESCROW — authenticated agent, no signed payment (Fable fix, 
           }>;
         }
       ).stack.find((l) => l.route && l.route.path === '/api/v1/tools/:toolId/call');
-      const handler = layer!.route!.stack[0].handle;
+      const handler = layer!.route!.stack.at(-1)!.handle;
 
       async function callTool(toolId: string, requestId: string) {
         const req = {
