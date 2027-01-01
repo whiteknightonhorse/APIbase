@@ -66,6 +66,13 @@ export function createOrderRouter(
   // (DB/auth lookup), so each carries this per-address limiter literally in its own handler chain.
   // Only failed responses count; legitimate traffic is not throttled.
   const probeLimiter = limiter(60_000, PROBE_LIMIT_PER_MIN, { skipSuccessfulRequests: true });
+  // T-1272: pay only. mppMiddleware has already settled a verified MPP payment, so never refuse it;
+  // a 402 is the payment challenge of an honest buyer, not a failed probe.
+  const payProbeLimiter = limiter(60_000, PROBE_LIMIT_PER_MIN, {
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (_req, res) => res.statusCode < 400 || res.statusCode === 402,
+    skip: (req) => req.mppPayment?.verified === true,
+  });
   const bearer = (req: Request) => /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
   const buyerOf = (req: Request) => resolveBuyer({ apiKey: bearer(req), ip: req.ip });
   // Retry-After for a 429 and, since T-0525, for the 409 payment_in_flight (body.retry_after seconds).
@@ -231,8 +238,8 @@ export function createOrderRouter(
       send(res, err);
     }
   };
-  router.post('/api/v1/shop/quotes/:id/pay', probeLimiter, payRoute);
-  router.get('/api/v1/shop/quotes/:id/pay', probeLimiter, payRoute);
+  router.post('/api/v1/shop/quotes/:id/pay', payProbeLimiter, payRoute);
+  router.get('/api/v1/shop/quotes/:id/pay', payProbeLimiter, payRoute);
 
   // T-0770: read-only; a signature by the paying wallet stands in for a lost buyer_token here only.
   router.get('/api/v1/shop/orders/:id', probeLimiter, async (req: Request, res: Response) => {

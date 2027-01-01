@@ -65,7 +65,7 @@ describe('shop order router probe limiter', () => {
   it('OL3: every route in order.router.ts carries probeLimiter', () => {
     const src = readFileSync(join(__dirname, '../../src/shop/routes/order.router.ts'), 'utf8');
     const routes = (src.match(/router\.(get|post)\(/g) ?? []).length;
-    const limited = (src.match(/probeLimiter,/g) ?? []).length;
+    const limited = (src.match(/(?:probeLimiter|payProbeLimiter),/g) ?? []).length;
     expect(routes).toBeGreaterThan(0);
     expect(limited).toBe(routes);
   });
