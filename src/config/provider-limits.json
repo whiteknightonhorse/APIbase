@@ -230,8 +230,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "geo": {
@@ -1640,7 +1639,6 @@
     "probe": {
       "method": "GET",
       "expect_status": [200],
-      "observe": true,
       "max_per_day": 4
     }
   },
@@ -3475,8 +3473,7 @@
     "moderation_class_reviewed": true,
     "probe": {
       "method": "GET",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   },
   "swissnbm": {
@@ -3561,7 +3558,6 @@
       "auth_env": "PROVIDER_KEY_AFRICAAPI",
       "auth_optional": true,
       "expect_status": [200],
-      "observe": true,
       "max_per_day": 4
     }
   },
@@ -5332,8 +5328,7 @@
     "probe": {
       "url": "https://api.perplexity.ai/v1/models",
       "auth_env": "PROVIDER_KEY_PERPLEXITY",
-      "expect_status": [200],
-      "observe": true
+      "expect_status": [200]
     }
   }
 }
