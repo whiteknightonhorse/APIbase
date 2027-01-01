@@ -244,3 +244,4 @@ docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbas
 static/partners.html	https://apibase.pro/partners	must-contain	tick the consent to resale under it	-	T-1252
 static/auth.md	https://apibase.pro/auth.md	must-contain	invalid API key in one minute	-	T-1263
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	unknown or closed shop endpoints in one minute	-	T-1263
+static/auth.md	https://apibase.pro/auth.md	must-contain	call_batch accepts 30 requests per minute	-	T-1266

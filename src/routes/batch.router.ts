@@ -1,5 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
+import rateLimit from 'express-rate-limit';
 import { runBatch } from '../services/batch.service';
 import { logger } from '../config/logger';
 import type { BatchCallInput } from '../adapters/platform/types';
@@ -18,8 +19,33 @@ import { X_REQUEST_ID, X_API_KEY } from '../config/http-headers';
  */
 export const batchRouter = Router();
 
+// 30 requests per address per minute, every status counted: sub-call failures answer 200, and each
+// sub-call runs AUTH. In-process store; a store error passes the request through.
+const batchLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  passOnStoreError: true,
+  handler: (req, res) => {
+    const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+    const retryAfter = resetTime
+      ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+      : 60;
+    res.setHeader('Retry-After', String(retryAfter));
+    res.status(429).json({
+      error: 'rate_limited',
+      message: 'Too many batch requests from this address. Try again later.',
+      request_id: (req.headers[X_REQUEST_ID] as string) || randomUUID(),
+      retry_after: retryAfter,
+    });
+  },
+});
+
 batchRouter.post(
   '/api/v1/tools/call_batch',
+  batchLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     const requestId = (req.headers[X_REQUEST_ID] as string) || randomUUID();
 
