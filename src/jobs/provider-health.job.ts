@@ -135,6 +135,8 @@ interface ProbeConfig {
   cache_bust?: string;
   /** set only where the source's own rules require a contact in the User-Agent */
   user_agent?: string;
+  /** set only where the adapter retries a 5xx the same way */
+  attempts?: number;
 }
 
 /**
@@ -291,6 +293,13 @@ export function shouldRetryWithGet(outcome: ProbeOutcome): boolean {
 function probeTimeoutMs(probeCfg: ProbeConfig | undefined): number {
   if (!probeCfg?.timeout_ms) return HEALTH_CHECK_TIMEOUT_MS;
   return Math.min(probeCfg.timeout_ms, MAX_PROBE_TIMEOUT_MS);
+}
+
+/** See ProbeConfig.attempts: 1 to 3, 1 when unset or invalid. */
+export function probeAttempts(probeCfg?: ProbeConfig): number {
+  const n: unknown = probeCfg?.attempts;
+  if (typeof n !== 'number' || !(n >= 1)) return 1;
+  return Math.min(Math.floor(n), 3);
 }
 
 /**
@@ -973,6 +982,11 @@ function isBisStatsHost(url: string): boolean {
   }
 }
 
+/** Appends the attempt note to probe_log.detail; an empty note changes nothing. */
+function withSuffix(detail: string | undefined, suffix: string): string | undefined {
+  return suffix ? `${detail ?? ''}${suffix}` : detail;
+}
+
 async function probeHead(
   db: PrismaClient,
   redis: Redis,
@@ -1005,6 +1019,25 @@ async function probeHead(
     probeHeaders['Accept'] = 'application/vnd.sdmx.data+json;version=1.0.0';
   }
 
+  const attempts = probeAttempts(cfg.probe);
+  // Repeats one request while it ends with a 5xx or no HTTP response; waits 1 s, then 2 s.
+  const repeat = async (
+    first: Awaited<ReturnType<typeof fetchOutcome>>,
+    method: 'HEAD' | 'GET',
+    headers: Record<string, string>,
+    limitMs: number,
+  ) => {
+    let last = first;
+    let attempt = 1;
+    while (attempt < attempts && (last.outcome.kind !== 'status' || last.outcome.status >= 500)) {
+      const waitMs = 1000 * 2 ** (attempt - 1);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      last = await fetchOutcome(healthUrl, method, headers, limitMs, provider);
+      attempt++;
+    }
+    return { ...last, suffix: attempt > 1 ? ` (attempt ${attempt} of ${attempts})` : '' };
+  };
+
   const initial = await fetchOutcome(healthUrl, initialMethod, probeHeaders, timeoutMs, provider);
 
   if (initialMethod === 'HEAD' && shouldRetryWithGet(initial.outcome)) {
@@ -1019,7 +1052,8 @@ async function probeHead(
     const getTimeoutMs = cfg.probe?.timeout_ms
       ? probeTimeoutMs(cfg.probe)
       : HEALTH_CHECK_GET_TIMEOUT_MS;
-    const getResult = await fetchOutcome(healthUrl, 'GET', getHeaders, getTimeoutMs, provider);
+    const getFirst = await fetchOutcome(healthUrl, 'GET', getHeaders, getTimeoutMs, provider);
+    const getResult = await repeat(getFirst, 'GET', getHeaders, getTimeoutMs);
     const expectStatus = cfg.probe?.expect_status;
     const result = classifyHeadResult(getResult.outcome, expectStatus);
     const detail =
@@ -1029,26 +1063,27 @@ async function probeHead(
     await recordProbeResult(db, redis, provider, 'get', o.result, {
       httpStatus: getResult.httpStatus,
       latencyMs: getResult.latencyMs,
-      detail: o.observed ?? detail,
+      detail: withSuffix(o.observed ?? detail, getResult.suffix),
       stateReason: o.observed ? undefined : detail,
     });
     return;
   }
 
+  const decided = await repeat(initial, initialMethod, probeHeaders, timeoutMs);
   const expectStatus = cfg.probe?.expect_status;
-  const result = classifyHeadResult(initial.outcome, expectStatus);
+  const result = classifyHeadResult(decided.outcome, expectStatus);
   // T-0141: surface the 429 fact in probe_log.detail / provider_status.state_reason
   // rather than a bare FAIL_TRANSIENT — incident-engine's RATE_LIMITED routing
   // (detect_from_provider_status) reads the recent probe_log http_status column
   // directly, but state_reason is what a human sees on the incident/dashboard.
   // T-0143: same treatment for outcomes that never got an HTTP status at all.
   const detail =
-    expectDetail(result, initial.outcome, expectStatus) ?? probeDetail(initial.outcome, timeoutMs);
-  const o = applyObserve(result, initial.outcome, cfg.probe?.observe);
+    expectDetail(result, decided.outcome, expectStatus) ?? probeDetail(decided.outcome, timeoutMs);
+  const o = applyObserve(result, decided.outcome, cfg.probe?.observe);
   await recordProbeResult(db, redis, provider, initialMethod === 'GET' ? 'get' : 'head', o.result, {
-    httpStatus: initial.httpStatus,
-    latencyMs: initial.latencyMs,
-    detail: o.observed ?? detail,
+    httpStatus: decided.httpStatus,
+    latencyMs: decided.latencyMs,
+    detail: withSuffix(o.observed ?? detail, decided.suffix),
     stateReason: o.observed ? undefined : detail,
   });
 }

@@ -185,7 +185,8 @@
     "probe": {
       "method": "GET",
       "expect_status": [200],
-      "user_agent": "APIbase/1.0 (https://apibase.pro; contact@apibase.pro)"
+      "user_agent": "APIbase/1.0 (https://apibase.pro; contact@apibase.pro)",
+      "attempts": 3
     }
   },
   "jobs": {
