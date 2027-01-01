@@ -683,11 +683,6 @@ malaria-atlas.case_estimates	malaria-atlas	0.002
 malaria-atlas.country_list	malaria-atlas	0.001
 malaria-atlas.parasite_rate_survey	malaria-atlas	0.002
 malaria-atlas.vector_occurrence	malaria-atlas	0.002
-malaysiagov.dataset	malaysiagov	0.001
-malaysiagov.earthquake	malaysiagov	0.001
-malaysiagov.flood_warning	malaysiagov	0.001
-malaysiagov.weather_forecast	malaysiagov	0.001
-malaysiagov.weather_warning	malaysiagov	0.001
 marine.forecast	marine	0.002
 marine.sea_temperature	marine	0.001
 marine.swell_forecast	marine	0.001
