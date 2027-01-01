@@ -7,7 +7,7 @@
   onboard-review.py waitlist <id> --note "..."
   onboard-review.py --selftest
 
-Writes status + moderation_result = {decision, note, by:"operator", at}. accept and reject refuse an id that is not pending or waitlisted; waitlist refuses a non-pending id.
+Writes status + moderation_result = {decision, note, by:"operator", at}. accept, reject and waitlist refuse an id that is not pending or waitlisted; waitlist on a wait-listed row replaces its note and time.
 """
 import json
 import subprocess
@@ -26,11 +26,10 @@ def moderation_json(decision, note, now):
 
 
 def build_update(decision, sub_id, note, now):
-    guard = "status = 'pending'" if decision == "waitlist" else "status IN ('pending', 'waitlisted')"
     return (
         f"UPDATE onboarding_submissions SET status = {sql_str(STATUS[decision])}, "
         f"moderation_result = {sql_str(moderation_json(decision, note, now))}::jsonb "
-        f"WHERE submission_id = {sql_str(sub_id)} AND {guard} RETURNING submission_id"
+        f"WHERE submission_id = {sql_str(sub_id)} AND status IN ('pending', 'waitlisted') RETURNING submission_id"
     )
 
 
@@ -76,8 +75,7 @@ def selftest():
     assert "status = 'rejected'" in q and "'s''1'" in q and "status IN ('pending', 'waitlisted')" in q
     assert "status IN ('pending', 'waitlisted')" in build_update("accept", "s1", "", now)
     wq = build_update("waitlist", "s1", "", now)
-    assert "AND status = 'pending'" in wq and "IN (" not in wq
-    assert "status = 'waitlisted'" in build_update("waitlist", "s1", "", now) and "AND status = 'pending'" in build_update("waitlist", "s1", "", now)
+    assert "status IN ('pending', 'waitlisted')" in wq and "status = 'waitlisted'" in wq
     assert "status = 'accepted'" in build_update("accept", "s1", "", now)
     print("onboard-review selftest OK")
 
@@ -97,8 +95,7 @@ def main(argv):
             print(err)
             return rc
         if not out.startswith(argv[1]):
-            kind = "a pending" if argv[0] == "waitlist" else "a pending or waitlisted"
-            print(f"refused: {argv[1]} is not {kind} submission")
+            print(f"refused: {argv[1]} is not a pending or waitlisted submission")
             return 1
         print(f"{argv[1]} -> {STATUS[argv[0]]}")
         return 0
