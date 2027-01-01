@@ -408,6 +408,13 @@ for _k, _r in REVIEW_FOR_KIND.items():
 del _k, _r
 # Default REVIEW tier of a human-done follow-up card (no per-kind routing entry applies to it).
 FOLLOWUP_REVIEW = "opus"
+# T-1288: taskloop (lib/docs-law.sh) parks a non-haiku card whose header has no valid DOCS line.
+DOCS_LINE_MEASURE = "DOCS: none - measure: impact assessment and a migration plan as text; no repository change in this card"
+DOCS_LINE_FIX = "DOCS: none - fix-to-spec: restores the behaviour the published tool catalog already states for this provider; an observable change is out of this card (VERDICT: BLOCKED)"
+
+
+def card_docs_line(kind: str) -> str:
+    return DOCS_LINE_MEASURE if kind == "EMAIL_NOTICE" else DOCS_LINE_FIX
 
 # T-0265 (REMEDIATION-MODEL-1005 ruling-1): two-phase remediation. Phase A (haiku, no commit)
 # only MEASURES and proposes (incident-cli.py wait | propose-fix | BLOCKED); phase B (sonnet)
@@ -1836,6 +1843,9 @@ def _task_boundaries_and_footer(provider: str, incident_id: str, task_id: str) -
     return f"""## BOUNDARIES
 {_fix_boundaries()}
 - If the only fix would violate these boundaries, do not fix it: `VERDICT: BLOCKED <reason>`.
+- This card carries `DOCS: none`. If the fix would change anything a user or agent can observe (tool
+  names, input or output fields, error codes, prices, limits), do not make it:
+  `VERDICT: BLOCKED observable change needs a docs card`.
 - Do not touch .env or the payment configs.
 - Do not touch other incidents/providers — only `{provider}`.
 - The prod DB and Redis are read-only: only SELECT (`psql -U fleet_ro -c "SELECT …"`) and read commands of
@@ -1983,6 +1993,7 @@ def build_phase_b_task_body(incident: dict, proposal: dict) -> tuple:
     content = f"""REVIEW: {review}
 MODEL: sonnet
 MAX_ATTEMPTS: 4
+{DOCS_LINE_FIX}
 
 # INC-{sid} — {kind} — {provider} (autopilot fix, phase B, AP-6 remediation-router)
 
@@ -2091,6 +2102,7 @@ severity: {severity}{docs_line}
     content = f"""REVIEW: {review}
 MODEL: {model}
 MAX_ATTEMPTS: {max_attempts}
+{card_docs_line(kind)}
 
 # INC-{sid} — {kind} — {provider} (autopilot remediation, AP-6 remediation-router)
 
@@ -2156,6 +2168,7 @@ def build_human_followup_task_body(incident: dict, operator_result: str) -> tupl
     content = f"""REVIEW: {FOLLOWUP_REVIEW}
 MODEL: sonnet
 MAX_ATTEMPTS: 4
+{DOCS_LINE_FIX}
 
 # INC-{sid} — {kind} — {provider} (human-done follow-up, AP-6 remediation-router)
 

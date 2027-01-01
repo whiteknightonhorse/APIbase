@@ -290,7 +290,8 @@ WAIT_MAX_NOTES = 2
 # generated BEFORE the two-phase split -- single-phase kinds must stay byte-identical. Re-pinned by
 # ENGLISH-ONLY-B (language-only change of the body text, same structure).
 # T-0644: re-pinned; the pin was already stale at HEAD (body text moved with T-0515/T-0585), this card does not change the API_CHANGED body.
-API_CHANGED_BODY_SHA256 = "0b235192d2295fd812e72fec05866ea03a18d9d02ce0c74e082dbb2fc70239df"
+# T-1288: re-pinned for the DOCS header line and the `DOCS: none` boundary bullet, nothing else.
+API_CHANGED_BODY_SHA256 = "69496398f79206853b3cda5bfb10976e2ce979b357382ee3c5f342732efaefd2"
 
 
 def parse_wait_until(raw, now=None):
@@ -754,6 +755,12 @@ def selftest():
     # build_remediation_task_body's own MAX_ATTEMPTS must give review=opus the SAME ceiling as
     # review=fable (ruling-1: "the REJECT cycle exists for this tier too") -- checked on the actual generated
     # task body, not just the formula, so a refactor that forgets the "opus" branch is caught.
+    # T-1288: every render below takes a task number; keep it off the real taskloop sequence.
+    import tempfile as _tf
+    _seq_tmp = _tf.TemporaryDirectory()
+    _orig_root, _orig_seq_file = ap.TASKLOOP_ROOT, ap.TASK_SEQ_FILE
+    ap.TASKLOOP_ROOT = _seq_tmp.name
+    ap.TASK_SEQ_FILE = os.path.join(_seq_tmp.name, "state", "autopilot-task-seq")
     _opus_incident = {
         "kind": "PROVIDER_DOWN", "provider": "__t0140_selftest_provider__", "severity": "SEV3",
         "incident_id": "00000000-0000-0000-0000-00000000t140", "evidence": {}, "attempts": [],
@@ -788,7 +795,6 @@ def selftest():
     assert _hl.sha256(_c_s.encode()).hexdigest() == API_CHANGED_BODY_SHA256, \
         "API_CHANGED task body changed (T-0265 must leave single-phase kinds untouched)"
     # propose-fix allowlist (path outside -> rc=1, zero writes). Allowlist is read from a fixture file.
-    import tempfile as _tf
     with _tf.TemporaryDirectory() as _d:
         _cfgp = os.path.join(_d, "config.env")
         open(_cfgp, "w").write("X=1\nREVIEW_TIER_ALLOWLIST=src/adapters/,tests/unit/adapters/,src/config/provider-limits.json\n")
@@ -827,6 +833,37 @@ def selftest():
     _fname2, _content2 = ap.build_remediation_task_body(_email_incident)
     assert "REVIEW: opus" in _content2, "EMAIL_NOTICE task body must carry REVIEW: opus"
     assert "MAX_ATTEMPTS: 4" in _content2
+
+    # T-1288: every non-haiku card carries a DOCS line that the real taskloop gate accepts.
+    import subprocess as _sp
+    _cards = {k: ap.build_remediation_task_body(dict(_opus_incident, kind=k))[1] for k in sorted(ap.FLEET_TASK_KINDS)}
+    _human = next(k for k, v in sorted(ap.ROUTE_CLASS.items()) if v == "HUMAN_GENERIC")
+    _all_cards = dict(_cards, phase_b=_bc,
+                      followup=ap.build_human_followup_task_body(dict(_opus_incident, kind=_human), "x")[1])
+    for _name, _card in _all_cards.items():
+        _lines = _card.split("\n")
+        if "MODEL: haiku" in _lines:
+            continue
+        _head = _lines[:next(i for i, ln in enumerate(_lines) if ln.startswith("# "))]
+        _docs = [i for i, ln in enumerate(_head) if ln.startswith("DOCS: ")]
+        assert len(_docs) == 1 and _head[_docs[0]].startswith("DOCS: none - ") \
+            and _head[_docs[0] - 1].startswith("MAX_ATTEMPTS: "), f"D2: {_name} header {_head}"
+    assert ap.DOCS_LINE_MEASURE in _cards["EMAIL_NOTICE"].split("\n"), "D3: EMAIL_NOTICE"
+    assert ap.DOCS_LINE_FIX in _cards["API_CHANGED"].split("\n"), "D3: API_CHANGED"
+    _gate = os.path.expanduser("~/taskloop/lib/docs-law.sh")
+    if os.path.isfile(_gate):
+        for _name, _card in _all_cards.items():
+            _path = os.path.join(_seq_tmp.name, f"{_name}.md")
+            with open(_path, "w", encoding="utf-8") as _f:
+                _f.write(_card)
+            _r = _sp.run(["bash", "-c", '. "$1"; docs_line_check "$2"', "_", _gate, _path],
+                         capture_output=True, text=True, timeout=30)
+            assert _r.returncode == 0 and _r.stdout == "", f"D4: {_name} rc={_r.returncode} {_r.stdout}{_r.stderr}"
+        print(f"D4: docs_line_check accepted {len(_all_cards)} card bodies")
+    else:
+        print("D4 skipped: docs-law.sh not present")
+    ap.TASKLOOP_ROOT, ap.TASK_SEQ_FILE = _orig_root, _orig_seq_file
+    _seq_tmp.cleanup()
 
     # every kind classified, no silent gaps
     assert set(ap.ROUTE_CLASS) == ap.KINDS
