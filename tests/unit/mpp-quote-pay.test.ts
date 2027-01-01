@@ -551,6 +551,29 @@ dbDescribe('MPP on POST|GET /quotes/:id/pay', () => {
     finish(o);
   });
 
+  it('a quote charge answered with an error before the pipeline names the seller wallet', async () => {
+    const f = await fixture(5);
+    const o = await run(quotePath(f), credential());
+    expect(o.next).toBe(true);
+    o.req.requestId = `r-net-${tag()}`;
+    o.res.statusCode = 500;
+    o.res.emit('finish');
+    let booked: Row | undefined;
+    for (let i = 0; i < 50 && !booked; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      [booked] = (await prisma.$queryRawUnsafe(
+        `SELECT status, amount_usd::float8 AS amount, note FROM refund_ledger WHERE source_id = $1`,
+        o.req.requestId,
+      )) as Row[];
+    }
+    expect(booked).toMatchObject({
+      status: 'owed',
+      amount: f.quote.total_usd,
+      note: { url: quotePath(f), seller_wallet: PAYOUT_TEMPO },
+    });
+    finish(o);
+  });
+
   it('MP9: charge throws (Tempo unreachable) -> 400, no order progress, lock released', async () => {
     const f = await fixture(5);
     chargeThrows = true;

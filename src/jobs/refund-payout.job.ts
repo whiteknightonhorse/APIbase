@@ -21,6 +21,7 @@ import {
   type RailKey,
 } from '../refunds/refund-chains';
 import {
+  isSellerHeld,
   recoverPayouts,
   runPayout,
   toMicro,
@@ -69,7 +70,8 @@ export function makePrismaStore(): Store {
   return {
     async owedRows(rail) {
       const rows = await db().$queryRaw<Row[]>`
-        SELECT refund_id::text AS refund_id, payer, amount_usd::text AS amount_usd, detected_at
+        SELECT refund_id::text AS refund_id, payer, amount_usd::text AS amount_usd, detected_at,
+               note
           FROM refund_ledger WHERE status = 'owed' AND rail = ${rail} ORDER BY detected_at`;
       return rows.map((r): OwedRow => ({
         refund_id: String(r.refund_id),
@@ -77,6 +79,7 @@ export function makePrismaStore(): Store {
         payer: String(r.payer),
         micro: toMicro(String(r.amount_usd)),
         detected_at: new Date(r.detected_at as string),
+        seller_held: isSellerHeld(r.note),
       }));
     },
     async sentMicroSince(since) {

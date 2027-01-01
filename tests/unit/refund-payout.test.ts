@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { privateKeyToAccount } from 'viem/accounts';
 import {
+  isSellerHeld,
   recoverPayouts,
   runPayout,
   selectBatches,
@@ -76,6 +77,11 @@ const row = (payer: string, usd: number, ageDays: number, rail: Rail = 'base'): 
   payer,
   micro: toMicro(usd),
   detected_at: new Date(NOW.getTime() - ageDays * DAY),
+  seller_held: false,
+});
+const heldRow = (payer: string, usd: number, ageDays: number, rail: Rail = 'base'): OwedRow => ({
+  ...row(payer, usd, ageDays, rail),
+  seller_held: true,
 });
 
 class FakeStore implements Store {
@@ -301,9 +307,52 @@ describe('selection', () => {
     );
     expect(r.batches).toHaveLength(0);
   });
+  it('a row of a quote charge is never paid from the refund wallet', () => {
+    const held = heldRow(A, 5, 2);
+    const ordinary = row(A, 1, 2);
+    const r = sel([held, ordinary]);
+    expect(r.batches).toEqual([{ payer: A, rowIds: [ordinary.refund_id], micro: toMicro(1) }]);
+    expect(r.alerts).toEqual([
+      { kind: 'refund_row_seller_held', rail: 'base', payer: A, amount_usd: 5, rows: 1 },
+    ]);
+  });
+  it('a payer with only seller-held rows gets no batch', () => {
+    // The second row is younger than 24 h: the skip comes before the age check.
+    const r = sel([heldRow(A, 5, 2), heldRow(A, 2, 0.5)]);
+    expect(r.batches).toHaveLength(0);
+    expect(r.alerts).toEqual([
+      { kind: 'refund_row_seller_held', rail: 'base', payer: A, amount_usd: 7, rows: 2 },
+    ]);
+  });
+  it('isSellerHeld marks quote charges and nothing else', () => {
+    for (const note of [
+      { seller_wallet: B },
+      { tool_id: 'shop.order.pay' },
+      { url: '/api/v1/shop/quotes/11111111-1111-4111-8111-111111111111/pay' },
+    ])
+      expect(isSellerHeld(note)).toBe(true);
+    for (const note of [
+      { tool_id: 'weather.current' },
+      { url: '/api/v1/tools/x/call' },
+      { seller_wallet: '' },
+      {},
+      null,
+      'x',
+      [],
+    ])
+      expect(isSellerHeld(note)).toBe(false);
+  });
 });
 
 describe('run', () => {
+  it('a dry run counts no seller-held row', async () => {
+    const store = new FakeStore([heldRow(A, 5, 3)]);
+    const s = await runPayout(deps(store, {}, { cfg: { ...CFG, dryRun: true } }));
+    expect(s.rails.base).toMatchObject({ payers: 0, usd: 0 });
+    expect(store.rows[0].status).toBe('owed');
+    expect(store.alerts().map((a) => a.kind)).toEqual(['refund_row_seller_held']);
+  });
+
   it('pays, moves rows owed -> scheduled -> sent, writes the run summary', async () => {
     const store = new FakeStore([row(A, 5, 3)]);
     const base = fakeChain('base');

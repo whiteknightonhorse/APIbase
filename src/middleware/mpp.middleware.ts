@@ -422,7 +422,10 @@ function registerStoppedBeforePipelineNet(req: Request, res: Response): void {
           source_kind: 'request',
           source_id: req.requestId,
           original_tx: TX_HASH.test(pay.txHash) ? pay.txHash.toLowerCase() : null,
-          note: { url: req.originalUrl.split('?')[0] },
+          note: {
+            url: req.originalUrl.split('?')[0],
+            ...(pay.recipient ? { seller_wallet: pay.recipient.toLowerCase() } : {}),
+          },
         });
       } catch (err) {
         logger.error(

@@ -251,3 +251,4 @@ docs/09-device-mcp-layer.md	raw:https://raw.githubusercontent.com/whiteknightonh
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	APIbase keeps no copy of an upstream-paid answer	-	T-1273
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	upstream-paid tool is not stored either	-	T-1273
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	upstream-paid tool is not stored either	-	T-1273
+static/pricing.html	https://apibase.pro/pricing	must-contain	an MPP order payment that was charged and then refused also sits with the seller	-	T-1417

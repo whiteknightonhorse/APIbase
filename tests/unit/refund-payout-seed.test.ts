@@ -3,7 +3,10 @@
  */
 const get = jest.fn();
 jest.mock('../../src/config', () => ({ config: {} }));
-jest.mock('../../src/services/prisma.service', () => ({ getPrisma: jest.fn() }));
+const mockQueryRaw = jest.fn();
+jest.mock('../../src/services/prisma.service', () => ({
+  getPrisma: () => ({ $queryRaw: mockQueryRaw }),
+}));
 jest.mock('../../src/services/redis.service', () => ({
   ensureRedisConnected: async () => ({ get }),
 }));
@@ -11,7 +14,7 @@ jest.mock('../../src/config/logger', () => ({
   logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
 
-import { LAST_RUN_KEY, seedLastRunGauge } from '../../src/jobs/refund-payout.job';
+import { LAST_RUN_KEY, makePrismaStore, seedLastRunGauge } from '../../src/jobs/refund-payout.job';
 import { refundPayoutLastRunTimestamp } from '../../src/services/metrics.service';
 
 const gauge = async (): Promise<number> =>
@@ -47,5 +50,20 @@ describe('seedLastRunGauge', () => {
     get.mockRejectedValue(new Error('down'));
     await expect(seedLastRunGauge()).resolves.toBeUndefined();
     expect(await gauge()).toBe(0);
+  });
+});
+
+describe('owedRows', () => {
+  it('reads the note of each owed row and marks the seller-held ones', async () => {
+    const base = { payer: '0xa', amount_usd: '1', detected_at: '2026-12-28T07:00:05.000Z' };
+    mockQueryRaw.mockResolvedValue([
+      { ...base, refund_id: 'r1', note: { tool_id: 'shop.order.pay' } },
+      { ...base, refund_id: 'r2', note: { tool_id: 'weather.current' } },
+    ]);
+    const rows = await makePrismaStore().owedRows('tempo');
+    expect(rows.map((r) => r.seller_held)).toEqual([true, false]);
+    expect((mockQueryRaw.mock.calls[0][0] as string[]).join('?')).toMatch(
+      /SELECT[^]*\bnote\b[^]*FROM/,
+    );
   });
 });

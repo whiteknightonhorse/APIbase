@@ -136,7 +136,7 @@ Integrator never asks for your private keys or seed phrase, in any tool, page or
 - Your wallet sets and enforces spending limits.
 - Your agent's client does the human confirmation.
 - Safekeeping of a seller's key is the seller's.
-- Shop refunds for returns or cancellations are the seller's duty under its policy and /legal/refund-framework; so is the seller's part of an order payment that arrived twice or late (refunded to your wallet within 7 days). APIbase refunds automatically the money it itself owes you (a charged call without a result, its own fee share of such a payment): see /pricing#refunds.
+- Shop refunds for returns or cancellations are the seller's duty under its policy and /legal/refund-framework; so is the seller's part of an order payment that arrived twice or late (refunded to your wallet within 7 days), or an MPP order payment that was charged and then refused. APIbase refunds automatically the money it itself owes you (a charged call without a result, its own fee share of a payment that arrived twice or late): see /pricing#refunds.
 - USDC is issued by Circle, which can block addresses under its terms; a lost key means lost funds; stablecoin balances are not insured deposits. Keep agent wallets small and funded from a treasury you control.
 
 ## Streams: pay by the second

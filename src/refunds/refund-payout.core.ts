@@ -21,6 +21,23 @@ export interface OwedRow {
   /** Integer micro-USD (amount_usd has 6 decimals). */
   micro: number;
   detected_at: Date;
+  /** The charge sits in a seller's wallet (isSellerHeld): never paid from the refund wallet. */
+  seller_held: boolean;
+}
+
+/**
+ * T-1417: the refund wallet pays only debts of money that APIbase holds. An MPP charge of a shop
+ * quote went to the seller's payout wallet, so its ledger row is held. The only copy of the rule;
+ * the last two marks catch rows written before the note named `seller_wallet`.
+ */
+export function isSellerHeld(note: unknown): boolean {
+  if (typeof note !== 'object' || note === null || Array.isArray(note)) return false;
+  const n = note as Record<string, unknown>;
+  return (
+    (typeof n.seller_wallet === 'string' && n.seller_wallet !== '') ||
+    n.tool_id === 'shop.order.pay' ||
+    (typeof n.url === 'string' && n.url.startsWith('/api/v1/shop/quotes/'))
+  );
 }
 
 export interface Payout {
@@ -172,11 +189,26 @@ export function selectBatches(i: SelectInput, rail: Rail): Selection {
   const alerts: Alert[] = [];
   const thr = threshold(cfg, i.feeUsd);
   const byPayer = new Map<string, OwedRow[]>();
+  const held = new Map<string, { micro: number; rows: number }>();
   for (const r of i.rows) {
+    if (r.seller_held) {
+      const h = held.get(r.payer) ?? { micro: 0, rows: 0 };
+      held.set(r.payer, { micro: h.micro + r.micro, rows: h.rows + 1 });
+      continue; // stays owed; a person closes it
+    }
     if (now.getTime() - r.detected_at.getTime() < MIN_AGE_MS) continue; // younger than 24 h waits
     const list = byPayer.get(r.payer) ?? [];
     list.push(r);
     byPayer.set(r.payer, list);
+  }
+  for (const [payer, h] of held) {
+    alerts.push({
+      kind: 'refund_row_seller_held',
+      rail,
+      payer,
+      amount_usd: usd(h.micro),
+      rows: h.rows,
+    });
   }
   const due: Array<Batch & { oldest: number }> = [];
   for (const [payer, rows] of byPayer) {

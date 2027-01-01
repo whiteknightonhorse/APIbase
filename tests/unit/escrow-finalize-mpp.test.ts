@@ -98,6 +98,32 @@ describe('recordMppRefundOwed (F1/C-5)', () => {
     expect(row.payer).toBe(c.mppPayer);
     expect(row.reason).toBe('pipeline_stopped:X:422:bad');
   });
+
+  it('a refused MPP quote charge names the seller wallet in the ledger note', async () => {
+    const c = ctx();
+    c.toolId = 'shop.order.pay';
+    c.body = { quote_id: '11111111-1111-4111-8111-111111111111' };
+    c.mppAmount = '89';
+    c.mppRecipient = '0x00000000000000000000000000000000000C0C0C';
+    c.mppSplits = [
+      { recipient: '0xfee1', amount: '0.1' },
+      { recipient: '0xfee2', amount: '0.2' },
+    ];
+    await recordMppRefundOwed(c, 'escrow_rejected:quote_expired');
+    expect(mockRecord).toHaveBeenCalledTimes(1);
+    expect(mockRecord.mock.calls[0][0]).toMatchObject({
+      amount_usd: '89',
+      note: {
+        tool_id: 'shop.order.pay',
+        seller_wallet: '0x00000000000000000000000000000000000c0c0c',
+        quote_id: '11111111-1111-4111-8111-111111111111',
+        fee_share_usd: '0.3',
+      },
+    });
+
+    await recordMppRefundOwed(ctx(), 'x');
+    expect(mockRecord.mock.calls[1][0].note).toEqual({ tool_id: 'weather.get_current' });
+  });
 });
 
 describe('escrowFinalizeStage — MPP paths (F1/C-5)', () => {

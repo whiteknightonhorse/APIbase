@@ -7,6 +7,21 @@ import { releaseX402NonceClaims, x402NotChargedTotal } from '../client-disconnec
 import { isSideEffectTool } from '../side-effect-tools';
 import { recordRefundOwed as recordRefundOwedLedger } from '../../services/refund-ledger.service';
 
+/** T-1417: a quote charge went to the seller's payout wallet; the note says whose, and our fee part. */
+function sellerNote(ctx: import('../types').PipelineContext): Record<string, unknown> {
+  if (typeof ctx.mppRecipient !== 'string' || ctx.mppRecipient === '') return {};
+  const quoteId = (ctx.body as { quote_id?: unknown } | undefined)?.quote_id;
+  const feeMicro = (ctx.mppSplits ?? []).reduce(
+    (sum, s) => sum + Math.round(Number(s.amount) * 1e6),
+    0,
+  );
+  return {
+    seller_wallet: ctx.mppRecipient.toLowerCase(),
+    ...(typeof quoteId === 'string' ? { quote_id: quoteId } : {}),
+    fee_share_usd: String(feeMicro / 1e6),
+  };
+}
+
 /**
  * F1/C-5 (2026-09-01): MPP is charged by mppMiddleware BEFORE this pipeline
  * even starts (tempo.charge() settles on-chain at verification time, no
@@ -44,7 +59,7 @@ export async function recordMppRefundOwed(
     source_kind: 'request',
     source_id: ctx.requestId,
     original_tx: ctx.mppTxHash ?? null,
-    note: { tool_id: ctx.toolId ?? null, ...extraNote },
+    note: { tool_id: ctx.toolId ?? null, ...extraNote, ...sellerNote(ctx) },
   });
 }
 
