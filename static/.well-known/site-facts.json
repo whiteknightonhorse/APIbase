@@ -553,6 +553,11 @@
     "macrostrat.fossils_search": "healthy",
     "macrostrat.geologic_map_units": "healthy",
     "macrostrat.units_search": "healthy",
+    "malaysiagov.dataset": "healthy",
+    "malaysiagov.earthquake": "healthy",
+    "malaysiagov.flood_warning": "healthy",
+    "malaysiagov.weather_forecast": "healthy",
+    "malaysiagov.weather_warning": "healthy",
     "marine.forecast": "healthy",
     "marine.sea_temperature": "healthy",
     "marine.swell_forecast": "healthy",
@@ -1137,7 +1142,7 @@
     "2024-11-05",
     "2024-10-07"
   ],
-  "providers_count": 378,
+  "providers_count": 379,
   "rails": [
     "x402",
     "mpp",
@@ -1171,7 +1176,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1255,
+      "count": 1260,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1185,6 +1190,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1276,
+  "tools_count": 1281,
   "version": "2.3.0"
 }
