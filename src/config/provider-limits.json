@@ -1861,6 +1861,7 @@
     "free_limit": 250,
     "reset_period": "daily",
     "docs_url": "https://developer.dhl.com/api-reference/shipment-tracking",
+    "pricing_check": "manual",
     "limit_proof": "https://developer.dhl.com/api-reference/shipment-tracking 2026-10-14: 250 calls per day, with a maximum of 1 call every 5 seconds; not suitable for production use",
     "moderation_class": "data",
     "moderation_class_reviewed": true
@@ -2202,12 +2203,12 @@
   "jooble": {
     "display_name": "Jooble",
     "health_url": "https://jooble.org/api/about",
-    "limit_type": "credits",
-    "free_limit": 500,
-    "reset_period": "none",
+    "limit_type": "daily",
+    "free_limit": 100,
+    "reset_period": "daily",
     "docs_url": "https://jooble.org/api/about",
     "pricing_url": "https://help.jooble.org/en/support/solutions/articles/60001448238-jooble-rest-api-documentation",
-    "limit_proof": "500 requests default limit (contact support to increase). Free API, key in URL path.",
+    "limit_proof": "https://help.jooble.org/en/support/solutions/articles/60001448238-jooble-rest-api-documentation 2026-12-27: a limit of 100 requests per day per key for a specific country; the adapter calls jooble.org only, so one pool of 100 per day. Free API, key in URL path.",
     "moderation_class": "data",
     "moderation_class_reviewed": true
   },
@@ -2627,7 +2628,7 @@
     "free_limit": 200,
     "reset_period": "daily",
     "docs_url": "https://www.checkwxapi.com/documentation",
-    "pricing_url": "https://www.checkwxapi.com/",
+    "pricing_url": "https://www.checkwxapi.com/pricing",
     "limit_proof": "https://www.checkwxapi.com/pricing 2026-10-14: Trial Plan 200 Daily Requests; Starter 3,000 per day is paid",
     "moderation_class": "data",
     "moderation_class_reviewed": true
@@ -4000,6 +4001,7 @@
     "free_limit": 30,
     "reset_period": "none",
     "docs_url": "https://www.thesportsdb.com/api.php",
+    "pricing_url": "https://www.thesportsdb.com/pricing",
     "limit_proof": "Free test key 123: no per-key limit stated, 30 requests per minute on the Free plan (thesportsdb.com/pricing, 2026-10-19)",
     "moderation_class": "data",
     "moderation_class_reviewed": true
