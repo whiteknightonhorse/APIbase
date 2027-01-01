@@ -133,6 +133,8 @@ interface ProbeConfig {
    *  answer for the origin. Set only for a provider measured to answer its
    *  health_url from a cache. Not applied by probeAuth. */
   cache_bust?: string;
+  /** set only where the source's own rules require a contact in the User-Agent */
+  user_agent?: string;
 }
 
 /**
@@ -625,6 +627,19 @@ export function probeDetail(outcome: ProbeOutcome, timeoutMs: number): string | 
   return undefined;
 }
 
+/** User-Agent of the achievability probe (probeHead); probeAuth does not use it. */
+export function probeUserAgent(provider: string, probeCfg?: ProbeConfig): string {
+  if (typeof probeCfg?.user_agent === 'string' && probeCfg.user_agent !== '') {
+    return probeCfg.user_agent;
+  }
+  // T-9611: education (OpenAlex) rate-limits APIbase-HealthCheck/2.0 User-Agent; use
+  // the adapter's own User-Agent to stay in the polite pool.
+  if (provider === 'education') {
+    return 'APIbase/1.0 (https://apibase.pro; mailto:contact@apibase.pro)';
+  }
+  return 'APIbase-HealthCheck/2.0';
+}
+
 /** See ProbeConfig.cache_bust. A `#fragment` stays at the end of the URL. */
 export function withCacheBust(url: string, param: string | undefined, nonce: string): string {
   if (!param) return url;
@@ -984,13 +999,8 @@ async function probeHead(
 
   // UC-682: BIS Statistics SDMX API requires specific Accept header (406 without it).
   // Include it in all probe headers for SDMX endpoints.
-  // T-9611: education (OpenAlex) rate-limits APIbase-HealthCheck/2.0 User-Agent; use
-  // the adapter's own User-Agent to stay in the polite pool.
-  let probeUserAgent = 'APIbase-HealthCheck/2.0';
-  if (provider === 'education') {
-    probeUserAgent = 'APIbase/1.0 (https://apibase.pro; mailto:contact@apibase.pro)';
-  }
-  const probeHeaders: Record<string, string> = { 'User-Agent': probeUserAgent };
+  const userAgent = probeUserAgent(provider, cfg.probe);
+  const probeHeaders: Record<string, string> = { 'User-Agent': userAgent };
   if (provider === 'bis-stats' || isBisStatsHost(healthUrl)) {
     probeHeaders['Accept'] = 'application/vnd.sdmx.data+json;version=1.0.0';
   }
@@ -999,7 +1009,7 @@ async function probeHead(
 
   if (initialMethod === 'HEAD' && shouldRetryWithGet(initial.outcome)) {
     const getHeaders: Record<string, string> = {
-      'User-Agent': probeUserAgent,
+      'User-Agent': userAgent,
       Range: 'bytes=0-0',
     };
     // UC-682: preserve SDMX Accept header in GET retry as well
