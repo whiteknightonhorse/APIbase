@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -41,6 +42,19 @@ def rec(pid, status="issued", auth="header X-Key", date="2026-09-10", env=None, 
         r["auth_method"] = auth
         r["auth_method_date"] = date
     return r
+
+
+def ago(days):
+    return (datetime.now(timezone.utc).date() - timedelta(days=days)).isoformat()
+
+
+def failed_line(name, days, suffix=""):
+    return f"[{ago(days)}T08:00:00Z] {name} \u2014 onboard-failed{suffix}\n"
+
+
+def ledger_rows(pid, *days):
+    return "".join(json.dumps({"provider_id": pid, "action": "queued", "reason": "r", "date": ago(d)}) + "\n"
+                   for d in days)
 
 
 class World:
@@ -279,6 +293,72 @@ class KeyBridgeTests(unittest.TestCase):
         self.assertEqual(w.queue().splitlines()[0], "dog|https://d|misc")
         self.assertTrue(w.queue().splitlines()[1].startswith("alpha|"))
 
+    # ---- failure cooldown (T-1277) ----
+    def cooldown_world(self, failures="", rows="", pid="alpha", **kw):
+        w = self.world([rec(pid)], **kw)
+        if failures:
+            w._w("state/failed.txt", failures)
+        if rows:
+            w._w("state/key-bridge.jsonl", rows)
+        return w
+
+    def cls(self, r, pid="alpha"):
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return [l.split()[1] for l in r.stdout.splitlines() if l.split()[:1] == [pid]][0]
+
+    def test_c1_failure_inside_cooldown_writes_nothing(self):
+        w = self.cooldown_world(failed_line("alpha", 5))
+        for args in (("--dry-run",), ()):
+            r = w.run(*args)
+            self.assertEqual(self.cls(r), "cooldown", r.stdout)
+            self.assertIn(f"failed {ago(5)}, orchestra cooldown 30d, next try from {ago(5 - 31)}", r.stdout)
+            self.assertEqual(w.queue(), "")
+            self.assertEqual(w.ledger(), [])
+
+    def test_c2_failure_past_cooldown_queues(self):
+        w = self.cooldown_world(failed_line("alpha", 31))
+        w.run()
+        self.assertEqual(self.queued_names(w), ["alpha"])
+
+    def test_c3_rows_inside_cooldown_not_counted(self):
+        w = self.cooldown_world(failed_line("alpha", 39), ledger_rows("alpha", 39, 31, 23))
+        r = w.run()
+        self.assertNotIn("exhausted", r.stdout)
+        self.assertEqual(self.queued_names(w), ["alpha"])
+
+    def test_c4_three_real_tries_exhausted(self):
+        w = self.cooldown_world("".join(failed_line("alpha", d) for d in (70, 39, 8)),
+                                ledger_rows("alpha", 70, 39, 8))
+        self.assertEqual(self.cls(w.run()), "exhausted")
+        self.assertEqual(self.queued_names(w), [])
+
+    def test_c5_three_rows_no_failed_file_exhausted(self):
+        w = self.cooldown_world(rows=ledger_rows("alpha", 39, 31, 23))
+        self.assertEqual(self.cls(w.run()), "exhausted")
+        self.assertEqual(self.queued_names(w), [])
+
+    def test_c6_other_name_failure_does_not_cool(self):
+        w = self.cooldown_world(failed_line("alpha-labs", 5))
+        w.run()
+        self.assertEqual(self.queued_names(w), ["alpha"])
+
+    def test_c7_repeat_counter_line_is_parsed(self):
+        w = self.cooldown_world(failed_line("Alpha", 5, " (x2)"))
+        self.assertEqual(self.cls(w.run()), "cooldown")
+        self.assertEqual(self.queued_names(w), [])
+
+    def test_c8_failure_today_cools(self):
+        w = self.cooldown_world(failed_line("alpha", 0))
+        self.assertEqual(self.cls(w.run()), "cooldown")
+        self.assertEqual(self.queued_names(w), [])
+
+    def test_c9_astronomy_api_tracked_resolution(self):
+        with open(os.path.join(HERE, "key-bridge-resolutions.json"), encoding="utf-8") as f:
+            tracked = json.load(f)
+        w = self.cooldown_world(pid="astronomy-api", resolutions=tracked)
+        self.assertEqual(self.cls(w.run(), "astronomy-api"), "resolved")
+        self.assertEqual(w.queue(), "")
+
     # ---- guards ----
     def test_lock_held_writes_nothing(self):
         w = self.world([rec("alpha")])
@@ -342,11 +422,14 @@ class MutationTests(unittest.TestCase):
 
     MUTATIONS = {
         "remove-dedup": [("if n in queued_names:", "if False:"),
-                         ("if len(mine) >= MAX_QUEUED_TIMES:", "if False:"),
+                         ("if len(counted) >= MAX_QUEUED_TIMES:", "if False:"),
                          ("if recent:", "if False:")],
         "remove-lock-check": [("fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)", "pass")],
         "remove-marker-check": [("if not has_marker:", "if False:")],
         "remove-paid-confirm-check": [("if problem:", "if False:")],
+        "remove-void-rule": [('counted = [r for r in mine if not _fell_in_cooldown(r.get("date"), fails)]',
+                              "counted = mine")],
+        "remove-cooldown-branch": [("if cooling:", "if False:")],
     }
 
     def _mutant_run(self, name):
@@ -390,6 +473,12 @@ class MutationTests(unittest.TestCase):
 
     def test_mutation_remove_marker_check_fails(self):
         self._assert_killed("remove-marker-check", ["test_marker_absent_holds"])
+
+    def test_mutation_remove_void_rule_fails(self):
+        self._assert_killed("remove-void-rule", ["test_c3_rows_inside_cooldown_not_counted"])
+
+    def test_mutation_remove_cooldown_branch_fails(self):
+        self._assert_killed("remove-cooldown-branch", ["test_c1_failure_inside_cooldown_writes_nothing"])
 
 
 if __name__ == "__main__":

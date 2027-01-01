@@ -5,8 +5,8 @@ Design: disputes/0157-*.ruling-2.md §1-§2, 0157-*.ruling-3.md §2, KEY-BRIDGE-
 T-0155 §3 is superseded by those; no new key-queue status is introduced (a new status would fail
 connected_db.py's well-formedness check and break the letter). The bridge keeps its own ledger.
 
-Reads  STATE/key-required-queue.json, STATE/connected.json, STATE/queue.txt, src/adapters/ (dir names),
-       key-bridge-resolutions.json (tracked, edited by commit only), <roles dir>/onboard-batch.md.
+Reads  STATE/key-required-queue.json, STATE/connected.json, STATE/queue.txt, STATE/failed.txt,
+       src/adapters/ (dir names), key-bridge-resolutions.json (tracked, edited by commit only), <roles dir>/onboard-batch.md.
 Writes STATE/queue.txt (O_APPEND, one line per record) and STATE/key-bridge.jsonl (append-only ledger).
 Nothing in the tracked tree.
 
@@ -14,6 +14,11 @@ Queue line: <provider_id>|<signup_url or ->|keyed|key=ENV1[,ENV2];auth=<auth_met
 A record carrying a `paid` object (T-NOP1112A) is held until the operator's monthly cap is recorded
 (paid-unconfirmed) and until onboard-batch.md has a PAID CANDIDATE paragraph (hold-marker-paid); a confirmed
 one is queued with the trailing flag `;paid=1`. The numbers stay in the record; the role reads the record.
+
+Failure cooldown (T-1277): the supervisor pops and skips a queue line whose name failed 1 to 30 days ago. So
+no line is written for a provider with a failed.txt line 0 to FAIL_COOLDOWN_DAYS days old (class cooldown), and
+an old queued row dated 1 to FAIL_COOLDOWN_DAYS days after a failure never reached an agent, so it does not count
+toward MAX_QUEUED_TIMES. A row dated on the failure date itself is the try that failed and is counted.
 
 Live writes only from the deployed copy (abspath(__file__) under /home/apibase/apibase/) or with an
 explicit --state-dir. Cron line (operator installs once, before the orchestra's daily tick):
@@ -25,7 +30,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +47,9 @@ RESOLUTIONS_PATH = os.environ.get("KEY_BRIDGE_RESOLUTIONS", os.path.join(HERE, "
 DEDUP_DAYS = 7
 MAX_QUEUED_TIMES = 3
 MIN_OVERLAP = 3
+# Mirrors night-orchestra supervisor.sh failed_recent: a name with a recent failed.txt line is skipped there.
+FAIL_COOLDOWN_DAYS = int(os.environ.get("ORCH_FAIL_COOLDOWN_DAYS", "30"))
+FAILED_LINE = re.compile(r"^\[(\d{4}-\d{2}-\d{2})[^\]]*\] (\S+) \u2014 ")
 VALID_RESOLUTIONS = ("connected-as", "hold", "skip", "queue")
 
 
@@ -99,6 +107,26 @@ def read_ledger(path):
     return rows
 
 
+def read_failed_dates(path):
+    """{lowercase name: sorted failure dates} from failed.txt; the line rule is the supervisor's."""
+    found = {}
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return {}
+    for line in lines:
+        m = FAILED_LINE.match(line)
+        if not m:
+            continue
+        try:
+            day = date.fromisoformat(m.group(1))
+        except ValueError:
+            continue
+        found.setdefault(m.group(2).lower(), []).append(day)
+    return {name: sorted(days) for name, days in found.items()}
+
+
 def marker_present(marker=MARKER):
     path = os.path.join(ROLES_DIR, "onboard-batch.md")
     try:
@@ -144,9 +172,9 @@ def queue_line(rec, resolution):
     return f"{rec['provider_id']}|{url}|keyed|key={env};auth={auth}{flag}"
 
 
-def classify(records, connected, adapters, resolutions, queued_names, ledger, today):
+def classify(records, connected, adapters, resolutions, queued_names, ledger, failed, today):
     """Return list of (provider_id, cls, detail, record). cls in
-    resolved|alias|alias-candidate|unverified|paid-unconfirmed|already-queued|exhausted|recent|queue."""
+    resolved|alias|alias-candidate|unverified|paid-unconfirmed|already-queued|exhausted|cooldown|recent|queue."""
     connected_norm = {}
     for k, v in connected.items():
         connected_norm.setdefault(norm_key(k), []).append((k, v))
@@ -200,8 +228,19 @@ def classify(records, connected, adapters, resolutions, queued_names, ledger, to
             out.append((pid, "paid-unconfirmed", problem, rec))
             continue
         mine = [r for r in ledger if r.get("provider_id") == pid and r.get("action") == "queued"]
-        if len(mine) >= MAX_QUEUED_TIMES:
-            out.append((pid, "exhausted", f"queued {len(mine)} times with no resolution", rec))
+        fails = failed.get(pid.lower(), [])
+        counted = [r for r in mine if not _fell_in_cooldown(r.get("date"), fails)]
+        if len(counted) >= MAX_QUEUED_TIMES:
+            detail = f"queued {len(counted)} times with no resolution"
+            if len(mine) > len(counted):
+                detail += f", {len(mine) - len(counted)} more not counted (queued inside a failure cooldown)"
+            out.append((pid, "exhausted", detail, rec))
+            continue
+        cooling = [f for f in fails if 0 <= (today - f).days <= FAIL_COOLDOWN_DAYS]
+        if cooling:
+            last_fail = cooling[-1]
+            out.append((pid, "cooldown", f"failed {last_fail}, orchestra cooldown {FAIL_COOLDOWN_DAYS}d, next try from "
+                                         f"{last_fail + timedelta(days=FAIL_COOLDOWN_DAYS + 1)}", rec))
             continue
         recent = [r for r in mine if _age_days(r.get("date"), today) <= DEDUP_DAYS]
         if recent:
@@ -209,6 +248,11 @@ def classify(records, connected, adapters, resolutions, queued_names, ledger, to
             continue
         out.append((pid, "queue", "measured auth method, no alias", rec))
     return out
+
+
+def _fell_in_cooldown(d, fails):
+    """True for a queued row dated inside the cooldown of an earlier failure: it never reached an agent."""
+    return any(0 < -_age_days(d, f) <= FAIL_COOLDOWN_DAYS for f in fails)
 
 
 def _age_days(d, today):
@@ -291,7 +335,8 @@ def main(argv=None):
     try:
         queued_names = read_queue_names(queue_path)
         ledger = read_ledger(ledger_path)
-        rows = classify(records, connected, adapters, resolutions, queued_names, ledger, today)
+        failed = read_failed_dates(os.path.join(state, "failed.txt"))
+        rows = classify(records, connected, adapters, resolutions, queued_names, ledger, failed, today)
         has_marker, marker_path = marker_present()
         has_paid_marker, _ = marker_present(PAID_MARKER)
 

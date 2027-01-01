@@ -6,6 +6,13 @@
     "evidence": "unverified key (no auth_method) AND NEEDS AGREEMENT, do not queue. acleddata.com/eula (8 July 2025) section 1.2: 'Commercial entities may not access or use the Content and/or Platforms without first obtaining a corporate license.'; prohibited: to create 'any dataset, product, or platform that is similar to, in competition with, or creates a functional substitute for any of ACLED's content, products, or platforms.' No code reads PROVIDER_KEY_ACLED_EMAIL/PASSWORD (grep src: 0 hits). DISPATCHER NOTE: if a corporate licence is ever obtained, measure the OAuth-style email+password login at acleddata.com with real vs garbage password and record both.",
     "date": "2026-10-01"
   },
+  "astronomy-api": {
+    "resolution": "skip",
+    "as": null,
+    "base_url": null,
+    "evidence": "Onboard agent refused twice (2026-08-29, 2026-11-03): resale not permitted by the provider's terms (ToS 6.1/6.3), no documented quota. Not re-queued; a provider letter that permits resale reopens it (PERPLEXITY-CONNECT-1118 ruling-4).",
+    "date": "2027-01-01"
+  },
   "censusmapper": {
     "resolution": "queue",
     "as": null,
