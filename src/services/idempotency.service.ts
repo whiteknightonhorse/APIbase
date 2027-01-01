@@ -150,6 +150,7 @@ export async function finalizePipelineIdempotency(
     billingStatus?: string;
     mppRefundRecorded?: boolean;
     providerCalled?: boolean;
+    answerNotStored?: boolean;
   },
   status: 'SUCCESS' | 'FAILED',
   responseStatus: number,
@@ -170,6 +171,11 @@ export async function finalizePipelineIdempotency(
   // the retry with the same key must run.
   const refusedBeforeCall = [429, 502, 503].includes(responseStatus) && ctx.providerCalled !== true;
   if (responseStatus === 402 || refusedBeforeCall) {
+    await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
+    return;
+  }
+  // T-1273: the answer of an upstream-paid tool is not stored; a repeat with the key is a new call.
+  if (status === 'SUCCESS' && ctx.answerNotStored === true) {
     await clearIdempotency(ctx.agentId, ctx.idempotencyKey);
     return;
   }

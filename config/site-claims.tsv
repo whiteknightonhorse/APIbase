@@ -247,3 +247,6 @@ static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	un
 static/auth.md	https://apibase.pro/auth.md	must-contain	call_batch accepts 30 requests per minute	-	T-1266
 static/policy-moderation.html	https://apibase.pro/policy/moderation	must-contain	60 reads per minute and 20 submissions per hour	-	T-1269
 docs/09-device-mcp-layer.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/09-device-mcp-layer.md	must-contain	connections and revoke together 60 per minute	-	T-1271
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	APIbase keeps no copy of an upstream-paid answer	-	T-1273
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	upstream-paid tool is not stored either	-	T-1273
+static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	upstream-paid tool is not stored either	-	T-1273

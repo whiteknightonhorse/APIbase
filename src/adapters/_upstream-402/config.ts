@@ -163,6 +163,11 @@ export function upstreamConfigFor(provider: string): UpstreamPayConfig | undefin
   return loadUpstreamConfig().get(provider);
 }
 
+/** T-1273: true when this tool is listed in the upstream_pay block of its provider. */
+export function isUpstreamPaidTool(toolId: string): boolean {
+  return upstreamConfigFor(toolId.split('.')[0])?.tools[toolId] !== undefined;
+}
+
 // ---------------------------------------------------------------------------
 // Price (fixed at onboarding)
 // ---------------------------------------------------------------------------

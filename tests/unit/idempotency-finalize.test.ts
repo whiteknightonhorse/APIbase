@@ -179,6 +179,51 @@ describe('idempotency replay semantics', () => {
     });
   });
 
+  it('SUCCESS with answerNotStored leaves no record: the repeat proceeds', async () => {
+    const key = 'key-not-stored-success';
+    await setPending(agentId, key, 'exec-not-stored');
+    await finalizePipelineIdempotency(
+      {
+        idempotencyKey: key,
+        agentId,
+        executionId: 'exec-not-stored',
+        currentStage: 'RESPONSE',
+        providerCalled: true,
+        answerNotStored: true,
+      },
+      'SUCCESS',
+      200,
+      JSON.stringify({ result: 'upstream-paid' }),
+    );
+
+    expect(await fakeRedis.get(`idempotency:${agentId}:${key}`)).toBeNull();
+    expect((await checkIdempotency(agentId, key)).action).toBe('proceed');
+  });
+
+  it('FAILED with answerNotStored is stored as for any tool', async () => {
+    const key = 'key-not-stored-failed';
+    await setPending(agentId, key, 'exec-not-stored-failed');
+    await finalizePipelineIdempotency(
+      {
+        idempotencyKey: key,
+        agentId,
+        executionId: 'exec-not-stored-failed',
+        currentStage: 'PROVIDER_CALL',
+        providerCalled: true,
+        answerNotStored: true,
+      },
+      'FAILED',
+      502,
+      JSON.stringify({ error: 'bad_gateway' }),
+    );
+
+    expect(await checkIdempotency(agentId, key)).toEqual({
+      action: 'return_cached',
+      statusCode: 502,
+      body: JSON.stringify({ error: 'bad_gateway' }),
+    });
+  });
+
   it('no-ops when there is no idempotency key at all', async () => {
     // Must not throw even with agentId/executionId absent.
     await expect(finalizePipelineIdempotency({}, 'SUCCESS', 200, '{}')).resolves.toBeUndefined();

@@ -111,6 +111,8 @@ export interface PipelineContext {
   cacheHit?: boolean;
   cacheKey?: string;
   isLockOwner?: boolean;
+  /** T-1273: upstream-paid tool; the answer goes to no cache and no idempotent replay body. */
+  answerNotStored?: boolean;
 
   // RATE_LIMIT stage
   rateLimitRemaining?: number;

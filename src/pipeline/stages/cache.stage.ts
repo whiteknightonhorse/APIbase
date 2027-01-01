@@ -5,6 +5,7 @@ import {
   acquireLock,
   waitForResult,
 } from '../../services/cache.service';
+import { isUpstreamPaidTool } from '../../adapters/_upstream-402/config';
 import { logger } from '../../config/logger';
 
 /**
@@ -36,6 +37,9 @@ import { logger } from '../../config/logger';
  * through RATE_LIMIT/ESCROW/PROVIDER_CALL; a real command sent twice is a
  * caller-side retry problem, same as any other side-effecting tool call in
  * this codebase, not a caching concern).
+ *
+ * T-1273: an upstream-paid tool skips both too: the provider is paid for every delivered call, so
+ * a shared or waited-for copy would charge a buyer for a call the provider was never paid for.
  */
 const AGENT_SCOPED_TOOL_PREFIXES = ['device.'];
 
@@ -55,6 +59,14 @@ export const cacheStage: Stage = {
       // risk -- proceed straight through as a guaranteed cache miss.
       ctx.cacheHit = false;
       ctx.isLockOwner = true;
+      return ok(ctx);
+    }
+
+    if (isUpstreamPaidTool(ctx.toolId)) {
+      // No cache key: CACHE_SET writes nothing and there is no lock to release.
+      ctx.cacheHit = false;
+      ctx.isLockOwner = true;
+      ctx.answerNotStored = true;
       return ok(ctx);
     }
 
