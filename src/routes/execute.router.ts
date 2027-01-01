@@ -1,5 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
+import rateLimit from 'express-rate-limit';
 import { encodePaymentRequiredHeader, encodePaymentResponseHeader } from '@x402/core/http';
 import type { PaymentRequired } from '@x402/core/types';
 import { createPipelineContext } from '../pipeline/types';
@@ -30,6 +31,7 @@ import {
   X_APIBASE_SETTLE,
   resolveX402PaymentHeader,
 } from '../config/http-headers';
+import { PROBE_LIMIT_PER_MIN } from '../shop/routes/address-limiter';
 
 /**
  * REST tool execution endpoint (thin wrapper around 14-stage (STAGE_NAMES, src/pipeline/types.ts) pipeline).
@@ -41,8 +43,40 @@ import {
  */
 export const executeRouter = Router();
 
+// A key lookup happens in the pipeline, so one address gets PROBE_LIMIT_PER_MIN invalid-key (401)
+// answers a minute. Only 401 counts (every x402 call starts with a 402). A paid request is never
+// refused: an MPP charge is already settled when it reaches this route.
+const invalidKeyLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: PROBE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  passOnStoreError: true,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (_req, res) => res.statusCode !== 401,
+  skip: (req) => req.x402Payment?.verified === true || req.mppPayment?.verified === true,
+  handler: (req, res) => {
+    const resetTime = (req as { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+    const retryAfter = resetTime
+      ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+      : 60;
+    res.setHeader('Retry-After', String(retryAfter));
+    res.status(429).json({
+      error: 'rate_limited',
+      error_code: 'RATE_LIMITED',
+      message: 'Too many requests with an invalid API key from this address. Try again later.',
+      request_id: (req.headers[X_REQUEST_ID] as string) || randomUUID(),
+      suggested_action: 'retry_after_delay',
+      documentation_url: 'https://apibase.pro/frameworks#rest',
+      retry_after: retryAfter,
+    });
+  },
+});
+
 executeRouter.post(
   '/api/v1/tools/:toolId/call',
+  invalidKeyLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     const requestId = (req.headers[X_REQUEST_ID] as string) || randomUUID();
     const toolId = req.params.toolId as string;

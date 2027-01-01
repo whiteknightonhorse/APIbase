@@ -60,6 +60,7 @@ import {
   publicBase,
   restBase,
 } from '../shop/storefront/storefront.service';
+import { limiter, PROBE_LIMIT_PER_MIN } from '../shop/routes/address-limiter';
 
 // ---------------------------------------------------------------------------
 // Session state
@@ -625,92 +626,112 @@ export function createMcpRouter(opts: { shopDeps?: ShopDeps } = {}): express.Rou
     return { sid, transport };
   };
 
-  router.post('/mcp/m/:slug', async (req: express.Request, res: express.Response) => {
-    try {
-      const merchant = await storefrontOr404(req, res);
-      if (!merchant) return;
-      if (req.headers['mcp-session-id']) {
+  // Each unknown slug is a query on shop_merchants: one address gets PROBE_LIMIT_PER_MIN unknown or
+  // closed shop answers (404/410) a minute, one bucket for the three methods. Paid requests pass.
+  const unknownShopLimiter = limiter(60_000, PROBE_LIMIT_PER_MIN, {
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (_req, res) => res.statusCode !== 404 && res.statusCode !== 410,
+    skip: (req) => req.x402Payment?.verified === true || req.mppPayment?.verified === true,
+  });
+
+  router.post(
+    '/mcp/m/:slug',
+    unknownShopLimiter,
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const merchant = await storefrontOr404(req, res);
+        if (!merchant) return;
+        if (req.headers['mcp-session-id']) {
+          const s = storefrontSession(req, res);
+          if (!s) return;
+          noteRequest(s.sid, 'storefront', req.body);
+          const payCtx = sessionPaymentCtx.get(s.sid);
+          if (payCtx) Object.assign(payCtx, extractPaymentFromReq(req));
+          await s.transport.handleRequest(req, res, req.body);
+          return;
+        }
+        if (!isInitializeRequest(req.body)) {
+          res.status(400).json({
+            jsonrpc: '2.0',
+            error: {
+              code: -32600,
+              message: 'Bad Request: first request must be an initialize request',
+            },
+            id: null,
+          });
+          return;
+        }
+        await openStreamableSession(req, res, merchant.slug, (apiKey, requestId, ctx, sid) =>
+          createMerchantMcpServer(merchant, apiKey, requestId, ctx, shopDeps(), sid),
+        );
+      } catch (error) {
+        logger.error({ err: error }, 'MCP storefront POST error');
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'internal_error', message: 'MCP request handling failed' });
+        }
+      }
+    },
+  );
+
+  router.get(
+    '/mcp/m/:slug',
+    unknownShopLimiter,
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const merchant = await storefrontOr404(req, res);
+        if (!merchant) return;
+        // Same branches as GET /mcp: only a request carrying a session reaches the SSE stream.
+        if (!req.headers['mcp-session-id']) {
+          if (req.accepts(['text/event-stream', 'application/json', 'text/html']) === 'text/html') {
+            res.redirect(302, `/m/${merchant.slug}`);
+            return;
+          }
+          const acceptHeader: unknown = req.headers.accept;
+          if (!(typeof acceptHeader === 'string' && acceptHeader.includes('text/event-stream'))) {
+            res
+              .status(200)
+              .set('Cache-Control', 'no-store')
+              .json({
+                name: `${merchant.name} via APIbase`,
+                transport: 'streamable-http',
+                endpoint: mcpUrl(merchant.slug),
+                connect:
+                  'POST the endpoint with a JSON-RPC initialize request and Accept: application/json, text/event-stream; then send Mcp-Session-Id on every request',
+                rest: { quote: `${restBase()}/quotes`, method: 'POST' },
+                storefront: `${publicBase()}/m/${merchant.slug}`,
+              });
+            return;
+          }
+        }
+        const s = storefrontSession(req, res);
+        if (s) await s.transport.handleRequest(req, res);
+      } catch (error) {
+        logger.error({ err: error }, 'MCP storefront GET error');
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'internal_error', message: 'MCP SSE subscription failed' });
+        }
+      }
+    },
+  );
+
+  router.delete(
+    '/mcp/m/:slug',
+    unknownShopLimiter,
+    async (req: express.Request, res: express.Response) => {
+      try {
+        if (!(await storefrontOr404(req, res))) return;
         const s = storefrontSession(req, res);
         if (!s) return;
-        noteRequest(s.sid, 'storefront', req.body);
-        const payCtx = sessionPaymentCtx.get(s.sid);
-        if (payCtx) Object.assign(payCtx, extractPaymentFromReq(req));
-        await s.transport.handleRequest(req, res, req.body);
-        return;
-      }
-      if (!isInitializeRequest(req.body)) {
-        res.status(400).json({
-          jsonrpc: '2.0',
-          error: {
-            code: -32600,
-            message: 'Bad Request: first request must be an initialize request',
-          },
-          id: null,
-        });
-        return;
-      }
-      await openStreamableSession(req, res, merchant.slug, (apiKey, requestId, ctx, sid) =>
-        createMerchantMcpServer(merchant, apiKey, requestId, ctx, shopDeps(), sid),
-      );
-    } catch (error) {
-      logger.error({ err: error }, 'MCP storefront POST error');
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'internal_error', message: 'MCP request handling failed' });
-      }
-    }
-  });
-
-  router.get('/mcp/m/:slug', async (req: express.Request, res: express.Response) => {
-    try {
-      const merchant = await storefrontOr404(req, res);
-      if (!merchant) return;
-      // Same branches as GET /mcp: only a request carrying a session reaches the SSE stream.
-      if (!req.headers['mcp-session-id']) {
-        if (req.accepts(['text/event-stream', 'application/json', 'text/html']) === 'text/html') {
-          res.redirect(302, `/m/${merchant.slug}`);
-          return;
-        }
-        const acceptHeader: unknown = req.headers.accept;
-        if (!(typeof acceptHeader === 'string' && acceptHeader.includes('text/event-stream'))) {
-          res
-            .status(200)
-            .set('Cache-Control', 'no-store')
-            .json({
-              name: `${merchant.name} via APIbase`,
-              transport: 'streamable-http',
-              endpoint: mcpUrl(merchant.slug),
-              connect:
-                'POST the endpoint with a JSON-RPC initialize request and Accept: application/json, text/event-stream; then send Mcp-Session-Id on every request',
-              rest: { quote: `${restBase()}/quotes`, method: 'POST' },
-              storefront: `${publicBase()}/m/${merchant.slug}`,
-            });
-          return;
+        await s.transport.handleRequest(req, res);
+        removeSession(s.sid);
+      } catch (error) {
+        logger.error({ err: error }, 'MCP storefront DELETE error');
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'internal_error', message: 'MCP session close failed' });
         }
       }
-      const s = storefrontSession(req, res);
-      if (s) await s.transport.handleRequest(req, res);
-    } catch (error) {
-      logger.error({ err: error }, 'MCP storefront GET error');
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'internal_error', message: 'MCP SSE subscription failed' });
-      }
-    }
-  });
-
-  router.delete('/mcp/m/:slug', async (req: express.Request, res: express.Response) => {
-    try {
-      if (!(await storefrontOr404(req, res))) return;
-      const s = storefrontSession(req, res);
-      if (!s) return;
-      await s.transport.handleRequest(req, res);
-      removeSession(s.sid);
-    } catch (error) {
-      logger.error({ err: error }, 'MCP storefront DELETE error');
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'internal_error', message: 'MCP session close failed' });
-      }
-    }
-  });
+    },
+  );
 
   // =========================================================================
   // SSE transport — /sse + /messages (deprecated, backward compat)

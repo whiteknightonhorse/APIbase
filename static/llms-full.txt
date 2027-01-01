@@ -487,6 +487,8 @@ Authorization: Bearer <api_key>
 
 on every call to `/mcp` or `/api/v1/*`.
 
+An address that sends more than 100 tool calls with an invalid API key in one minute gets 429 with Retry-After until the minute ends; a call that carries a verified payment is never refused by this limit.
+
 ## What this is not
 
 There is no claim ceremony, no identity-assertion exchange, no verified-email requirement, and no

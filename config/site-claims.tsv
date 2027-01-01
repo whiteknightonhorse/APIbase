@@ -242,3 +242,5 @@ src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	hold its o
 src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	deliver the results to its buyers' agents at APIbase's published price	-	T-1252
 docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	that consent is the permission	-	T-1252
 static/partners.html	https://apibase.pro/partners	must-contain	tick the consent to resale under it	-	T-1252
+static/auth.md	https://apibase.pro/auth.md	must-contain	invalid API key in one minute	-	T-1263
+static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	unknown or closed shop endpoints in one minute	-	T-1263
