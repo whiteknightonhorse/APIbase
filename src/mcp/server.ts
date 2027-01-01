@@ -241,7 +241,10 @@ export function createMcpServer(
     withZod3ToolSchemas(
       withListView(
         withUnknownToolAnswer(mcpServer, requestId, {
-          apiKey,
+          // Read at call time: the session's payment context changes per request.
+          get payer() {
+            return paymentCtxRef.x402Payer ?? paymentCtxRef.mppPayer;
+          },
           ip: clientCtx?.ip ?? paymentCtxRef.clientIp,
         }),
         view,

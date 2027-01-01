@@ -13,30 +13,23 @@ const QUOTA_REFUSED_TTL_S = 90 * 24 * 3600;
 
 /** Request-derived values that can name a caller; each may be absent or of any shape. */
 export interface CallerHint {
-  authorization?: unknown;
-  apiKey?: unknown;
+  agentId?: unknown;
   payer?: unknown;
   ip?: unknown;
 }
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
-/** API key first, then paying wallet, then address. Only a truncated hash is ever stored. */
+/** Agent id first, then paying wallet, then address. Only a truncated hash is ever stored. */
 export function callerIdOf(hint: CallerHint): string {
-  const { authorization, apiKey, payer, ip } = hint;
-  const bearer =
-    typeof authorization === 'string' && authorization.startsWith('Bearer ')
-      ? authorization.slice('Bearer '.length)
-      : undefined;
-  const [kind, value] = nonEmpty(bearer)
-    ? ['k', bearer]
-    : nonEmpty(apiKey)
-      ? ['k', apiKey]
-      : nonEmpty(payer)
-        ? ['w', payer.toLowerCase()]
-        : nonEmpty(ip)
-          ? ['i', ip]
-          : ['u', 'unknown'];
+  const { agentId, payer, ip } = hint;
+  const [kind, value] = nonEmpty(agentId)
+    ? ['a', agentId]
+    : nonEmpty(payer)
+      ? ['w', payer.toLowerCase()]
+      : nonEmpty(ip)
+        ? ['i', ip]
+        : ['u', 'unknown'];
   return `${kind}:${createHash('sha256').update(value).digest('hex').slice(0, 16)}`;
 }
 

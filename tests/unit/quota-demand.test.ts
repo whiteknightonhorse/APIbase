@@ -26,7 +26,7 @@ import {
   checkToolAvailability,
   noteQuotaRefusal,
 } from '../../src/pipeline/stages/tool-status.stage';
-import { callerIdOf } from '../../src/services/quota-demand.service';
+import { callerIdOf, type CallerHint } from '../../src/services/quota-demand.service';
 import { callerHintOf } from '../../src/pipeline/caller-hint';
 import { createPipelineContext } from '../../src/pipeline/types';
 
@@ -52,16 +52,15 @@ const settled = () => new Promise((r) => setTimeout(r, 20));
 
 describe('T-1131 refused-call count', () => {
   it('counts a refused withdrawn tool once, under the provider and the hashed caller', async () => {
-    const res = await checkToolAvailability('pp.gone', { authorization: 'Bearer ak_secret' });
+    const res = await checkToolAvailability('pp.gone', { agentId: 'agent-1' });
     expect(res?.code).toBe(503);
     await settled();
     expect(hincrby).toHaveBeenCalledTimes(1);
     expect(hincrby).toHaveBeenCalledWith(
       'quota_refused:prepaidtest',
-      callerIdOf({ apiKey: 'ak_secret' }),
+      callerIdOf({ agentId: 'agent-1' }),
       1,
     );
-    expect(JSON.stringify(hincrby.mock.calls)).not.toContain('ak_secret');
   });
 
   it('counts nothing for another reason, a live tool, or a call without a caller', async () => {
@@ -80,15 +79,25 @@ describe('T-1131 refused-call count', () => {
     });
   });
 
-  it('tells callers apart: key, then wallet, then address; odd shapes are unknown', () => {
+  it('tells callers apart: agent id, then wallet, then address; odd shapes are unknown', () => {
     const ids = [
-      callerIdOf({ authorization: 'Bearer a', payer: '0xAB', ip: '1.1.1.1' }),
+      callerIdOf({ agentId: 'agent-1', payer: '0xAB', ip: '1.1.1.1' }),
       callerIdOf({ payer: '0xAB', ip: '1.1.1.1' }),
       callerIdOf({ ip: '1.1.1.1' }),
-      callerIdOf({ apiKey: ['x'], ip: undefined }),
+      callerIdOf({ agentId: ['x'], ip: undefined }),
     ];
-    expect(ids.map((i) => i[0])).toEqual(['k', 'w', 'i', 'u']);
+    expect(ids.map((i) => i[0])).toEqual(['a', 'w', 'i', 'u']);
     expect(callerIdOf({ payer: '0xab' })).toBe(ids[1]);
+  });
+
+  it('a hint carrying only a credential is unknown and the key text never reaches Redis', async () => {
+    for (const hint of [{ authorization: 'Bearer ak_secret' }, { apiKey: 'ak_secret' }]) {
+      await checkToolAvailability('pp.gone', hint as unknown as CallerHint);
+    }
+    await settled();
+    expect(hincrby.mock.calls.map((c) => c[1])).toEqual([callerIdOf({}), callerIdOf({})]);
+    expect(callerIdOf({}).startsWith('u:')).toBe(true);
+    expect(JSON.stringify([hincrby.mock.calls, expire.mock.calls])).not.toContain('ak_secret');
   });
 
   it('our own prefetch is not demand', () => {
