@@ -197,6 +197,9 @@ interface ProviderLimitEntry {
    * intermediate is re-measured and handled by a new task, not pinned here.
    */
   tls?: ProviderTlsConfig;
+  /** PROBES-1201 ruling-2: why this keyed provider has no key-sending probe. Its
+   *  dead key shows only through the passive error rate. */
+  key_probe_exempt?: string;
 }
 
 const limitsConfig = providerLimitsConfig as Record<string, ProviderLimitEntry>;

@@ -1,6 +1,7 @@
 {
   "polymarket": {
     "display_name": "Polymarket",
+    "key_probe_exempt": "no credential sent by the adapter",
     "health_url": "https://clob.polymarket.com/time",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -49,6 +50,7 @@
   },
   "coingecko": {
     "display_name": "CoinGecko",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.coingecko.com/api/v3/ping",
     "limit_type": "monthly",
     "free_limit": 10000,
@@ -60,6 +62,7 @@
   },
   "sabre": {
     "display_name": "Sabre GDS",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api-crt.cert.havail.sabre.com/health",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -89,6 +92,7 @@
   },
   "foursquare": {
     "display_name": "Foursquare",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.foursquare.com/v3/autocomplete?query=test",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -157,6 +161,7 @@
   },
   "finance": {
     "display_name": "Finance / Banking",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies.json",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -191,6 +196,7 @@
   },
   "jobs": {
     "display_name": "Jobs / Career",
+    "key_probe_exempt": "transport: Basic auth",
     "health_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/OEUS000000000000000000004",
     "limit_type": "daily",
     "free_limit": 500,
@@ -334,6 +340,7 @@
   },
   "whoisjson": {
     "display_name": "WhoisJSON",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://whoisjson.com/api/v1/ssl-cert-check?domain=google.com",
     "limit_type": "monthly",
     "free_limit": 1000,
@@ -691,6 +698,7 @@
   },
   "census": {
     "display_name": "US Census Bureau",
+    "key_probe_exempt": "status does not depend on the key",
     "health_url": "https://api.census.gov/data/2022/acs/acs5?get=NAME,B01001_001E&for=state:06",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -724,6 +732,7 @@
   },
   "spoonacular": {
     "display_name": "Spoonacular Recipe",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.spoonacular.com/recipes/complexSearch?query=test&number=1",
     "limit_type": "daily",
     "free_limit": 50,
@@ -826,6 +835,7 @@
   },
   "igdb": {
     "display_name": "IGDB Video Games",
+    "key_probe_exempt": "transport: session or token exchange",
     "health_url": "https://api.igdb.com/v4/games",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -932,6 +942,7 @@
   },
   "apisports": {
     "display_name": "API-Sports (Multi-Sport)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://v3.football.api-sports.io/status",
     "limit_type": "daily",
     "free_limit": 100,
@@ -945,6 +956,7 @@
   },
   "langbly": {
     "display_name": "Langbly Translation",
+    "key_probe_exempt": "status does not depend on the key",
     "health_url": "https://api.langbly.com/language/translate/v2/languages",
     "limit_type": "monthly",
     "free_limit": 500000,
@@ -957,6 +969,7 @@
   },
   "twilio": {
     "display_name": "Twilio SMS & Phone",
+    "key_probe_exempt": "transport: Basic auth",
     "health_url": "https://lookups.twilio.com/v2/PhoneNumbers/+14157012311",
     "limit_type": "credits",
     "free_limit": 1550,
@@ -997,6 +1010,7 @@
   },
   "resend": {
     "display_name": "Resend Email",
+    "key_probe_exempt": "scope: send-only key; every permitted request sends an email",
     "health_url": "https://api.resend.com/emails",
     "limit_type": "monthly",
     "free_limit": 3000,
@@ -1058,6 +1072,7 @@
   },
   "ocrspace": {
     "display_name": "OCR.space",
+    "key_probe_exempt": "transport: endpoint is POST",
     "health_url": "https://api.ocr.space/parse/image",
     "limit_type": "monthly",
     "free_limit": 25000,
@@ -1084,6 +1099,7 @@
   },
   "newsdata": {
     "display_name": "NewsData.io",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://newsdata.io/api/1/latest?language=en&size=1",
     "limit_type": "daily",
     "free_limit": 200,
@@ -1097,6 +1113,7 @@
   },
   "exa": {
     "display_name": "Exa Semantic Search",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.exa.ai/search",
     "limit_type": "monthly",
     "free_limit": 2500,
@@ -1109,6 +1126,7 @@
   },
   "tavily": {
     "display_name": "Tavily AI Search",
+    "key_probe_exempt": "transport: key in the request body",
     "health_url": "https://api.tavily.com/search",
     "limit_type": "monthly",
     "free_limit": 1000,
@@ -1121,6 +1139,7 @@
   },
   "serper": {
     "display_name": "Serper.dev (Google Search)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://google.serper.dev/search",
     "limit_type": "credits",
     "free_limit": 2500,
@@ -1349,6 +1368,7 @@
   },
   "walkscore": {
     "display_name": "Walk Score",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.walkscore.com/score?format=json&lat=47.6085&lon=-122.3295",
     "limit_type": "daily",
     "free_limit": 5000,
@@ -1367,6 +1387,7 @@
   },
   "usrealestate": {
     "display_name": "US Real Estate",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://realtor-com4.p.rapidapi.com/properties/list",
     "limit_type": "monthly",
     "free_limit": 500000,
@@ -1386,6 +1407,7 @@
   },
   "pexels": {
     "display_name": "Pexels",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.pexels.com/v1/curated?per_page=1",
     "limit_type": "monthly",
     "free_limit": 20000,
@@ -1507,6 +1529,7 @@
   },
   "companieshouse": {
     "display_name": "Companies House (UK)",
+    "key_probe_exempt": "transport: Basic auth",
     "health_url": "https://api.company-information.service.gov.uk/search/companies?q=test&items_per_page=1",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -1529,6 +1552,7 @@
   },
   "bluesky": {
     "display_name": "Bluesky (AT Protocol)",
+    "key_probe_exempt": "transport: session or token exchange",
     "health_url": "https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=apibase.bsky.social",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -1617,6 +1641,7 @@
   },
   "podcastindex": {
     "display_name": "PodcastIndex",
+    "key_probe_exempt": "transport: signed request",
     "health_url": "https://api.podcastindex.org/api/1.0/stats/current",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -1644,6 +1669,7 @@
   },
   "autodev": {
     "display_name": "Auto.dev",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.auto.dev/vin/WP0AF2A99KS165242",
     "limit_type": "monthly",
     "free_limit": 1000,
@@ -1674,6 +1700,7 @@
   },
   "fatsecret": {
     "display_name": "FatSecret Nutrition",
+    "key_probe_exempt": "transport: session or token exchange",
     "health_url": "https://oauth.fatsecret.com/connect/token",
     "limit_type": "daily",
     "free_limit": 5000,
@@ -1719,6 +1746,7 @@
   },
   "currents": {
     "display_name": "Currents API (Global News)",
+    "key_probe_exempt": "status does not depend on the key",
     "health_url": "https://api.currentsapi.services/v1/available/categories",
     "limit_type": "daily",
     "free_limit": 250,
@@ -1731,6 +1759,7 @@
   },
   "twitterapi": {
     "display_name": "TwitterAPI.io (X/Twitter)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.twitterapi.io/twitter/trends?woeid=1",
     "limit_type": "credits",
     "free_limit": 10000,
@@ -1744,6 +1773,7 @@
   },
   "rateapi": {
     "display_name": "RateAPI (US Lending Rates)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.rateapi.dev/v1/decisions",
     "limit_type": "monthly",
     "free_limit": 20,
@@ -1838,6 +1868,7 @@
   },
   "ipqs": {
     "display_name": "IPQualityScore",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://ipqualityscore.com/api/json/ip/test/8.8.8.8",
     "limit_type": "monthly",
     "free_limit": 1000,
@@ -1860,6 +1891,7 @@
   },
   "dhl": {
     "display_name": "DHL Tracking",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api-eu.dhl.com/track/shipments?trackingNumber=0000000000",
     "limit_type": "daily",
     "free_limit": 250,
@@ -1927,6 +1959,7 @@
   },
   "zyte": {
     "display_name": "Zyte API",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.zyte.com/v1/extract",
     "limit_type": "credits",
     "free_limit": 0,
@@ -1957,6 +1990,7 @@
   },
   "marketcheck": {
     "display_name": "MarketCheck",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://mc-api.marketcheck.com/v2/search/car/active?make=Toyota&rows=1",
     "limit_type": "monthly",
     "free_limit": 500,
@@ -1985,6 +2019,7 @@
   },
   "listennotes": {
     "display_name": "Listen Notes",
+    "key_probe_exempt": "quota: 50 requests a month by the provider's own header",
     "health_url": "https://listen-api.listennotes.com/api/v2/best_podcasts",
     "limit_type": "monthly",
     "free_limit": 150,
@@ -2031,6 +2066,7 @@
   },
   "17track": {
     "display_name": "17TRACK",
+    "key_probe_exempt": "transport: endpoint is POST",
     "health_url": "https://api.17track.net/track/v2.2/gettracklist",
     "limit_type": "monthly",
     "free_limit": 200,
@@ -2109,6 +2145,7 @@
   },
   "github-api": {
     "display_name": "GitHub API",
+    "key_probe_exempt": "transport: header prefix other than Bearer",
     "health_url": "https://api.github.com/rate_limit",
     "limit_type": "hourly",
     "free_limit": 5000,
@@ -2132,6 +2169,7 @@
   },
   "imgflip": {
     "display_name": "Imgflip",
+    "key_probe_exempt": "endpoint creates a resource",
     "health_url": "https://api.imgflip.com/get_memes",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -2161,6 +2199,7 @@
   },
   "canopy": {
     "display_name": "Canopy API (Amazon)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://rest.canopyapi.co/api/amazon/search?searchTerm=test&domain=US",
     "limit_type": "monthly",
     "free_limit": 100,
@@ -2184,6 +2223,7 @@
   },
   "reed": {
     "display_name": "Reed.co.uk",
+    "key_probe_exempt": "transport: Basic auth",
     "health_url": "https://www.reed.co.uk/api/1.0/search?keywords=test&resultsToTake=1",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -2206,6 +2246,7 @@
   },
   "jooble": {
     "display_name": "Jooble",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://jooble.org/api/about",
     "limit_type": "daily",
     "free_limit": 100,
@@ -2419,6 +2460,7 @@
   },
   "airnow": {
     "display_name": "AirNow EPA",
+    "key_probe_exempt": "endpoint retired by the provider",
     "health_url": "https://www.airnowapi.org/aq/observation/zipCode/current/?format=application/json&zipCode=10001&distance=25&API_KEY=${PROVIDER_KEY_AIRNOW}",
     "limit_type": "hourly",
     "free_limit": 500,
@@ -2557,6 +2599,7 @@
   },
   "irctc": {
     "display_name": "IRCTC Indian Railways",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://irctc1.p.rapidapi.com/api/v1/searchStation?query=Delhi",
     "limit_type": "monthly",
     "free_limit": 500,
@@ -2570,6 +2613,7 @@
   },
   "nvd": {
     "display_name": "NIST National Vulnerability Database",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=1",
     "limit_type": "hourly",
     "free_limit": 100,
@@ -2583,6 +2627,7 @@
   },
   "usajobs": {
     "display_name": "USAJOBS (OPM)",
+    "key_probe_exempt": "transport: two credentials",
     "health_url": "https://data.usajobs.gov/api/codelist/paygrades",
     "limit_type": "hourly",
     "free_limit": 10,
@@ -2610,6 +2655,7 @@
   },
   "opendota": {
     "display_name": "OpenDota",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.opendota.com/api/players/86745912",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -2627,6 +2673,7 @@
   },
   "checkwx": {
     "display_name": "CheckWX Aviation Weather",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.checkwx.com/station/KJFK",
     "limit_type": "daily",
     "free_limit": 200,
@@ -2639,6 +2686,7 @@
   },
   "avwx": {
     "display_name": "AVWX Aviation Weather",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://avwx.rest/api/summary/KJFK",
     "limit_type": "monthly",
     "free_limit": 1000,
@@ -2664,6 +2712,7 @@
   },
   "fcc": {
     "display_name": "FCC Open Data",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://geo.fcc.gov/api/census/block/find?latitude=38.9&longitude=-77.0&format=json",
     "limit_type": "hourly",
     "free_limit": 1000,
@@ -2920,6 +2969,7 @@
   },
   "insee": {
     "display_name": "INSEE Sirene API",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.insee.fr/api-sirene/3.11/informations",
     "limit_type": "monthly",
     "free_limit": 500000,
@@ -2948,6 +2998,7 @@
   },
   "gfw": {
     "display_name": "Global Fishing Watch",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://gateway.api.globalfishingwatch.org/v3/vessels/search?query=test&datasets%5B0%5D=public-global-vessel-identity:latest&limit=1",
     "limit_type": "daily",
     "free_limit": 50000,
@@ -3115,6 +3166,7 @@
   },
   "bls-macro": {
     "display_name": "BLS Macro (Bureau of Labor Statistics)",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear=2024&endyear=2024",
     "limit_type": "daily",
     "free_limit": 500,
@@ -3423,6 +3475,7 @@
   },
   "opentopography": {
     "display_name": "OpenTopography",
+    "key_probe_exempt": "quota: 50 calls per 24 h, and the raster call exceeds the probe timeout",
     "health_url": "https://portal.opentopography.org/API/otCatalog?productFormat=Raster&minx=-122&miny=37&maxx=-121&maxy=38&outputFormat=json&API_Key=${PROVIDER_KEY_OPENTOPO}",
     "limit_type": "daily",
     "free_limit": 5000,
@@ -3500,6 +3553,7 @@
   },
   "abr": {
     "display_name": "Australian Business Register (ABR)",
+    "key_probe_exempt": "status does not depend on the key",
     "health_url": "https://abr.business.gov.au/json/AbnDetails.aspx?abn=33051775556&guid=TOKEN_FROM_ENV&callback=x",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -3529,6 +3583,7 @@
   },
   "bea": {
     "display_name": "Bureau of Economic Analysis",
+    "key_probe_exempt": "status does not depend on the key",
     "health_url": "https://apps.bea.gov/api/data?UserID=${PROVIDER_KEY_BEA}&method=GetDataSetList&ResultFormat=JSON",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -4091,6 +4146,7 @@
   },
   "destatis": {
     "display_name": "Destatis GENESIS-Online",
+    "key_probe_exempt": "no free endpoint",
     "health_url": "https://genesis.destatis.de/genesisWS/rest/2020/helloworld/logincheck",
     "limit_type": "unlimited",
     "free_limit": 0,
@@ -5263,6 +5319,7 @@
   },
   "censusmapper": {
     "display_name": "CensusMapper",
+    "key_probe_exempt": "transport: key in the request body",
     "health_url": "https://censusmapper.ca/api/v1/data.csv",
     "limit_type": "daily",
     "free_limit": 500,
