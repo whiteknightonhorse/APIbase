@@ -1,5 +1,6 @@
 import { getPrisma } from './prisma.service';
 import { ensureRedisConnected } from './redis.service';
+import { logger } from '../config/logger';
 import providerLimitsConfig from '../config/provider-limits.json';
 
 /**
@@ -13,11 +14,19 @@ import providerLimitsConfig from '../config/provider-limits.json';
  *     "extend with the fields state, risk, reliability_score, probe_age_s, open_incidents
  *     per provider (from provider_status — one JOIN)").
  *
- * Cached in Redis for 60s to avoid repeated PG queries.
+ * The last answer is kept in Redis; its age is counted from `generated_at`. One build runs at a
+ * time in this process (HOST-LOAD-1209), and a caller gets one of three things:
+ *   - stored answer younger than 60 s: that answer, no build;
+ *   - stored answer 60 to 900 s old: that answer at once, while the build runs in the background;
+ *   - no stored answer, older than 900 s, unreadable, or Redis down: the caller waits for the build.
  */
 
-const DASHBOARD_CACHE_KEY = 'dashboard:data';
-const DASHBOARD_CACHE_TTL = 60;
+// v2: the old key held an answer for 60 s only. This one keeps it for a day, so after a rollback
+// the old code must never read it as fresh.
+const DASHBOARD_CACHE_KEY = 'dashboard:data:v2';
+const DASHBOARD_FRESH_S = 60;
+const DASHBOARD_STALE_MAX_S = 900;
+const DASHBOARD_STORE_TTL = 86400;
 
 // T-0586: green is a claim about NOW — a HEALTHY probe older than this expires into 'stale'.
 const HEALTH_STALE_AFTER_S = 7200;
@@ -191,17 +200,51 @@ const limitsConfig = providerLimitsConfig as Record<
   }
 >;
 
+let building: Promise<DashboardResponse> | null = null;
+
+// Returns the running build, or starts one and stores its answer.
+function startBuild(): Promise<DashboardResponse> {
+  if (building) return building;
+  building = (async () => {
+    try {
+      const response = await buildDashboardData();
+      try {
+        const redis = await ensureRedisConnected();
+        await redis.set(DASHBOARD_CACHE_KEY, JSON.stringify(response), 'EX', DASHBOARD_STORE_TTL);
+      } catch {
+        // non-fatal
+      }
+      return response;
+    } finally {
+      building = null;
+    }
+  })();
+  return building;
+}
+
 export async function getDashboardData(): Promise<DashboardResponse> {
   try {
     const redis = await ensureRedisConnected();
     const cached = await redis.get(DASHBOARD_CACHE_KEY);
     if (cached) {
-      return JSON.parse(cached) as DashboardResponse;
+      const stored = JSON.parse(cached) as DashboardResponse;
+      const ageS = (Date.now() - Date.parse(stored.generated_at)) / 1000;
+      if (ageS < DASHBOARD_FRESH_S) return stored;
+      if (ageS <= DASHBOARD_STALE_MAX_S) {
+        startBuild().catch((err: unknown) => {
+          logger.warn({ err }, 'dashboard background rebuild failed');
+        });
+        return stored;
+      }
     }
   } catch {
-    // Redis unavailable — fall through to PG query
+    // Redis unavailable or unreadable answer — wait for a build
   }
 
+  return await startBuild();
+}
+
+async function buildDashboardData(): Promise<DashboardResponse> {
   const prisma = getPrisma();
 
   // Single aggregate query: tools per provider + 24h + period-aware call stats
@@ -554,15 +597,6 @@ export async function getDashboardData(): Promise<DashboardResponse> {
     },
     system_incidents: parseSystemIncidents(providerStats[0]?.system_incidents),
   };
-
-  // Cache in Redis
-  try {
-    if (redis) {
-      await redis.set(DASHBOARD_CACHE_KEY, JSON.stringify(response), 'EX', DASHBOARD_CACHE_TTL);
-    }
-  } catch {
-    // non-fatal
-  }
 
   return response;
 }
