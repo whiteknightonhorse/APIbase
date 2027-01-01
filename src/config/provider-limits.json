@@ -4779,7 +4779,11 @@
     "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
     "limit_proof": "ILO's public SDMX 2.1 REST API (sdmx.ilo.org); no authentication or API key required for any endpoint, no rate-limit headers returned, no documented request quota found on the ILOSTAT SDMX tools documentation page.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200]
+    }
   },
   "au-data-gov": {
     "display_name": "Australian Government Open Data",
