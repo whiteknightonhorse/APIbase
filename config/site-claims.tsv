@@ -246,3 +246,4 @@ static/auth.md	https://apibase.pro/auth.md	must-contain	invalid API key in one m
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	unknown or closed shop endpoints in one minute	-	T-1263
 static/auth.md	https://apibase.pro/auth.md	must-contain	call_batch accepts 30 requests per minute	-	T-1266
 static/policy-moderation.html	https://apibase.pro/policy/moderation	must-contain	60 reads per minute and 20 submissions per hour	-	T-1269
+docs/09-device-mcp-layer.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/09-device-mcp-layer.md	must-contain	connections and revoke together 60 per minute	-	T-1271

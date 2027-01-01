@@ -69,6 +69,8 @@ Agent (Bearer api_key)                 APIbase                          Vendor (
    |--- POST /connect/device/:id/revoke -->|  (Bearer, wipes ciphertext, not just a flag)
 ```
 
+Limits per address: start accepts 10 requests per minute, connections and revoke together 60 per minute; further requests get 429.
+
 The callback is deliberately unauthenticated (a browser redirect carries no API key) --
 ownership and CSRF protection are both carried by `state`: a random 256-bit, single-use,
 10-minute-TTL token minted at `start` and bound to the initiating agent server-side

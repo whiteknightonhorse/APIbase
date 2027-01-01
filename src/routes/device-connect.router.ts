@@ -45,6 +45,14 @@ const startLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+// One bucket per address for connections and revoke together. Both limiters stand before
+// authMiddleware, so a refused request never reaches the key lookup.
+const deviceReadLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 const callbackLimiter = rateLimit({
   windowMs: 60_000,
   max: 30,
@@ -90,8 +98,8 @@ function tuyaCfgOrNull(): TuyaConfig | null {
  */
 deviceConnectRouter.post(
   '/connect/device/tuya/start',
-  authMiddleware,
   startLimiter,
+  authMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!config.TUYA_AUTHORIZE_URL || !tuyaCfgOrNull()) {
@@ -214,6 +222,7 @@ function escapeHtml(s: string): string {
 /** GET /connect/device/connections -- the agent's own active connections. */
 deviceConnectRouter.get(
   '/connect/device/connections',
+  deviceReadLimiter,
   authMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -243,6 +252,7 @@ deviceConnectRouter.get(
  */
 deviceConnectRouter.post(
   '/connect/device/:connectionId/revoke',
+  deviceReadLimiter,
   authMiddleware,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
