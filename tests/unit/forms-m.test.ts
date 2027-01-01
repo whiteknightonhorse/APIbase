@@ -34,6 +34,7 @@ const FIELDS = [
   'description',
   'affiliate_program',
   'monthly_volume',
+  'upstream_consent',
   '_honeypot',
 ];
 
@@ -44,9 +45,11 @@ describe('T-0390 forms in design M', () => {
   it('F1: /onboard keeps every POST field name, the honeypot and a labelled control per field', () => {
     for (const f of FIELDS) expect(html).toContain(`name="${f}"`);
     expect(html).toContain('<form id="ob-form" method="POST" action="/onboard"');
-    for (const f of FIELDS.filter((x) => x !== '_honeypot')) {
+    // upstream_consent is a checkbox wrapped by its own label, so that label needs no for=.
+    for (const f of FIELDS.filter((x) => x !== '_honeypot' && x !== 'upstream_consent')) {
       expect(html).toContain(`for="ob-${f}"`);
     }
+    expect(html).toMatch(/<label[^>]*><input type="checkbox" id="ob-upstream_consent"/);
     expect(html).toContain('We review every submission manually and reply by email.');
   });
 

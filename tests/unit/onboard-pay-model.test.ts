@@ -51,7 +51,7 @@ describe('T-0654 pay_model', () => {
     expect(r.status).toBe(422);
   });
   it.each(['api_key', 'x402_upstream'])('valid pay_model %s is stored', async (v) => {
-    const r = await post({ ...valid, pay_model: v });
+    const r = await post({ ...valid, pay_model: v, upstream_consent: '1' });
     expect(r.status).toBe(200);
     expect(createSubmission).toHaveBeenLastCalledWith(
       expect.objectContaining({ pay_model: v }),
@@ -84,7 +84,7 @@ describe('T-1251 right to offer', () => {
     const r = await fetch(`${base}/onboard`, { headers: { accept: 'application/json' } });
     expect(await r.json()).toMatchObject({ rules: { right_to_offer: { text: sentence, url } } });
   });
-  it.each(['api_key', 'x402_upstream'])('%s needs no other new key', async (v) => {
-    expect((await post({ ...valid, pay_model: v })).status).toBe(200);
+  it('api_key needs no other new key', async () => {
+    expect((await post({ ...valid, pay_model: 'api_key' })).status).toBe(200);
   });
 });

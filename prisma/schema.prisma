@@ -280,6 +280,7 @@ model OnboardingSubmission {
   affiliate_program  String?
   monthly_volume     String?
   pay_model          String?
+  upstream_consent   String?
   ip_address         String
   status             String   @default("pending")
   moderation_result  Json?    @db.JsonB

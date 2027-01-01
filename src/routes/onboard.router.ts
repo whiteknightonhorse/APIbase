@@ -21,6 +21,11 @@ export const RIGHT_TO_OFFER =
   "APIbase lists an API only when you operate the service behind it or hold its operator's written authorisation to resell it. A gateway to another company's models or data needs that authorisation.";
 export const RIGHT_TO_OFFER_URL =
   'https://github.com/whiteknightonhorse/APIbase/blob/main/docs/payments.md#key-based-providers';
+/** Consent to resale on the x402/MPP choice. A change of the text raises the version. */
+export const UPSTREAM_CONSENT = {
+  version: '1',
+  text: "I allow APIbase to call the endpoints of the API I submit, pay their 402 and deliver the results to its buyers' agents at APIbase's published price. I can withdraw this at any time at apibase.pro/contact.",
+};
 
 const onboardSchema = z
   .object({
@@ -32,6 +37,7 @@ const onboardSchema = z
     affiliate_program: z.string().url().max(2048).optional().or(z.literal('')),
     monthly_volume: z.string().max(64).optional().or(z.literal('')),
     pay_model: z.enum(PAY_MODELS),
+    upstream_consent: z.string().max(16).optional().or(z.literal('')),
     _honeypot: z.string().optional(),
   })
   .strip();
@@ -101,7 +107,8 @@ ${SITE_NAV}
 <fieldset class="fm-f wide" id="ob-pay_model-set"><legend>How do you want to be paid <span class="req" aria-hidden="true">*</span></legend>
 <label><input type="radio" name="pay_model" value="api_key" required> I will give APIbase a key or free tier</label>
 <label><input type="radio" name="pay_model" value="x402_upstream" required> My API is paid per call over x402/MPP</label>${err('pay_model')}
-<p class="fm-note" id="ob-right-to-offer">${RIGHT_TO_OFFER} <a class="m-link" href="${RIGHT_TO_OFFER_URL}">Right to offer</a></p></fieldset>
+<p class="fm-note" id="ob-right-to-offer">${RIGHT_TO_OFFER} <a class="m-link" href="${RIGHT_TO_OFFER_URL}">Right to offer</a></p>
+<label id="ob-upstream_consent-row" hidden><input type="checkbox" id="ob-upstream_consent" name="upstream_consent" value="${UPSTREAM_CONSENT.version}"> ${UPSTREAM_CONSENT.text}</label>${err('upstream_consent')}</fieldset>
 <div class="hp"><label>Leave empty</label><input name="_honeypot" tabindex="-1" autocomplete="off"></div>
 <div class="fm-box bad fm-note" id="ob-errors" role="note" hidden>${BAD_ICON}<div><strong>Check the highlighted fields</strong><span id="ob-errors-n"></span></div></div>
 <div class="fm-actions"><button class="fm-btn p" id="ob-submit" type="submit">Submit</button></div>
@@ -115,15 +122,22 @@ ${SITE_NAV}
 (function(){
   var f=document.getElementById('ob-form');
   if(!f)return;
-  var F=['company_name','api_url','contact_email','category','description','affiliate_program','pay_model'];
-  var LABEL={company_name:'Enter your company name',api_url:'Enter your API URL',contact_email:'Enter a contact email',category:'Choose a category',description:'Describe your API',pay_model:'Choose how you want to be paid'};
-  function el(k){return k==='pay_model'?{value:(f.querySelector('input[name=pay_model]:checked')||{}).value||'',setAttribute:function(){}}:document.getElementById('ob-'+k)}
+  var F=['company_name','api_url','contact_email','category','description','affiliate_program','pay_model','upstream_consent'];
+  var LABEL={company_name:'Enter your company name',api_url:'Enter your API URL',contact_email:'Enter a contact email',category:'Choose a category',description:'Describe your API',pay_model:'Choose how you want to be paid',upstream_consent:'Tick the box to allow APIbase to resell your endpoint'};
+  function paid(){return (f.querySelector('input[name=pay_model]:checked')||{}).value||''}
+  function el(k){
+    if(k==='pay_model')return {value:paid(),setAttribute:function(){}};
+    var i=document.getElementById('ob-'+k);
+    if(k!=='upstream_consent')return i;
+    return {value:i.checked&&paid()==='x402_upstream'?i.value:'',setAttribute:function(a,v){i.setAttribute(a,v)}};
+  }
   function check(k,v){
     v=v.trim();
     if(k==='company_name')return v?'':LABEL[k];
     if(k==='api_url')return !v?LABEL[k]:!/^https?:\\/\\/[^\\s.]+\\.[^\\s]{2,}$/i.test(v)?'Start with https:// like https://api.example.com':'';
     if(k==='contact_email')return !v?LABEL[k]:!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(v)?'Enter a full email, like name@company.com':'';
     if(k==='category'||k==='pay_model')return v?'':LABEL[k];
+    if(k==='upstream_consent')return paid()==='x402_upstream'&&!v?LABEL[k]:'';
     if(k==='description')return v?(v.length>500?'Use at most 500 characters':''):LABEL[k];
     if(k==='affiliate_program')return v&&!/^https?:\\/\\/[^\\s.]+\\.[^\\s]{2,}$/i.test(v)?'Start with https:// like https://example.com':'';
     return '';
@@ -134,7 +148,14 @@ ${SITE_NAV}
     i.setAttribute('aria-describedby','ob-'+k+'-err');
     e.hidden=!msg;e.lastChild.textContent=msg;
   }
-  F.forEach(function(k){if(k!=='pay_model')el(k).addEventListener('blur',function(){show(k,check(k,this.value))})});
+  F.forEach(function(k){if(k!=='pay_model'&&k!=='upstream_consent')el(k).addEventListener('blur',function(){show(k,check(k,this.value))})});
+  function consentRow(){
+    var on=paid()==='x402_upstream';
+    document.getElementById('ob-upstream_consent-row').hidden=!on;
+    if(!on)show('upstream_consent','');
+  }
+  Array.prototype.forEach.call(f.querySelectorAll('input[name=pay_model]'),function(r){r.addEventListener('change',consentRow)});
+  consentRow();
   function fail(msg){
     document.getElementById('ob-fail-text').textContent=msg;
     document.getElementById('ob-fail').hidden=false;
@@ -197,7 +218,13 @@ const JSON_SCHEMA_RESPONSE = {
     affiliate_program: { type: 'string', format: 'url', required: false, max: 2048 },
     monthly_volume: { type: 'string', required: false, max: 64 },
     pay_model: { type: 'enum', values: [...PAY_MODELS], required: true },
+    upstream_consent: {
+      type: 'string',
+      required: 'when pay_model is x402_upstream',
+      value: UPSTREAM_CONSENT.version,
+    },
   },
+  consent: UPSTREAM_CONSENT,
   limits: {
     open_per_contact_email: 3,
     duplicate: 'same api_url and contact_email while in review returns the first submission_id',
@@ -247,6 +274,20 @@ onboardRouter.post('/onboard', async (req: Request, res: Response) => {
     return;
   }
 
+  // An array or object fails the schema first; it still gets the consent answer below.
+  const consentMissing = (): void => {
+    res.status(422).json({
+      status: 'validation_error',
+      errors: [
+        {
+          field: 'upstream_consent',
+          message: `Required when pay_model is x402_upstream: send "upstream_consent": "${UPSTREAM_CONSENT.version}" to agree to the consent text in this response (also at GET /onboard with Accept: application/json).`,
+        },
+      ],
+      consent: UPSTREAM_CONSENT,
+    });
+  };
+
   // 2. Parse + validate
   const parsed = onboardSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -254,11 +295,23 @@ onboardRouter.post('/onboard', async (req: Request, res: Response) => {
       field: issue.path.join('.'),
       message: issue.message,
     }));
+    if (
+      req.body?.pay_model === 'x402_upstream' &&
+      errors.every((e) => e.field === 'upstream_consent')
+    ) {
+      consentMissing();
+      return;
+    }
     res.status(422).json({ status: 'validation_error', errors });
     return;
   }
 
   const data = parsed.data;
+
+  if (data.pay_model === 'x402_upstream' && data.upstream_consent !== UPSTREAM_CONSENT.version) {
+    consentMissing();
+    return;
+  }
 
   // 3. Honeypot check — silent discard
   if (data._honeypot) {

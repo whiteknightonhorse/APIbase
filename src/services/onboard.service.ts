@@ -49,6 +49,7 @@ interface SubmissionData {
   affiliate_program?: string;
   monthly_volume?: string;
   pay_model: string;
+  upstream_consent?: string;
 }
 
 export async function createSubmission(
@@ -57,6 +58,8 @@ export async function createSubmission(
 ): Promise<{ submission_id: string }> {
   const db = getPrisma();
   const submissionId = `sub_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  // Version of the consent text the seller agreed to; only the x402/MPP choice has one.
+  const consent = data.pay_model === 'x402_upstream' ? data.upstream_consent || null : null;
 
   await db.$transaction([
     db.onboardingSubmission.create({
@@ -70,6 +73,7 @@ export async function createSubmission(
         affiliate_program: data.affiliate_program || null,
         monthly_volume: data.monthly_volume || null,
         pay_model: data.pay_model,
+        upstream_consent: consent,
         ip_address: ip,
       },
     }),
@@ -83,6 +87,7 @@ export async function createSubmission(
           contact_email: data.contact_email,
           category: data.category,
           pay_model: data.pay_model,
+          upstream_consent: consent,
         },
       },
     }),

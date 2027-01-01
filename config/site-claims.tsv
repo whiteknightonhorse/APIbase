@@ -239,3 +239,6 @@ static/terms.html	https://apibase.pro/terms	must-contain	APIbase does not regist
 static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	409 fulfillment_unavailable	-	T-1237
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	fulfillment_unavailable	-	T-1237
 src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	hold its operator's written authorisation to resell it	-	T-1251
+src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	deliver the results to its buyers' agents at APIbase's published price	-	T-1252
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	that consent is the permission	-	T-1252
+static/partners.html	https://apibase.pro/partners	must-contain	tick the consent to resale under it	-	T-1252
