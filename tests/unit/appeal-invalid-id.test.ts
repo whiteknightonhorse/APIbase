@@ -123,7 +123,8 @@ function getHandler(path: string) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (l: any) => l.route && l.route.path === path && l.route.methods.get,
   );
-  return layer.route.stack[0].handle;
+  // The last item is the handler; the per-address limiter stands before it (T-1269).
+  return layer.route.stack[layer.route.stack.length - 1].handle;
 }
 
 // Minimal Express request: the handlers read req.get('accept'), req.baseUrl and req.path.

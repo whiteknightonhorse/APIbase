@@ -1,5 +1,6 @@
 import { zod3Issues } from '../utils/zod3-errors';
 import { Router, type Request, type Response } from 'express';
+import rateLimit, { type Options } from 'express-rate-limit';
 import { z } from 'zod';
 import { logger } from '../config/logger';
 import { X_REQUEST_ID } from '../config/http-headers';
@@ -121,6 +122,43 @@ ${formBlock}
 </html>`;
 }
 
+export const APPEAL_READ_LIMIT_PER_MIN = 60;
+export const APPEAL_SUBMIT_LIMIT_PER_HOUR = 20;
+
+// Per-address limits, on top of the per-appeal limit of handleSubmit (ROUTE-AUTH-1227 ruling-1).
+const addressLimitHandler: Options['handler'] = (req, res, _next, options) => {
+  const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+  const retryAfter = resetTime
+    ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+    : Math.ceil(options.windowMs / 1000);
+  res.setHeader('Retry-After', String(retryAfter));
+  res.status(429).json({
+    error: 'rate_limited',
+    message: 'Too many requests from this address. Please try again later.',
+    retry_after: retryAfter,
+  });
+};
+
+const appealReadLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: APPEAL_READ_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  passOnStoreError: true,
+  handler: addressLimitHandler,
+});
+
+const appealSubmitLimiter = rateLimit({
+  windowMs: 3_600_000,
+  limit: APPEAL_SUBMIT_LIMIT_PER_HOUR,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  passOnStoreError: true,
+  handler: addressLimitHandler,
+});
+
 export const appealsRouter = Router();
 
 /** HTML unless the client asks for JSON explicitly (application/json named, text/html not named).
@@ -147,7 +185,7 @@ function sendInvalidAppealId(req: Request, res: Response): void {
 }
 
 /** GET /appeals/:appealId — HTML page (or JSON if Accept asks for it). */
-appealsRouter.get('/appeals/:appealId', async (req: Request, res: Response) => {
+appealsRouter.get('/appeals/:appealId', appealReadLimiter, async (req: Request, res: Response) => {
   const appealId = req.params.appealId as string;
   if (!isValidAppealId(appealId)) {
     sendInvalidAppealId(req, res);
@@ -178,25 +216,29 @@ appealsRouter.get('/appeals/:appealId', async (req: Request, res: Response) => {
 });
 
 /** GET /api/v1/appeals/:appealId — JSON status (for agent-automated callers). */
-appealsRouter.get('/api/v1/appeals/:appealId', async (req: Request, res: Response) => {
-  const appealId = req.params.appealId as string;
-  if (!isValidAppealId(appealId)) {
-    sendInvalidAppealId(req, res);
-    return;
-  }
-
-  try {
-    const appeal = await getAppeal(appealId);
-    if (!appeal) {
-      res.status(404).json({ error: 'not_found', message: 'No appeal with that id' });
+appealsRouter.get(
+  '/api/v1/appeals/:appealId',
+  appealReadLimiter,
+  async (req: Request, res: Response) => {
+    const appealId = req.params.appealId as string;
+    if (!isValidAppealId(appealId)) {
+      sendInvalidAppealId(req, res);
       return;
     }
-    res.json(appeal);
-  } catch (err) {
-    logger.error({ err, appealId }, 'Failed to load appeal');
-    res.status(500).json({ error: 'internal_error', message: 'Please try again later.' });
-  }
-});
+
+    try {
+      const appeal = await getAppeal(appealId);
+      if (!appeal) {
+        res.status(404).json({ error: 'not_found', message: 'No appeal with that id' });
+        return;
+      }
+      res.json(appeal);
+    } catch (err) {
+      logger.error({ err, appealId }, 'Failed to load appeal');
+      res.status(500).json({ error: 'internal_error', message: 'Please try again later.' });
+    }
+  },
+);
 
 /** POST /appeals/:appealId AND /api/v1/appeals/:appealId — attach contact
  *  info + message to an OPEN appeal. Same handler, two paths: the HTML
@@ -267,5 +309,5 @@ async function handleSubmit(req: Request, res: Response): Promise<void> {
   }
 }
 
-appealsRouter.post('/appeals/:appealId', handleSubmit);
-appealsRouter.post('/api/v1/appeals/:appealId', handleSubmit);
+appealsRouter.post('/appeals/:appealId', appealSubmitLimiter, handleSubmit);
+appealsRouter.post('/api/v1/appeals/:appealId', appealSubmitLimiter, handleSubmit);
