@@ -3526,14 +3526,18 @@
   },
   "bea": {
     "display_name": "Bureau of Economic Analysis",
-    "health_url": "https://apps.bea.gov/api/data?UserID=TOKEN_FROM_ENV&method=GetDataSetList&ResultFormat=JSON",
+    "health_url": "https://apps.bea.gov/api/data?UserID=${PROVIDER_KEY_BEA}&method=GetDataSetList&ResultFormat=JSON",
     "limit_type": "unlimited",
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://apps.bea.gov/api/signup/",
     "limit_proof": "BEA API docs state no rate limits; US Government open data (Bureau of Economic Analysis); free API key registration.",
     "moderation_class": "data",
-    "moderation_class_reviewed": true
+    "moderation_class_reviewed": true,
+    "probe": {
+      "method": "GET",
+      "expect_status": [200]
+    }
   },
   "africa": {
     "display_name": "Africa API",
