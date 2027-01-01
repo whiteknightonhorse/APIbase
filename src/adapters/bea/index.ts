@@ -16,6 +16,21 @@ import type {
 } from './types';
 
 /**
+ * Year list for the NIPA dataset, which answers Year=LAST5 with error 201 (T-1276).
+ * The list ends with the previous year until 1 June UTC: a year that may have no
+ * data yet is never added.
+ */
+export function nipaYear(year: unknown, now: Date): string {
+  const end = now.getUTCMonth() >= 5 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  const word = typeof year === 'string' ? year.trim() : '';
+  const upper = word.toUpperCase();
+  if (upper === 'X' || upper === 'ALL') return 'X';
+  if (word !== '' && upper !== 'LAST5' && upper !== 'LAST10') return word;
+  const count = upper === 'LAST10' ? 10 : 5;
+  return Array.from({ length: count }, (_, i) => end - count + 1 + i).join(',');
+}
+
+/**
  * Bureau of Economic Analysis (BEA) API adapter (UC-545).
  *
  * Supported tools:
@@ -110,7 +125,7 @@ export class BeaAdapter extends BaseAdapter {
     headers: Record<string, string>,
   ): { url: string; method: string; headers: Record<string, string> } {
     const freq = encodeURIComponent((p.frequency as string | undefined) ?? 'A');
-    const year = encodeURIComponent((p.year as string | undefined) ?? 'LAST5');
+    const year = encodeURIComponent(nipaYear(p.year, new Date()));
     const url =
       `${base}?UserID=${encodeURIComponent(this.apiKey)}` +
       `&method=GetData&DataSetName=NIPA` +
@@ -122,10 +137,15 @@ export class BeaAdapter extends BaseAdapter {
   protected parseResponse(raw: ProviderRawResponse, req: ProviderRequest): unknown {
     switch (req.toolId) {
       case 'bea.gdp':
-        return this.parseNipa(raw, 'T10101', 'Real GDP growth (% change, annual rate)');
+        return this.parseNipa(raw, req.toolId, 'T10101', 'Real GDP growth (% change, annual rate)');
 
       case 'bea.personal_income':
-        return this.parseNipa(raw, 'T20100', 'Personal income and outlays (millions of dollars)');
+        return this.parseNipa(
+          raw,
+          req.toolId,
+          'T20100',
+          'Personal income and outlays (millions of dollars)',
+        );
 
       case 'bea.trade_balance':
         return this.parseIta(raw);
@@ -148,7 +168,12 @@ export class BeaAdapter extends BaseAdapter {
     }
   }
 
-  private parseNipa(raw: ProviderRawResponse, tableName: string, description: string): unknown {
+  private parseNipa(
+    raw: ProviderRawResponse,
+    toolId: string,
+    tableName: string,
+    description: string,
+  ): unknown {
     const body = raw.body as BeaNipaResponse;
     const bea = body?.BEAAPI;
     if (bea?.Error) {
@@ -157,7 +182,7 @@ export class BeaAdapter extends BaseAdapter {
         httpStatus: 422,
         message: `BEA API error ${bea.Error.APIErrorCode}: ${bea.Error.APIErrorDescription}`,
         provider: this.provider,
-        toolId: tableName,
+        toolId,
         durationMs: 0,
       };
     }

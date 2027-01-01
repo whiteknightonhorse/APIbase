@@ -3537,7 +3537,7 @@
     "free_limit": 0,
     "reset_period": "none",
     "docs_url": "https://apps.bea.gov/api/signup/",
-    "limit_proof": "BEA API docs state no rate limits; US Government open data (Bureau of Economic Analysis); free API key registration.",
+    "limit_proof": "BEA API user guide, page 4: 100 requests per minute, 100 MB per minute and 30 errors per minute per UserID; over the limit HTTP 429 with Retry-After, lockout one minute. No daily or monthly cap. Free API key.",
     "moderation_class": "data",
     "moderation_class_reviewed": true,
     "probe": {
