@@ -246,6 +246,7 @@ dbDescribe('MPP subscription intent on /quotes/:id/pay (T-0431)', () => {
       next: boolean;
       err?: unknown;
       status?: number;
+      body?: any;
       req: Request;
       res: Response;
     }>((resolve) => {
@@ -366,6 +367,26 @@ dbDescribe('MPP subscription intent on /quotes/:id/pay (T-0431)', () => {
     expect(subCalls).toBe(0);
     expect(mockCharge).not.toHaveBeenCalled();
     expect(kv.has(`quote:${f.quote.quote_id}:paying`)).toBe(false);
+  });
+
+  it('the subscription intent past pay_before is refused before the charge', async () => {
+    const f = await fixture('day');
+    await prisma.$executeRawUnsafe(
+      `UPDATE shop_quotes SET expires_at = $2::timestamptz WHERE quote_id = $1::uuid`,
+      f.quote.quote_id,
+      new Date(Date.now() + 30_000).toISOString(),
+    );
+    const path = `/api/v1/shop/quotes/${f.quote.quote_id}/pay?intent=subscription`;
+    // The second request proves that the first one released the quote lock.
+    for (let i = 0; i < 2; i++) {
+      const o = await run(path, { intent: 'subscription' }, credential());
+      expect(o.next).toBe(false);
+      expect(o.status).toBe(409);
+      expect(o.body).toMatchObject({ error_code: 'pay_before_passed', charged: false });
+    }
+    expect(subCalls).toBe(0);
+    expect(mockSubscription).not.toHaveBeenCalled();
+    expect(mockCharge).not.toHaveBeenCalled();
   });
 
   it('SR8: the plain challenge of the same quote is unchanged (charge, not subscription)', async () => {

@@ -12,6 +12,9 @@ import type { PipelineContext } from '../../src/pipeline/types';
 import type { ShopDeps } from '../../src/shop/merchant-lifecycle.service';
 import { client, dbDescribe, migrate, mkMerchant } from './helpers/shop-db';
 
+// The refund ledger writes through the shared client: give it this suite's database.
+const mockDb: { c?: ReturnType<typeof client> } = {};
+jest.mock('../../src/services/prisma.service', () => ({ getPrisma: () => mockDb.c }));
 jest.mock('../../src/config/index', () => ({
   config: {
     ENCRYPTION_KEY: 'k'.repeat(40),
@@ -66,6 +69,7 @@ const NETWORK = 'eip155:8453';
 
 dbDescribe('shop.order.pay ESCROW binding', () => {
   const prisma = client();
+  mockDb.c = prisma;
   const counters = new Map<string, number>();
   const deps: ShopDeps = {
     db: prisma as never,
@@ -273,6 +277,57 @@ dbDescribe('shop.order.pay ESCROW binding', () => {
     expect(r.body.changes).toEqual({ changed: false, total_usd: { old: 5, new: 5 }, lines: [] });
     expect(mockClaim).not.toHaveBeenCalled();
     expect(mockVerify).not.toHaveBeenCalled();
+    expect(await payments(f)).toBe(0);
+  });
+
+  it('an expired quote paid by MPP books the refund owed', async () => {
+    const f = await fixture(5);
+    await prisma.$executeRawUnsafe(
+      `UPDATE shop_quotes SET expires_at = now() - interval '1 minute' WHERE quote_id = $1::uuid`,
+      f.quote.quote_id,
+    );
+    const requestId = `r-mpp-${tag()}`;
+    const payer = '0x00000000000000000000000000000000000a11ce';
+    const txHash = `0x${randomBytes(32).toString('hex')}`;
+    const challenge = { challenge: { id: `cred-${tag()}` } };
+    const r = await payQuote(deps, {
+      quote_id: f.quote.quote_id,
+      buyer: f.b,
+      requestId,
+      host: 'apibase.pro',
+      mpp: {
+        verified: true,
+        payer,
+        amount: '5',
+        txHash,
+        asset: '0x1',
+        method: 'tempo',
+        header: `Payment ${Buffer.from(JSON.stringify(challenge)).toString('base64')}`,
+        recipient: PAYOUT,
+        splits: [],
+      },
+    });
+    expect(r.status).toBe(410);
+    expect(r.body.error).toBe('quote_expired');
+    const ledger = await prisma.$queryRawUnsafe<Row[]>(
+      `SELECT rail, payer, amount_usd::float8 AS amount_usd, reason, source_kind, original_tx, status
+         FROM refund_ledger WHERE source_id = $1`,
+      requestId,
+    );
+    expect(ledger).toEqual([
+      {
+        rail: 'tempo',
+        payer,
+        amount_usd: 5,
+        reason: 'escrow_rejected:quote_expired',
+        source_kind: 'request',
+        original_tx: txHash,
+        status: 'owed',
+      },
+    ]);
+    // The quote's own buyer still gets the replacement quote.
+    expect((r.body.quote as Row).quote_id).not.toBe(f.quote.quote_id);
+    expect(mockClaim).not.toHaveBeenCalled();
     expect(await payments(f)).toBe(0);
   });
 

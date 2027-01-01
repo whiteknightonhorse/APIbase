@@ -1114,6 +1114,8 @@ async function escrowQuotePaymentOnce(
   }
 
   if (!res.ok && res.error.error === 'quote_expired') {
+    // T-1416: the MPP charge is booked as owed before the replacement quote is made.
+    if (ctx.mppPaid) await recordMppRefundOwed(ctx, 'escrow_rejected:quote_expired');
     // The lock is released: now issue the replacement quote (UC-15) — getQuote opens its own tx.
     try {
       await getQuote(deps, String(res.error.extra?.quote_id), undefined, {

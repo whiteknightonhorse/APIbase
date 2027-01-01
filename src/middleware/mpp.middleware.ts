@@ -434,7 +434,7 @@ function registerStoppedBeforePipelineNet(req: Request, res: Response): void {
   });
 }
 
-/** Resolves false when the response was already sent (409 quote_already_paying, 400 schema, 503 unavailable). */
+/** Resolves false when the response was already sent (409 quote_already_paying / pay_before_passed, 400 schema, 503 unavailable). */
 async function verifyMppPayment(req: Request, res: Response): Promise<boolean> {
   const params = await resolveAmountForUrl(req.originalUrl, req.body);
   if (params === undefined) {
@@ -472,9 +472,30 @@ async function verifyMppPayment(req: Request, res: Response): Promise<boolean> {
   if (!release) return conflict();
   try {
     // Re-read AFTER the lock: the previous holder may have just finished (quote 'paid').
-    if ((await loadQuoteRow(quoteId)).status !== 'open') {
+    const row = await loadQuoteRow(quoteId);
+    if (row.status !== 'open') {
       release();
       return conflict();
+    }
+    // T-1416: charge() cannot be undone, so the published `pay_before` is enforced before it.
+    const { PAY_MARGIN_S } = await import('../shop/quote.service');
+    const expiresAt = new Date(row.expires_at);
+    const payBefore = new Date(expiresAt.getTime() - PAY_MARGIN_S * 1000);
+    if (payBefore.getTime() <= Date.now()) {
+      release();
+      res.status(409).json({
+        error: 'conflict',
+        error_code: 'pay_before_passed',
+        message:
+          'The pay_before of this quote has passed; an MPP payment is not settled this close to expiry. Nothing was charged. Read the quote again for a fresh one.',
+        request_id: req.requestId,
+        suggested_action: 'fix_request',
+        charged: false,
+        pay_before: payBefore.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        documentation_url: '/integrator/buyers#the-price-is-fixed-by-the-quote',
+      });
+      return false;
     }
     const subscription = isSubscriptionIntent(req.query?.['intent'])
       ? await subscriptionCall(quoteId)

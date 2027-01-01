@@ -503,6 +503,54 @@ dbDescribe('MPP on POST|GET /quotes/:id/pay', () => {
     expect(kv.has(`quote:${f.quote.quote_id}:paying`)).toBe(false);
   });
 
+  const expiresIn = (f: Awaited<ReturnType<typeof fixture>>, seconds: number) =>
+    prisma.$executeRawUnsafe(
+      `UPDATE shop_quotes SET expires_at = $2::timestamptz WHERE quote_id = $1::uuid`,
+      f.quote.quote_id,
+      new Date(Date.now() + seconds * 1000).toISOString(),
+    );
+
+  it('an MPP credential presented past pay_before is refused before the charge', async () => {
+    const f = await fixture(5);
+    await expiresIn(f, 30);
+    const { expires_at } = await row(
+      `SELECT expires_at FROM shop_quotes WHERE quote_id = $1::uuid`,
+      f.quote.quote_id,
+    );
+    // The second request proves that the first one released the quote lock.
+    for (let i = 0; i < 2; i++) {
+      const o = await run(quotePath(f), credential());
+      expect(o.next).toBe(false);
+      expect(o.status).toBe(409);
+      expect(o.body).toEqual({
+        error: 'conflict',
+        error_code: 'pay_before_passed',
+        message:
+          'The pay_before of this quote has passed; an MPP payment is not settled this close to expiry. Nothing was charged. Read the quote again for a fresh one.',
+        request_id: 'r-10',
+        suggested_action: 'fix_request',
+        charged: false,
+        pay_before: new Date(expires_at.getTime() - 60_000).toISOString(),
+        expires_at: expires_at.toISOString(),
+        documentation_url: '/integrator/buyers#the-price-is-fixed-by-the-quote',
+      });
+      expect(o.req.mppPayment).toBeUndefined();
+    }
+    expect(mockCharge).not.toHaveBeenCalled();
+    expect(handlerCalls).toBe(0);
+    expect(kv.has(`quote:${f.quote.quote_id}:paying`)).toBe(false);
+  });
+
+  it('an MPP credential presented before pay_before is charged', async () => {
+    const f = await fixture(5);
+    await expiresIn(f, 120);
+    const o = await run(quotePath(f), credential());
+    expect(o.next).toBe(true);
+    expect(mockCharge).toHaveBeenCalledTimes(1);
+    expect(handlerCalls).toBe(1);
+    finish(o);
+  });
+
   it('MP9: charge throws (Tempo unreachable) -> 400, no order progress, lock released', async () => {
     const f = await fixture(5);
     chargeThrows = true;
