@@ -252,3 +252,5 @@ docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbas
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	upstream-paid tool is not stored either	-	T-1273
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	upstream-paid tool is not stored either	-	T-1273
 static/pricing.html	https://apibase.pro/pricing	must-contain	an MPP order payment that was charged and then refused also sits with the seller	-	T-1417
+static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418
+static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418

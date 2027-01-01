@@ -228,7 +228,7 @@ The same 409 answers a second payment for an order whose first attempt failed: a
 
 ### `pii_required`
 
-HTTP 422. The product needs personal data, encrypted under the merchant's key from `shop.catalog.get`. Add it and retry.
+HTTP 422; on MPP it is answered before the charge, with `charged: false`. The product needs personal data, encrypted under the merchant's key from `shop.catalog.get`. Add it and retry.
 
 ### `pii_plaintext_rejected`
 

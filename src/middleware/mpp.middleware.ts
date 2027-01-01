@@ -437,7 +437,7 @@ function registerStoppedBeforePipelineNet(req: Request, res: Response): void {
   });
 }
 
-/** Resolves false when the response was already sent (409 quote_already_paying / pay_before_passed, 400 schema, 503 unavailable). */
+/** Resolves false when the response was already sent (409 quote_already_paying / pay_before_passed, a payPreflight refusal, 400 schema, 503 unavailable). */
 async function verifyMppPayment(req: Request, res: Response): Promise<boolean> {
   const params = await resolveAmountForUrl(req.originalUrl, req.body);
   if (params === undefined) {
@@ -498,6 +498,18 @@ async function verifyMppPayment(req: Request, res: Response): Promise<boolean> {
         expires_at: expiresAt.toISOString(),
         documentation_url: '/integrator/buyers#the-price-is-fixed-by-the-quote',
       });
+      return false;
+    }
+    // T-1418: a payment that payQuote would refuse for its period or buyer data is not charged.
+    const { payPreflight, payRefusalBody } = await import('../shop/pay.service');
+    const { getPrisma } = await import('../services/prisma.service');
+    const { pii } = (req.body ?? {}) as Record<string, unknown>;
+    const pre = await payPreflight(getPrisma(), quoteId, pii, true);
+    if (!pre.ok) {
+      release();
+      res
+        .status(pre.refusal.code)
+        .json({ ...payRefusalBody(pre.refusal, req.requestId), charged: false });
       return false;
     }
     const subscription = isSubscriptionIntent(req.query?.['intent'])

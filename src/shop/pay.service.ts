@@ -1,5 +1,6 @@
 import { buildPaymentRequiredResponse, escrowQuotePayment } from '../pipeline/stages/escrow.stage';
 import type { PipelineContext } from '../pipeline/types';
+import type { ShopTx } from './db';
 import type { ShopDeps } from './merchant-lifecycle.service';
 import { getQuote, type Buyer } from './quote.service';
 import {
@@ -46,6 +47,70 @@ const SUGGESTED: Record<number, string> = {
   410: 'fix_request',
   429: 'retry_after_delay',
 };
+
+/** A payment that is refused for its period or its buyer data. `extra` may override body defaults. */
+export interface PayRefusal {
+  code: number;
+  error: string;
+  message: string;
+  extra: Record<string, unknown>;
+}
+
+export type PayPreflight =
+  { ok: true; pii: ReturnType<typeof parsePiiEnvelopes> } | { ok: false; refusal: PayRefusal };
+
+/**
+ * T-1418: every refusal of a quote payment that is known without the payment itself. mppMiddleware
+ * calls it before charge() (which cannot be undone), payQuote before ESCROW on both rails.
+ *   1. T-INT-41: a period that is already paid, or of a subscription that ended.
+ *   2. T-INT-21: the shape of the buyer data, then what the quote requires. Only ciphertext is kept.
+ */
+export async function payPreflight(
+  db: ShopTx,
+  quote_id: string,
+  piiRaw: unknown,
+  settlement: boolean,
+): Promise<PayPreflight> {
+  const known = UUID_RE.test(quote_id);
+  if (known) {
+    const no = await periodRefusal(db, quote_id);
+    if (no) {
+      const extra = { documentation_url: '/integrator/docs#subscriptions' };
+      return { ok: false, refusal: { ...no, extra } };
+    }
+  }
+  let pii: ReturnType<typeof parsePiiEnvelopes>;
+  try {
+    pii = parsePiiEnvelopes(piiRaw);
+  } catch (e) {
+    if (e instanceof PiiRejected) {
+      return { ok: false, refusal: { code: 400, error: e.code, message: e.message, extra: {} } };
+    }
+    throw e;
+  }
+  if (known) {
+    const q = await db.$queryRawUnsafe<Array<{ merchant_id: string; requires_pii: string[] }>>(
+      `SELECT merchant_id, requires_pii FROM shop_quotes WHERE quote_id = $1::uuid`,
+      quote_id,
+    );
+    const refusal = q[0] ? await checkPiiForPay(db, q[0], pii, settlement) : null;
+    if (refusal) return { ok: false, refusal };
+  }
+  return { ok: true, pii };
+}
+
+/** The answer body of a PayRefusal, the same before and after a charge. */
+export function payRefusalBody(r: PayRefusal, request_id: string): Record<string, unknown> {
+  return {
+    error: r.error,
+    error_code: r.error,
+    message: r.message,
+    request_id,
+    suggested_action: 'fix_request',
+    documentation_url: PII_DOCS_URL,
+    ...r.extra,
+  };
+}
 
 /**
  * §6.1 shop.order.pay / §6.3 POST /quotes/:id/pay (x402). The money decision is ESCROW's
@@ -112,57 +177,20 @@ async function payQuoteAnswer(deps: ShopDeps, r: PayRequest): Promise<PayRespons
       : {}),
   } as unknown as PipelineContext;
 
-  // T-INT-21: buyer data is validated before ESCROW sees the request. Only ciphertext is ever kept.
-  const refuse = async (
-    code: number,
-    error: string,
-    message: string,
-    extra: Record<string, unknown>,
-  ): Promise<PayResponse> => {
+  const refuse = async (refusal: PayRefusal): Promise<PayResponse> => {
     if (r.mpp) {
       // mppMiddleware already charged this credential: a refusal here is a refund owed.
       const { recordMppRefundOwed } = await import('../pipeline/stages/escrow-finalize.stage');
-      await recordMppRefundOwed(ctx, `pii_rejected:${error}`);
+      await recordMppRefundOwed(ctx, `pii_rejected:${refusal.error}`);
     }
-    return {
-      status: code,
-      body: {
-        error,
-        error_code: error,
-        message,
-        request_id: r.requestId,
-        suggested_action: 'fix_request',
-        documentation_url: PII_DOCS_URL,
-        ...extra,
-      },
-    };
+    return { status: refusal.code, body: payRefusalBody(refusal, r.requestId) };
   };
-  // T-INT-41: a period that is already paid (or of a subscription that ended) is refused BEFORE
-  // ESCROW, so no money moves for it.
-  if (UUID_RE.test(r.quote_id)) {
-    const no = await periodRefusal(deps.db, r.quote_id);
-    if (no) {
-      return refuse(no.code, no.error, no.message, {
-        documentation_url: '/integrator/docs#subscriptions',
-      });
-    }
-  }
-  let pii: ReturnType<typeof parsePiiEnvelopes>;
-  try {
-    pii = parsePiiEnvelopes(r.pii);
-  } catch (e) {
-    if (e instanceof PiiRejected) return refuse(400, e.code, e.message, {});
-    throw e;
-  }
+  // Before ESCROW, so an x402 payment never settles for it. On MPP the same check ran before the
+  // charge; here it is the net for what changed in between (key rotated, period paid).
   const settlement = Boolean(r.x402PaymentHeader || r.mpp);
-  if (UUID_RE.test(r.quote_id)) {
-    const q = await deps.db.$queryRawUnsafe<Array<{ merchant_id: string; requires_pii: string[] }>>(
-      `SELECT merchant_id, requires_pii FROM shop_quotes WHERE quote_id = $1::uuid`,
-      r.quote_id,
-    );
-    const refusal = q[0] ? await checkPiiForPay(deps.db, q[0], pii, settlement) : null;
-    if (refusal) return refuse(refusal.code, refusal.error, refusal.message, refusal.extra);
-  }
+  const pre = await payPreflight(deps.db, r.quote_id, r.pii, settlement);
+  if (!pre.ok) return refuse(pre.refusal);
+  const { pii } = pre;
   // The envelopes ride the transaction ESCROW opens first (lock + binding + PAYING): written there
   // or not at all, so a refused or unverified payment leaves no ciphertext behind.
   let first = true;

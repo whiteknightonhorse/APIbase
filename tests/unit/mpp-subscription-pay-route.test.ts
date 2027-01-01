@@ -127,6 +127,12 @@ jest.mock('viem', () => ({
   http: () => ({}),
   createPublicClient: () => ({ getTransaction: async () => ({ from: TX_FROM }) }),
 }));
+// The middleware loads pay.service (payPreflight), whose escrow stage pulls the ESM-only x402 SDK.
+jest.mock('../../src/services/x402-server.service', () => ({
+  getSharedResourceServer: () => ({ verifyPayment: jest.fn(), settlePayment: jest.fn() }),
+}));
+jest.mock('@x402/core/http', () => ({}));
+jest.mock('@x402/core/schemas', () => ({}));
 
 type Row = Record<string, any>;
 const E = process['env'];
@@ -387,6 +393,54 @@ dbDescribe('MPP subscription intent on /quotes/:id/pay (T-0431)', () => {
     expect(subCalls).toBe(0);
     expect(mockSubscription).not.toHaveBeenCalled();
     expect(mockCharge).not.toHaveBeenCalled();
+  });
+
+  it('an MPP credential for a period that is already paid is refused before the charge (subscription intent)', async () => {
+    const f = await fixture('day');
+    const sku = f.quote.items[0].sku;
+    const plan = {
+      sku,
+      title: 'Plan',
+      period_unit: 'day',
+      period_count: 1,
+      amount_usd: 5,
+      max_periods: null,
+    };
+    const buyer = { identity: `agent:${tag()}` };
+    const sub = await row(
+      `INSERT INTO shop_subscriptions (merchant_id, sku, buyer_agent_id, plan, rail_pref, next_charge_at, status)
+       VALUES ($1::uuid, $2, $3, $4::jsonb, 'tempo', now() + interval '1 hour', 'active')
+       RETURNING subscription_id`,
+      f.m,
+      sku,
+      buyer.identity,
+      JSON.stringify(plan),
+    );
+    const renewal = await createQuote(
+      deps,
+      f.m,
+      buyer,
+      { items: [{ sku, qty: 1 }] },
+      { subscription_id: sub.subscription_id, period_no: 2, plan: plan as never },
+    );
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO shop_subscription_periods (subscription_id, period_no, period_start, period_end, status)
+       VALUES ($1::uuid, 2, now(), now() + interval '1 day', 'paid')`,
+      sub.subscription_id,
+    );
+    const path = `/api/v1/shop/quotes/${renewal.quote_id}/pay?intent=subscription`;
+    for (let i = 0; i < 2; i++) {
+      const o = await run(path, { intent: 'subscription' }, credential());
+      expect({ status: o.status, body: o.body }).toMatchObject({
+        status: 409,
+        body: { error_code: 'subscription_period_paid', charged: false },
+      });
+      expect(o.req.mppPayment).toBeUndefined();
+    }
+    expect(mockSubscription).not.toHaveBeenCalled();
+    expect(subCalls).toBe(0);
+    expect(mockCharge).not.toHaveBeenCalled();
+    expect(kv.size).toBe(0);
   });
 
   it('SR8: the plain challenge of the same quote is unchanged (charge, not subscription)', async () => {

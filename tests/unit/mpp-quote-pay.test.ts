@@ -11,6 +11,7 @@ import type { Request, Response } from 'express';
 import { createQuote } from '../../src/shop/quote.service';
 import { encryptSecret } from '../../src/services/secret-crypto.service';
 import { payQuote } from '../../src/shop/pay.service';
+import * as escrowFinalize from '../../src/pipeline/stages/escrow-finalize.stage';
 import { registerOrderTools } from '../../src/shop/tools/order.tools';
 import { mppMiddleware, quoteMppChallengeHeader } from '../../src/middleware/mpp.middleware';
 import { AppError } from '../../src/types/errors';
@@ -235,12 +236,12 @@ dbDescribe('MPP on POST|GET /quotes/:id/pay', () => {
     res: Response;
   }
   /** Run the real middleware against a quote-pay request; resolves once it decided. */
-  function run(path: string, auth?: string, method = 'POST'): Promise<Outcome> {
+  function run(path: string, auth?: string, method = 'POST', body: unknown = {}): Promise<Outcome> {
     const req = {
       headers: auth ? { authorization: auth } : {},
       originalUrl: path,
       method,
-      body: {},
+      body,
       get: () => 'apibase.pro',
       requestId: 'r-10',
     } as unknown as Request;
@@ -549,6 +550,164 @@ dbDescribe('MPP on POST|GET /quotes/:id/pay', () => {
     expect(mockCharge).toHaveBeenCalledTimes(1);
     expect(handlerCalls).toBe(1);
     finish(o);
+  });
+
+  // T-1418: the refusals known from the quote id, the body and the database.
+  const encryptionKey = (kid: string) => ({
+    kid,
+    alg: 'x25519',
+    pub: 'AAAA',
+    sig_by_wallet: '0xsig',
+  });
+  const setKey = (m: string, kid: string) =>
+    prisma.$executeRawUnsafe(
+      `UPDATE shop_merchants SET encryption_key = $2::jsonb WHERE merchant_id = $1::uuid`,
+      m,
+      JSON.stringify(encryptionKey(kid)),
+    );
+  async function piiFixture() {
+    const f = await fixture(5);
+    await setKey(f.m, 'k1');
+    await prisma.$executeRawUnsafe(
+      `UPDATE shop_quotes SET requires_pii = ARRAY['shipping_address'] WHERE quote_id = $1::uuid`,
+      f.quote.quote_id,
+    );
+    return f;
+  }
+  const envelope = (kid: string) => ({
+    shipping_address: { kid, alg: 'sealed-box-x25519', ciphertext_b64: 'AAAA' },
+  });
+  const PII_REQUIRED = {
+    error: 'pii_required',
+    error_code: 'pii_required',
+    message: 'this quote needs buyer data encrypted with the merchant key',
+    suggested_action: 'fix_request',
+    documentation_url: '/integrator#pii',
+    required: ['shipping_address'],
+    merchant_encryption_key: encryptionKey('k1'),
+  };
+  /** Twice: the second answer proves that the first one released the quote lock. */
+  async function refusedTwice(quote_id: string, body: unknown, status: number, answer: Row) {
+    for (let i = 0; i < 2; i++) {
+      const o = await run(`/api/v1/shop/quotes/${quote_id}/pay`, credential(), 'POST', body);
+      expect({ next: o.next, status: o.status, body: o.body }).toEqual({
+        next: false,
+        status,
+        body: { ...answer, request_id: 'r-10', charged: false },
+      });
+      expect(o.req.mppPayment).toBeUndefined();
+    }
+    expect(mockCharge).not.toHaveBeenCalled();
+    expect(handlerCalls).toBe(0);
+    expect(kv.has(`quote:${quote_id}:paying`)).toBe(false);
+  }
+
+  it('an MPP credential without the required buyer data is refused before the charge', async () => {
+    const f = await piiFixture();
+    await refusedTwice(f.quote.quote_id, {}, 422, PII_REQUIRED);
+  });
+
+  it('an MPP credential with malformed buyer data is refused before the charge', async () => {
+    const f = await piiFixture();
+    await refusedTwice(f.quote.quote_id, { pii: { shipping_address: 'Main Street 1' } }, 400, {
+      error: 'pii_plaintext_rejected',
+      error_code: 'pii_plaintext_rejected',
+      message: 'encrypt with merchant key, see docs',
+      suggested_action: 'fix_request',
+      documentation_url: '/integrator#pii',
+    });
+  });
+
+  it('an MPP credential for a period that is already paid is refused before the charge', async () => {
+    const f = await fixture(5);
+    const sku = f.quote.items[0].sku;
+    const plan = {
+      sku,
+      title: 'Thing',
+      period_unit: 'week',
+      period_count: 1,
+      amount_usd: 5,
+      max_periods: null,
+    };
+    const sub = await row(
+      `INSERT INTO shop_subscriptions (merchant_id, sku, buyer_agent_id, plan, rail_pref, next_charge_at, status)
+       VALUES ($1::uuid, $2, $3, $4::jsonb, 'tempo', now() + interval '1 hour', 'active')
+       RETURNING subscription_id`,
+      f.m,
+      sku,
+      f.b.identity,
+      JSON.stringify(plan),
+    );
+    const renewal = await createQuote(
+      deps,
+      f.m,
+      f.b,
+      { items: [{ sku, qty: 1 }] },
+      { subscription_id: sub.subscription_id, period_no: 2, plan: plan as never },
+    );
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO shop_subscription_periods (subscription_id, period_no, period_start, period_end, status)
+       VALUES ($1::uuid, 2, now(), now() + interval '7 days', 'paid')`,
+      sub.subscription_id,
+    );
+    await refusedTwice(renewal.quote_id, {}, 409, {
+      error: 'subscription_period_paid',
+      error_code: 'subscription_period_paid',
+      message: 'period 2 of this subscription is already paid',
+      suggested_action: 'fix_request',
+      documentation_url: '/integrator/docs#subscriptions',
+    });
+  });
+
+  it('an MPP credential with the required buyer data is charged', async () => {
+    const f = await piiFixture();
+    const o = await run(quotePath(f), credential(), 'POST', { pii: envelope('k1') });
+    expect(o.next).toBe(true);
+    expect(mockCharge).toHaveBeenCalledTimes(1);
+    expect(handlerCalls).toBe(1);
+    finish(o);
+  });
+
+  it('a buyer-data refusal that arises after the charge still books the refund owed', async () => {
+    const f = await piiFixture();
+    const pii = envelope('k1');
+    const o = await run(quotePath(f), credential(), 'POST', { pii });
+    expect(o.next).toBe(true);
+    await setKey(f.m, 'k2');
+    const booked = jest.spyOn(escrowFinalize, 'recordMppRefundOwed');
+    const requestId = `r-rot-${tag()}`;
+    const r = await payQuote(deps, {
+      quote_id: f.quote.quote_id,
+      buyer: f.b,
+      requestId,
+      host: 'apibase.pro',
+      pii,
+      mpp: o.req.mppPayment,
+    });
+    finish(o);
+    expect(r.status).toBe(409);
+    expect(r.body.error_code).toBe('merchant_key_rotated');
+    expect('charged' in r.body).toBe(false);
+    expect(booked.mock.calls.map((c) => c[1])).toEqual(['pii_rejected:merchant_key_rotated']);
+    const ledger = (await prisma.$queryRawUnsafe(
+      `SELECT status, reason, amount_usd::float8 AS amount FROM refund_ledger WHERE source_id = $1`,
+      requestId,
+    )) as Row[];
+    expect(ledger).toEqual([
+      { status: 'owed', reason: 'pii_rejected:merchant_key_rotated', amount: 5 },
+    ]);
+  });
+
+  it('an x402 payment without the required buyer data is refused as before', async () => {
+    const f = await piiFixture();
+    const r = await payQuote(deps, {
+      quote_id: f.quote.quote_id,
+      x402PaymentHeader: '{}',
+      buyer: f.b,
+      requestId: 'r-x402',
+      host: 'apibase.pro',
+    });
+    expect(r).toEqual({ status: 422, body: { ...PII_REQUIRED, request_id: 'r-x402' } });
   });
 
   it('a quote charge answered with an error before the pipeline names the seller wallet', async () => {
