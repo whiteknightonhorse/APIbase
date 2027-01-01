@@ -238,3 +238,4 @@ static/terms.html	https://apibase.pro/terms	must-not-contain	Domain registration
 static/terms.html	https://apibase.pro/terms	must-contain	APIbase does not register domains	-	T-1235
 static/integrator/docs.md	https://apibase.pro/integrator/docs	must-contain	409 fulfillment_unavailable	-	T-1237
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	fulfillment_unavailable	-	T-1237
+src/routes/onboard.router.ts	https://apibase.pro/onboard	must-contain	hold its operator's written authorisation to resell it	-	T-1251

@@ -66,3 +66,25 @@ describe('T-0654 pay_model', () => {
     expect(html).toContain('name="pay_model" value="x402_upstream"');
   });
 });
+
+describe('T-1251 right to offer', () => {
+  const sentence =
+    "APIbase lists an API only when you operate the service behind it or hold its operator's written authorisation to resell it. A gateway to another company's models or data needs that authorisation.";
+  const url =
+    'https://github.com/whiteknightonhorse/APIbase/blob/main/docs/payments.md#key-based-providers';
+
+  it('the form states the rule once and links to it', async () => {
+    const html = await (
+      await fetch(`${base}/onboard`, { headers: { accept: 'text/html' } })
+    ).text();
+    expect(html.split(sentence)).toHaveLength(2);
+    expect(html).toContain(`href="${url}"`);
+  });
+  it('the JSON description carries the rule', async () => {
+    const r = await fetch(`${base}/onboard`, { headers: { accept: 'application/json' } });
+    expect(await r.json()).toMatchObject({ rules: { right_to_offer: { text: sentence, url } } });
+  });
+  it.each(['api_key', 'x402_upstream'])('%s needs no other new key', async (v) => {
+    expect((await post({ ...valid, pay_model: v })).status).toBe(200);
+  });
+});

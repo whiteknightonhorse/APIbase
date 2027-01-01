@@ -17,6 +17,10 @@ import { metaTags, SITE_FOOTER, SITE_NAV, SITE_NAV_CSS } from '../shop/page-meta
 // ---------------------------------------------------------------------------
 
 export const PAY_MODELS = ['api_key', 'x402_upstream'] as const;
+export const RIGHT_TO_OFFER =
+  "APIbase lists an API only when you operate the service behind it or hold its operator's written authorisation to resell it. A gateway to another company's models or data needs that authorisation.";
+export const RIGHT_TO_OFFER_URL =
+  'https://github.com/whiteknightonhorse/APIbase/blob/main/docs/payments.md#key-based-providers';
 
 const onboardSchema = z
   .object({
@@ -96,7 +100,8 @@ ${SITE_NAV}
 <div class="fm-f"><label for="ob-monthly_volume">Estimated Monthly Volume</label><input id="ob-monthly_volume" name="monthly_volume" maxlength="64" placeholder="e.g. 10,000 requests/month"></div>
 <fieldset class="fm-f wide" id="ob-pay_model-set"><legend>How do you want to be paid <span class="req" aria-hidden="true">*</span></legend>
 <label><input type="radio" name="pay_model" value="api_key" required> I will give APIbase a key or free tier</label>
-<label><input type="radio" name="pay_model" value="x402_upstream" required> My API is paid per call over x402/MPP</label>${err('pay_model')}</fieldset>
+<label><input type="radio" name="pay_model" value="x402_upstream" required> My API is paid per call over x402/MPP</label>${err('pay_model')}
+<p class="fm-note" id="ob-right-to-offer">${RIGHT_TO_OFFER} <a class="m-link" href="${RIGHT_TO_OFFER_URL}">Right to offer</a></p></fieldset>
 <div class="hp"><label>Leave empty</label><input name="_honeypot" tabindex="-1" autocomplete="off"></div>
 <div class="fm-box bad fm-note" id="ob-errors" role="note" hidden>${BAD_ICON}<div><strong>Check the highlighted fields</strong><span id="ob-errors-n"></span></div></div>
 <div class="fm-actions"><button class="fm-btn p" id="ob-submit" type="submit">Submit</button></div>
@@ -197,6 +202,7 @@ const JSON_SCHEMA_RESPONSE = {
     open_per_contact_email: 3,
     duplicate: 'same api_url and contact_email while in review returns the first submission_id',
   },
+  rules: { right_to_offer: { text: RIGHT_TO_OFFER, url: RIGHT_TO_OFFER_URL } },
 };
 
 /** HTML unless the client asks for JSON explicitly: application/json named and text/html not named. */
