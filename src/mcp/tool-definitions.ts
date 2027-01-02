@@ -17574,6 +17574,25 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'business',
     annotations: READ_ONLY,
   },
+  // PNL (T-1274, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'pnl.hyperliquid_top_traders',
+    mcpName: 'pnl.crypto.hyperliquid_top_traders',
+    title: 'PNL Hyperliquid Top Traders',
+    description:
+      "Returns PNL's ranking of Hyperliquid perpetual-futures traders by profit or loss for one period (24h, 7d or 30d), at most 20 entries: the handle and display name as PNL shows them, profit or loss per period, volume, open positions (long and short) and maximum leverage. With a market, the order changes: the traders with the largest open positions in that market come first. Traders that PNL cannot name are left out, so this is not a ranking of every Hyperliquid account. The provider states that the answer carries no wallet address. The provider's fields and values are delivered as returned, with the time of reading the answer carries, and APIbase keeps no copy. The traders are real people: to have an entry corrected or removed, write to hello@pnl.social or https://pnl.social/contact. A past result is data, not trading advice. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: PNL.",
+    category: 'crypto',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'pnl.perps_ultra_leaderboard',
+    mcpName: 'pnl.crypto.perps_ultra_leaderboard',
+    title: 'PNL Perps Ultra Leaderboard',
+    description:
+      "Returns PNL's Ultra board for one period (24h, 7d or 30d), at most 20 entries: perpetual-futures traders across venues, ranked by net realised profit or loss. The venues include Hyperliquid builders, Jupiter perps and paper venues, where trading is simulated and no money is won or lost; each entry names its venue, so read it before you take a profit for a real one. Each entry carries the handle as PNL shows it, profit or loss per period, volume, number of trades, maximum leverage and venue. The provider states that the answer carries no wallet address. The provider's fields and values are delivered as returned, with the time of reading the answer carries, and APIbase keeps no copy. The traders are real people: to have an entry corrected or removed, write to hello@pnl.social or https://pnl.social/contact. A past result is data, not trading advice. Not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: PNL.",
+    category: 'crypto',
+    annotations: READ_ONLY,
+  },
   // Perplexity Search API (UC-820, 1 tool)
   {
     toolId: 'perplexity.search',

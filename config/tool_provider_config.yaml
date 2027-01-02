@@ -13046,6 +13046,25 @@ tools:
     upstream_cost_note: "https://lastwin-overlap.worker.beacon.host/v1/windows answers 402 (x402 v2 exact, eip155:8453 USDC, amount 20000 = $0.02 per call) - 2026-12-27 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
 
+  # --- T-1274: PNL first batch (upstream-paid, ONBOARD-1207 ruling-12 and ruling-16), created withdrawn ---
+  # price_usd = upstreamToolPriceUsd(listed 0.01, 3000) = 0.013.
+  - tool_id: pnl.hyperliquid_top_traders
+    name: PNL Hyperliquid Top Traders
+    provider: pnl
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://pnl.social/x402/v1/hyperliquid/top-traders answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-28 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: pnl.perps_ultra_leaderboard
+    name: PNL Perps Ultra Leaderboard
+    provider: pnl
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://pnl.social/x402/v1/leaderboards/perps-ultra answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-28 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+
 # T-0655: upstream-paid providers (docs/payments.md "Upstream-paid providers"). Validated at load by
 # src/adapters/_upstream-402 (zod, closed set); an invalid block disables every upstream-paid tool.
 upstream_pay:
@@ -13211,3 +13230,20 @@ upstream_pay:
       lastwinoverlap.work_hours_overlap:
         method: GET
         url: "https://lastwin-overlap.worker.beacon.host/v1/windows"
+  # T-1274: PNL (MARKET-SIGNALS-1207 E-2: daily cap $1). Only these two GET paths are wired.
+  pnl:
+    rail: x402
+    network: "eip155:8453"
+    asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    listed_price_usd: "0.01"
+    max_price_usd: "0.01"
+    daily_cap_usd: "1"
+    pay_to_allowlist:
+      - "0xEc474fE25Fe72dCAc09406e38CB8b5a6838f241B"
+    tools:
+      pnl.hyperliquid_top_traders:
+        method: GET
+        url: "https://pnl.social/x402/v1/hyperliquid/top-traders"
+      pnl.perps_ultra_leaderboard:
+        method: GET
+        url: "https://pnl.social/x402/v1/leaderboards/perps-ultra"

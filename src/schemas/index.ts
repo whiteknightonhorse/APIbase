@@ -534,6 +534,44 @@ const spaceCommandSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1274: PNL (upstream-paid, GET; the adapter forwards each field as a query parameter). The bounds
+// (the three periods, 1 to 20 entries, the market pattern) are the provider's. Requiring `window` is
+// APIbase's own rule: the provider would use 7d without it. No default is written here: an absent
+// optional field is not sent and the provider applies its own. `.strip()` drops every other key.
+const pnlSchemas: Record<string, ZodSchema> = {
+  'pnl.hyperliquid_top_traders': z
+    .object({
+      window: z.enum(['24h', '7d', '30d']).describe('Ranking period: 24h, 7d or 30d'),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(20)
+        .optional()
+        .describe('Number of traders to return, 1 to 20; when omitted the provider uses 20'),
+      market: z
+        .string()
+        .regex(/^[A-Za-z0-9:]{1,24}$/)
+        .optional()
+        .describe(
+          'Market symbol as PNL names it, letters, digits and colon, at most 24 characters (e.g. "BTC"); with a market, the traders with the largest open positions in it come first',
+        ),
+    })
+    .strip(),
+  'pnl.perps_ultra_leaderboard': z
+    .object({
+      window: z.enum(['24h', '7d', '30d']).describe('Ranking period: 24h, 7d or 30d'),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(20)
+        .optional()
+        .describe('Number of traders to return, 1 to 20; when omitted the provider uses 20'),
+    })
+    .strip(),
+};
+
 // T-1242: LastWin Studio AI (upstream-paid, GET; the adapter forwards each field as a query
 // parameter). A call without `domain`, without `anchor` / `days` / `calendars` or without `zones` is
 // answered and charged for the seller's own sample input, so those fields are required here, before
@@ -1163,5 +1201,6 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...dutchOpenDataSchemas,
   ...edgeReportSchemas,
   ...spaceCommandSchemas,
+  ...pnlSchemas,
   ...lastwinSchemas,
 };
