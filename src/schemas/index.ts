@@ -453,6 +453,71 @@ const agentExchangeSchemas: Record<string, ZodSchema> = {
         .describe('Market of the buyer questions; when omitted the provider uses us'),
     })
     .strip(),
+  // T-1313: the lower bounds of the optional truck fields and the required `chain` are APIbase's own
+  // rules. No default is written here: an absent optional field is not sent and the provider applies
+  // its own.
+  'agentexchange.truck_cpm': z
+    .object({
+      annual_miles: z
+        .number()
+        .finite()
+        .gt(0)
+        .describe('Miles driven per year, above 0 (e.g. 110000)'),
+      truck_payment_mo: z
+        .number()
+        .finite()
+        .min(0)
+        .optional()
+        .describe('Truck payment in USD per month; when omitted the provider uses 2200'),
+      insurance_mo: z
+        .number()
+        .finite()
+        .min(0)
+        .optional()
+        .describe('Insurance in USD per month; when omitted the provider uses 1100'),
+      other_mo: z
+        .number()
+        .finite()
+        .min(0)
+        .optional()
+        .describe(
+          'Other costs in USD per month, such as permits; when omitted the provider uses 500',
+        ),
+      fuel_price: z
+        .number()
+        .finite()
+        .gt(0)
+        .optional()
+        .describe(
+          'Diesel price in USD per gallon; when omitted the provider uses the latest EIA U.S. on-highway diesel price',
+        ),
+      mpg: z
+        .number()
+        .finite()
+        .min(0.1)
+        .optional()
+        .describe('Miles per gallon; when omitted the provider uses 6.5'),
+      maintenance_cpm: z
+        .number()
+        .finite()
+        .min(0)
+        .optional()
+        .describe('Maintenance in USD per mile; when omitted the provider uses 0.18'),
+      tires_cpm: z
+        .number()
+        .finite()
+        .min(0)
+        .optional()
+        .describe('Tires in USD per mile; when omitted the provider uses 0.04'),
+    })
+    .strip(),
+  'agentexchange.block_number': z
+    .object({
+      chain: z
+        .enum(['base', 'ethereum', 'optimism', 'polygon', 'gnosis'])
+        .describe('Chain to read: base, ethereum, optimism, polygon or gnosis'),
+    })
+    .strip(),
 };
 
 // T-0934: Edge Signals and Pathmint (upstream-paid, GET; the adapter forwards each field as a query

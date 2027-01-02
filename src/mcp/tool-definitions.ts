@@ -17546,6 +17546,24 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'marketing',
     annotations: READ_ONLY,
   },
+  {
+    toolId: 'agentexchange.truck_cpm',
+    mcpName: 'agentexchange.logistics.truck_cpm',
+    title: 'Agent Exchange Truck Cost Per Mile',
+    description:
+      "Computes a trucking operation's cost per mile from the miles driven per year and your cost inputs: truck payment, insurance, other monthly costs, fuel price, miles per gallon, maintenance and tires. Returns the total cost per mile, its parts (fixed, fuel, maintenance, tires, other) and a minimum rate per mile, which the provider computes as the total times 1.15: a fixed margin, not a market rate. Only annual_miles is required. For each input you leave out, the provider uses its own default (truck payment 2200, insurance 1100 and other costs 500 USD per month, 6.5 miles per gallon, maintenance 0.18 and tires 0.04 USD per mile), and the inputs field of the answer shows the values used. Without fuel_price the provider uses the latest U.S. on-highway diesel price of the EIA, or a fixed 3.90 USD per gallon when it cannot read the EIA; the fuel_price_source field of the answer says which. An estimate from your inputs, not financial advice. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Agent Exchange.",
+    category: 'logistics',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'agentexchange.block_number',
+    mcpName: 'agentexchange.crypto.block_number',
+    title: 'Agent Exchange Latest Block Number',
+    description:
+      "Returns the latest block number (eth_blockNumber) of one chain: base, ethereum, optimism, polygon or gnosis. The provider states that it reads nodes of the chain's own network, that the answer carries chain, block_number, block_time and the age of the block in seconds, and that it refuses the call and does not charge when its latest block is old. APIbase keeps no copy, so every call is a new reading. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: Agent Exchange.",
+    category: 'crypto',
+    annotations: READ_ONLY,
+  },
   // LastWin Studio AI (T-1242, upstream-paid: APIbase pays the provider's x402 per call)
   {
     toolId: 'lastwin.company_by_domain',

@@ -13018,6 +13018,24 @@ tools:
     upstream_cost_model: upstream_402
     upstream_cost_note: "https://store.agentexchange.work/brands/check answers 402 (x402 v2 exact, eip155:8453 USDC, amount 50000 = $0.05 per call) - 2026-12-26 - paid per call by APIbase from the upstream payer wallet"
     cache_ttl: 0
+  # T-1313: tools two and three (ONBOARD-1207 ruling-11 and ruling-17), created withdrawn.
+  # price_usd = upstreamToolPriceUsd(listed, 3000): 0.01 -> 0.013; 0.001 -> 0.002.
+  - tool_id: agentexchange.truck_cpm
+    name: Agent Exchange Truck Cost Per Mile
+    provider: agentexchange
+    price_usd: "0.013"
+    upstream_cost_usd: "0.01"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://store.agentexchange.work/truck/cpm answers 402 (x402 v2 exact, eip155:8453 USDC, amount 10000 = $0.01 per call) - 2026-12-28 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
+  - tool_id: agentexchange.block_number
+    name: Agent Exchange Latest Block Number
+    provider: agentexchange
+    price_usd: "0.002"
+    upstream_cost_usd: "0.001"
+    upstream_cost_model: upstream_402
+    upstream_cost_note: "https://store.agentexchange.work/chain/block-number answers 402 (x402 v2 exact, eip155:8453 USDC, amount 1000 = $0.001 per call) - 2026-12-28 - paid per call by APIbase from the upstream payer wallet"
+    cache_ttl: 0
 
   # --- T-1242: LastWin Studio AI first batch (upstream-paid, ONBOARD-1207 ruling-12 and ruling-13), created withdrawn ---
   # price_usd = upstreamToolPriceUsd(listed, 3000): 0.01 -> 0.013; 0.02 -> 0.026. One provider id per host.
@@ -13213,7 +13231,7 @@ upstream_pay:
       sckcvecheck.package_cve_check:
         method: GET
         url: "https://pkg-cve-check.restockalarm.workers.dev/v1/check"
-  # T-1155: Agent Exchange (MARKET-SIGNALS-1207 E-2: daily cap $1). Only this GET path is wired.
+  # T-1155, T-1313: Agent Exchange (MARKET-SIGNALS-1207 E-2: daily cap $1). Only these three GET paths are wired.
   agentexchange:
     rail: x402
     network: "eip155:8453"
@@ -13227,6 +13245,16 @@ upstream_pay:
       agentexchange.brand_check:
         method: GET
         url: "https://store.agentexchange.work/brands/check"
+      agentexchange.truck_cpm:
+        method: GET
+        url: "https://store.agentexchange.work/truck/cpm"
+        listed_price_usd: "0.01"
+        max_price_usd: "0.01"
+      agentexchange.block_number:
+        method: GET
+        url: "https://store.agentexchange.work/chain/block-number"
+        listed_price_usd: "0.001"
+        max_price_usd: "0.001"
   # T-1242: LastWin Studio AI (MARKET-SIGNALS-1207 E-2: $1 per day for the seller, so $0.5 for each of its two hosts).
   lastwin:
     rail: x402
