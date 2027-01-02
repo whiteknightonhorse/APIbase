@@ -212,6 +212,28 @@ describe('classifyHeadResult — achievability only, never authorization', () =>
   });
 });
 
+describe('classifyHeadResult - 410 Gone (T-1294)', () => {
+  const gone = { kind: 'status' as const, status: 410 };
+
+  it('without expect_status is FAIL_DETERMINISTIC', () => {
+    expect(classifyHeadResult(gone)).toBe('FAIL_DETERMINISTIC');
+  });
+  it('named in expect_status is OK', () => {
+    expect(classifyHeadResult(gone, [410])).toBe('OK');
+  });
+  it('outside expect_status is FAIL_DETERMINISTIC', () => {
+    expect(classifyHeadResult(gone, [200])).toBe('FAIL_DETERMINISTIC');
+  });
+  it('404 without expect_status is still OK', () => {
+    expect(classifyHeadResult({ kind: 'status', status: 404 })).toBe('OK');
+  });
+  it('observe does not withhold it', () => {
+    expect(applyObserve('FAIL_DETERMINISTIC', gone, true)).toStrictEqual({
+      result: 'FAIL_DETERMINISTIC',
+    });
+  });
+});
+
 describe('classifyHeadResult with expect_status', () => {
   const expect200 = [200];
   it('200 is OK', () => {

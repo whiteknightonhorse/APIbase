@@ -1025,3 +1025,49 @@ describe('run() - probe.cache_bust (T-1249)', () => {
     expect(urls).toEqual([HEALTH_URL]);
   });
 });
+
+describe('run() - 206 on the Range retry and 410 Gone (T-1294)', () => {
+  async function runAlpha(
+    overrides: Record<string, unknown>,
+    headTimesOut: boolean,
+    status: number,
+  ) {
+    globalThis.fetch = jest.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      if (headTimesOut && init?.method === 'HEAD') {
+        return Promise.reject(new DOMException('aborted', 'TimeoutError'));
+      }
+      return Promise.resolve(new Response(null, { status }));
+    }) as never;
+    const db = createFakeDb();
+    const { run } = loadJobModule(db, mockProviderLimits({ alpha: overrides }));
+    await run(createFakeRedis() as never);
+    return {
+      log: db.probeLogs.find((l) => l.provider === 'alpha'),
+      row: db.statuses.get('alpha'),
+    };
+  }
+
+  it('HEAD times out, GET answers 206: expect_status [200] is met', async () => {
+    const { log } = await runAlpha({ probe: { expect_status: [200] } }, true, 206);
+    expect(log).toMatchObject({ kind: 'get', http_status: 206, result: 'OK' });
+  });
+
+  it('control: a 206 to the initial GET, which sends no Range, is still a mismatch', async () => {
+    const { log } = await runAlpha({ probe: { method: 'GET', expect_status: [200] } }, false, 206);
+    expect(log).toMatchObject({
+      result: 'FAIL_DETERMINISTIC',
+      detail: '206 not in expect_status [200]',
+    });
+  });
+
+  it('no probe block, HEAD answers 410: FAIL_DETERMINISTIC with detail 410 Gone', async () => {
+    const { log, row } = await runAlpha({}, false, 410);
+    expect(log).toMatchObject({
+      kind: 'head',
+      http_status: 410,
+      result: 'FAIL_DETERMINISTIC',
+      detail: '410 Gone',
+    });
+    expect(row?.state_reason).toBe('410 Gone');
+  });
+});

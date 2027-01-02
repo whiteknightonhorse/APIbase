@@ -254,6 +254,9 @@ const STATE_RANK: Record<string, number> = { UNKNOWN: 0, HEALTHY: 0, DEGRADED: 1
  * true content success was 2/31. Folding 429 into FAIL_TRANSIENT lets the F1
  * state machine see the real failure rate instead of scoring it HEALTHY.
  *
+ * T-1294: 410 Gone is also out of the "reachable" list (FAIL_DETERMINISTIC unless
+ * expect_status names it): the resource is removed for good, so no tool on it works.
+ *
  * T-0489b: an optional `expectStatus` (probe.expect_status) makes any other
  * non-transient status a static FAIL_DETERMINISTIC. thesportsdb: 10/10 head
  * probes were HTTP 403 (dead key) yet recorded OK while all 4 tools failed.
@@ -262,18 +265,20 @@ export function classifyHeadResult(outcome: ProbeOutcome, expectStatus?: number[
   if (outcome.kind === 'timeout' || outcome.kind === 'network_error') return 'FAIL_TRANSIENT';
   if (outcome.status === 429) return 'FAIL_TRANSIENT';
   if (outcome.status >= 500) return 'FAIL_TRANSIENT';
+  if (outcome.status === 410 && !expectStatus?.includes(410)) return 'FAIL_DETERMINISTIC';
   if (expectStatus && !expectStatus.includes(outcome.status)) return 'FAIL_DETERMINISTIC';
   return 'OK';
 }
 
-/** T-0489b: state_reason for the expect_status mismatch branch; undefined otherwise. */
+/** T-0489b: state_reason for the expect_status mismatch branch, or `410 Gone`
+ *  without expect_status; undefined otherwise. */
 function expectDetail(
   result: ProbeResult,
   outcome: ProbeOutcome,
   expectStatus?: number[],
 ): string | undefined {
-  if (result !== 'FAIL_DETERMINISTIC' || outcome.kind !== 'status' || !expectStatus)
-    return undefined;
+  if (result !== 'FAIL_DETERMINISTIC' || outcome.kind !== 'status') return undefined;
+  if (!expectStatus) return outcome.status === 410 ? '410 Gone' : undefined;
   return `${outcome.status} not in expect_status [${expectStatus.join(',')}]`;
 }
 
@@ -1058,7 +1063,11 @@ async function probeHead(
     const getFirst = await fetchOutcome(healthUrl, 'GET', getHeaders, getTimeoutMs, provider);
     const getResult = await repeat(getFirst, 'GET', getHeaders, getTimeoutMs);
     const expectStatus = cfg.probe?.expect_status;
-    const result = classifyHeadResult(getResult.outcome, expectStatus);
+    // T-1294: this GET sends `Range`, so 206 is the success answer to our own request.
+    const result = classifyHeadResult(
+      getResult.outcome,
+      expectStatus?.includes(200) ? [...expectStatus, 206] : expectStatus,
+    );
     const detail =
       expectDetail(result, getResult.outcome, expectStatus) ??
       probeDetail(getResult.outcome, getTimeoutMs);
