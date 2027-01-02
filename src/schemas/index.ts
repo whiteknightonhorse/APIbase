@@ -572,6 +572,177 @@ const pnlSchemas: Record<string, ZodSchema> = {
     .strip(),
 };
 
+// T-1312: RICHTEG (upstream-paid, GET; the adapter forwards each field as a query parameter).
+// APIbase's own rules: the length bounds, the alpha-2 form of `country` and `countries`, the required
+// `from` and `to` of journey_plan and the three object rules (`.refine`). The object rules exist
+// because the provider's 402 comes before its check of the input (measured 2026-12-30), so a call it
+// cannot answer is refused here, before any payment. No default is written here: an absent optional
+// field is not sent and the provider applies its own. Not wired: from_id, to_id, planning, domain and
+// free_trial; `.strip()` drops them and every other key.
+const RICHTEG_MODES =
+  /^(tram|metro|rail|bus|ferry|cable_tram|aerial_lift|funicular|trolleybus|monorail)(,(tram|metro|rail|bus|ferry|cable_tram|aerial_lift|funicular|trolleybus|monorail))*$/;
+
+const richtegSchemas: Record<string, ZodSchema> = {
+  'richteg.journey_plan': z
+    .object({
+      from: z
+        .string()
+        .trim()
+        .min(1)
+        .max(120)
+        .describe(
+          'Origin stop, station or city (e.g. "Praha hl.n." or "Vienna"); a city means its main station',
+        ),
+      to: z
+        .string()
+        .trim()
+        .min(1)
+        .max(120)
+        .describe('Destination stop, station or city (e.g. "Salzburg")'),
+      date: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .describe(
+          'Departure date YYYY-MM-DD in Europe/Prague time; when omitted the provider uses today',
+        ),
+      time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .optional()
+        .describe(
+          'Earliest departure HH:MM in Europe/Prague time; when omitted the provider uses now for today and 00:00 for another date',
+        ),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(5)
+        .optional()
+        .describe(
+          'Number of connections, 1 to 5; when omitted the provider uses 3. One answer can be tens of kilobytes, so send 1 when one connection is enough',
+        ),
+      mode: z
+        .string()
+        .regex(RICHTEG_MODES)
+        .optional()
+        .describe(
+          'Allowed modes, comma-separated: tram, metro, rail, bus, ferry, cable_tram, aerial_lift, funicular, trolleybus, monorail; walking is always allowed',
+        ),
+    })
+    .strip(),
+  'richteg.company_lookup': z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(2)
+        .max(120)
+        .optional()
+        .describe(
+          "Company name; send country with it. The provider allows a search by a person's name only to vet a business counterparty (terms: https://richteg.com/terms/)",
+        ),
+      country: z
+        .string()
+        .regex(/^[A-Za-z]{2}$/)
+        .optional()
+        .describe(
+          'ISO 3166-1 alpha-2 country of the registered seat (e.g. "CZ"); needed with registry_id, recommended with name',
+        ),
+      registry_id: z
+        .string()
+        .trim()
+        .min(1)
+        .max(40)
+        .optional()
+        .describe(
+          'National registry id as the register writes it (e.g. Czech IČO "00177041"); send country with it',
+        ),
+      vat_id: z
+        .string()
+        .regex(/^[A-Za-z]{2}[A-Za-z0-9]{2,14}$/)
+        .optional()
+        .describe(
+          'VAT id with its country prefix (e.g. "CZ00177041"); the provider reads it for CZ, FR, BE, FI, NO, LV, HR, RO and BG',
+        ),
+      lei: z
+        .string()
+        .regex(/^[A-Za-z0-9]{18}[0-9]{2}$/)
+        .optional()
+        .describe('LEI code, 20 characters'),
+    })
+    .strip()
+    .refine((v) => [v.name, v.registry_id, v.vat_id, v.lei].some((x) => x !== undefined), {
+      message: 'Send name, registry_id, vat_id or lei',
+    })
+    .refine((v) => v.registry_id === undefined || v.country !== undefined, {
+      message: 'registry_id needs country',
+    }),
+  'richteg.vignettes': z
+    .object({
+      countries: z
+        .string()
+        .regex(/^[A-Za-z]{2}(,[A-Za-z]{2}){0,11}$/)
+        .optional()
+        .describe(
+          'Countries on the route in order, ISO 3166-1 alpha-2, comma-separated (e.g. "CZ,SK,HU"); instead of from and to',
+        ),
+      from: z
+        .string()
+        .trim()
+        .min(1)
+        .max(120)
+        .optional()
+        .describe('Town where the trip begins (e.g. "Prague"); with to, instead of countries'),
+      to: z
+        .string()
+        .trim()
+        .min(1)
+        .max(120)
+        .optional()
+        .describe('Town where the trip ends (e.g. "Split")'),
+      via: z
+        .string()
+        .trim()
+        .min(1)
+        .max(300)
+        .optional()
+        .describe('Towns on the way, separated by semicolons (e.g. "Vienna;Graz")'),
+      start: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .describe('First day on toll roads, YYYY-MM-DD; when omitted the provider uses today'),
+      end: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .describe(
+          'Last day on toll roads, YYYY-MM-DD; when omitted the provider uses the first day',
+        ),
+      vehicle: z
+        .enum(['car', 'motorcycle'])
+        .optional()
+        .describe('car means up to 3.5 t; when omitted the provider uses car'),
+      cz_fuel: z
+        .enum(['standard', 'cng', 'biomethane', 'plugin_hybrid', 'electric'])
+        .optional()
+        .describe('Czech eco discount class; when omitted the provider uses standard'),
+      si_class: z
+        .enum(['2A', '2B'])
+        .optional()
+        .describe('Slovenian toll class; when omitted the provider uses 2A'),
+      ro_class: z
+        .enum(['electric', 'euro6', 'euro4_5', 'euro0_3'])
+        .optional()
+        .describe('Emission class for Romania; when omitted the provider uses euro6'),
+    })
+    .strip()
+    .refine((v) => v.countries !== undefined || (v.from !== undefined && v.to !== undefined), {
+      message: 'Send countries, or from and to',
+    }),
+};
+
 // T-1242: LastWin Studio AI (upstream-paid, GET; the adapter forwards each field as a query
 // parameter). A call without `domain`, without `anchor` / `days` / `calendars` or without `zones` is
 // answered and charged for the seller's own sample input, so those fields are required here, before
@@ -1202,5 +1373,6 @@ export const toolSchemas: Record<string, ZodSchema> = {
   ...edgeReportSchemas,
   ...spaceCommandSchemas,
   ...pnlSchemas,
+  ...richtegSchemas,
   ...lastwinSchemas,
 };

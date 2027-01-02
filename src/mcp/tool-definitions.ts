@@ -17593,6 +17593,34 @@ export const TOOL_DEFINITIONS: McpToolDefinition[] = [
     category: 'crypto',
     annotations: READ_ONLY,
   },
+  // RICHTEG (T-1312, upstream-paid: APIbase pays the provider's x402 per call)
+  {
+    toolId: 'richteg.journey_plan',
+    mcpName: 'richteg.travel.journey_plan',
+    title: 'RICHTEG Journey Plan',
+    description:
+      "Plans a public-transport journey between two places in Europe from published timetables and returns up to 5 connections: departure and arrival time, duration, changes and every leg with its line or train number, operator and stops, and fare estimates where the provider has a tariff, marked as estimates. Coverage is fullest in Czechia (all passenger trains, Prague city transport, the buses of the national timetable) and Slovakia (all passenger trains, Bratislava city transport); it also holds the trains of more than 20 other European countries and the FlixBus network. It differs by country: in Germany, for example, long-distance trains and only the regional trains that reach Czech stations, in Italy only South Tyrol, and most city transport outside Czechia is missing. The coverage and limitations fields of each answer say what was searched; a connection outside that data is not found, and inside it the earliest one can be missed too: in one measured case (Prague to Salzburg) the connection returned was all-rail, while a coach and train connection on operators the provider lists left and arrived about an hour earlier. So the first connection returned is not always the earliest one that exists; compare another timetable when the earliest arrival matters. All times are Central European time with the UTC offset. The answer is large (one measured answer was 43 KB), so send limit 1 when one connection is enough. Each answer lists its sources with their licences in the sources field (for example FlixBus under ODbL); keep that list with the data when you show it or pass it on. Timetable data, not a ticket or a booking. The provider's terms apply to your use of the data: https://richteg.com/terms/. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: RICHTEG.",
+    category: 'travel',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'richteg.company_lookup',
+    mcpName: 'richteg.business.company_lookup',
+    title: 'RICHTEG Company Lookup',
+    description:
+      "Looks up one company in official company registers and returns its record: registered name, registry id, legal form, status and address and, where the register has them, VAT id, industry codes, size band, share capital, corporate owners and the LEI with parent companies. Search by name with country, by national registry id with country, by VAT id or by LEI; a call with none of these is refused before payment. Registers the provider reads directly: Czechia, Slovakia, France, Norway, Finland, Estonia, Latvia, Ireland, Cyprus, Slovenia, Belgium, Croatia, the United Kingdom, Ukraine, Moldova, Hong Kong, Israel, Japan, Singapore and Taiwan, each with the limits the coverage field of the answer states. In Poland, Romania, Bulgaria and Italy a company is found by its number, and by name only when it holds an LEI; elsewhere only companies with an LEI are found; German companies without an LEI come from an open copy of 2017 to 2019, so whether such a firm still exists is not known. A name can match several companies: the match field says how the result was chosen and alternatives lists the others, so compare the registry id before you rely on the record. The record is what the register published, not proof of who you are dealing with. Registers also hold sole traders, who are people. The provider's terms allow a search by a person's name only to vet a business counterparty, that is, to check who stands behind a company you deal with or are about to deal with; any other use, such as profiling private individuals, marketing or tracing people, is forbidden. Where an answer contains personal data, for example the names of company officers, you are responsible for having a lawful purpose for using it. The provider does not charge for a company it does not find, and then you are not charged either. Each answer lists its sources with their licences in the sources field; keep that list with the data when you show it or pass it on. The provider's terms apply to your use of the data: https://richteg.com/terms/. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: RICHTEG.",
+    category: 'business',
+    annotations: READ_ONLY,
+  },
+  {
+    toolId: 'richteg.vignettes',
+    mcpName: 'richteg.travel.vignettes',
+    title: 'RICHTEG Vignettes',
+    description:
+      "Lists the motorway vignettes a car (up to 3.5 t) or a motorcycle needs for a trip. Give the countries on the route, or two towns: then the provider works out the countries and offers other routes to compare. A call with neither is refused before payment. With the first and the last day on toll roads it returns, for each country, whether a vignette is required and the cheapest set of official time-based vignettes that covers every day: product, validity dates, price and currency, the operator, its official e-shop and the page the price was read from. Vignettes are covered for Czechia, Slovakia, Hungary, Austria, Slovenia, Romania, Bulgaria and Switzerland; for other countries, such as Germany, Poland, Croatia, Italy and France, the answer carries toll notes only. Where a price rests on something other than the operator's price list, the price_note of that entry says so; check the official shop before you pay. The tool sells no vignette. Each answer lists its sources in the sources field; keep that list with the data when you show it or pass it on. The provider's terms apply to your use of the data: https://richteg.com/terms/. APIbase pays the provider per call over x402; your payment is settled only when the result is delivered. Source: RICHTEG.",
+    category: 'travel',
+    annotations: READ_ONLY,
+  },
   // Perplexity Search API (UC-820, 1 tool)
   {
     toolId: 'perplexity.search',
