@@ -245,8 +245,6 @@
     "czso.dataset_data": "healthy",
     "czso.dataset_list": "healthy",
     "czso.dataset_metadata": "healthy",
-    "dblp.author": "healthy",
-    "dblp.search": "healthy",
     "dbnomics.datasets": "healthy",
     "dbnomics.fetch_series": "healthy",
     "dbnomics.providers": "healthy",
@@ -1176,7 +1174,7 @@
   ],
   "tiers": {
     "micro": {
-      "count": 1257,
+      "count": 1258,
       "max_usd": 0.0091
     },
     "premium": {
@@ -1190,6 +1188,6 @@
     }
   },
   "tiers_counted_over": "listed tools (status healthy or degraded) = rows of scripts/discovery-snapshot.tsv",
-  "tools_count": 1278,
+  "tools_count": 1279,
   "version": "2.3.0"
 }
