@@ -254,3 +254,4 @@ static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	up
 static/pricing.html	https://apibase.pro/pricing	must-contain	an MPP order payment that was charged and then refused also sits with the seller	-	T-1417
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418
+docs/architecture.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/architecture.md	must-contain	keeps answering 200 for it	-	T-1309
