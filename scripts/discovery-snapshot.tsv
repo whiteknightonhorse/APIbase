@@ -268,6 +268,8 @@ datacite.client.search	datacite	0.001
 datacite.doi.lookup	datacite	0.001
 datacite.doi.search	datacite	0.001
 datacite.works.stats	datacite	0.002
+dblp.author	dblp	0.001
+dblp.search	dblp	0.001
 dbnomics.datasets	dbnomics	0.001
 dbnomics.fetch_series	dbnomics	0.002
 dbnomics.providers	dbnomics	0.001
