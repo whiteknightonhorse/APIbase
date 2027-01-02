@@ -255,3 +255,4 @@ static/pricing.html	https://apibase.pro/pricing	must-contain	an MPP order paymen
 static/integrator/agent-guide.md	https://apibase.pro/integrator/agent-guide.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418
 static/integrator/docs.md	https://apibase.pro/integrator/docs.md	must-contain	on MPP it is answered before the charge, with `charged: false`	-	T-1418
 docs/architecture.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/architecture.md	must-contain	keeps answering 200 for it	-	T-1309
+docs/payments.md	raw:https://raw.githubusercontent.com/whiteknightonhorse/APIbase/main/docs/payments.md	must-contain	the tool is not upstream-paid	-	T-1311

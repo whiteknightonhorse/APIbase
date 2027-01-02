@@ -40,6 +40,7 @@ import {
   writeReceiptSafe,
   type ReceiptStore,
 } from '../../src/services/public-receipt.service';
+import { upstreamPaySchema } from '../../src/adapters/_upstream-402/config';
 import { createReceiptRouter } from '../../src/routes/receipt.router';
 import { createPipelineContext, type PipelineContext } from '../../src/pipeline/types';
 import { logger } from '../../src/config/logger';
@@ -461,5 +462,49 @@ describe('T-0596: pending x402 settle receipt', () => {
       expect((await res.json()).status).toBe('failed');
       expect(res.headers.get('cache-control')).toBe('public, max-age=60');
     });
+  });
+});
+
+describe('T-1311: an upstream-paid answer is not retained', () => {
+  const TEXT = 'a'.repeat(100);
+  const block = upstreamPaySchema.parse({
+    rail: 'x402',
+    network: 'eip155:8453',
+    asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    listed_price_usd: '0.01',
+    max_price_usd: '0.01',
+    pay_to_allowlist: ['0x' + '11'.repeat(20)],
+    tools: { 'paidprov.answer': { method: 'POST', url: 'https://paidprov.example/answer' } },
+  });
+
+  // planReceipt imports the config at call time and a test above resets the module registry, so the
+  // seam is taken from the current registry too.
+  const setConfig = async (m: Map<string, typeof block> | null): Promise<void> =>
+    (await import('../../src/adapters/_upstream-402/config')).setUpstreamConfig(m);
+  beforeEach(() => setConfig(new Map([['paidprov', block]])));
+  afterEach(() => setConfig(null));
+
+  async function planFor(toolId: string) {
+    const put = jest.fn(async () => true);
+    const ctx = billedX402();
+    ctx.toolId = toolId;
+    const plan = await planReceipt(ctx, TEXT, NOW, { put });
+    return { put, plan: plan!, body: JSON.parse(plan!.body) };
+  }
+
+  it('upstream-paid tool: no put, result_retained_until null, same response_sha256', async () => {
+    const { put, plan, body } = await planFor('paidprov.answer');
+    expect(put).not.toHaveBeenCalled();
+    expect(body.result_retained_until).toBeNull();
+    expect(body.response_sha256).toBe(sha256Hex(TEXT));
+    expect(body.retrieve_url).toBe(`https://apibase.pro/x402/retrieve/${plan.receiptId}`);
+  });
+
+  it('tool outside the block: put once, result_retained_until set', async () => {
+    const { put, plan, body } = await planFor('weather.current');
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(put).toHaveBeenCalledWith(plan.receiptId, TEXT, 86_400);
+    expect(body.result_retained_until).toBe('2026-10-21T12:00:00.000Z');
+    expect(body.response_sha256).toBe(sha256Hex(TEXT));
   });
 });

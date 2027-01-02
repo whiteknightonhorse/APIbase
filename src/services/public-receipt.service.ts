@@ -330,6 +330,7 @@ export async function planReceipt(
     if (ctx.billingStatus !== 'PAID' || (!ctx.x402Paid && !ctx.mppPaid)) return null;
     const { getX402Config } = await import('../config/x402.config');
     const { getMppConfig } = await import('../config/mpp.config');
+    const { isUpstreamPaidTool } = await import('../adapters/_upstream-402/config');
     const x402 = getX402Config();
     const mpp = getMppConfig();
     const m = /^eip155:(\d+)$/.exec(x402.network);
@@ -341,7 +342,9 @@ export async function planReceipt(
     const receiptId = pendingId ?? newReceiptId();
     // T-0554: store the paid body BEFORE the receipt is built, so the receipt states what happened.
     const payer = ctx.x402Paid ? ctx.x402Payer : ctx.mppPayer;
+    // T-1311: the answer of an upstream-paid tool is never stored.
     const resultRetained =
+      !(ctx.toolId !== undefined && isUpstreamPaidTool(ctx.toolId)) &&
       resultEligible(payer, responseText) &&
       (await resultStore.put(receiptId, responseText, RESULT_TTL_SECONDS));
     const body = buildReceiptBody(ctx, {
